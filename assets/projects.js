@@ -3,7 +3,7 @@ window.CATEGORIES = {
   civic: { name: 'Civic tech', text: 'Strumenti che rendono comprensibili i soldi tra cittadini e Stato: busta paga, tasse, spesa pubblica.' },
   utility: { name: 'Utility personali', text: 'Nati per un mio bisogno quotidiano e usati ogni giorno.' },
   vertical: { name: 'Vertical software', text: 'Software costruito su misura per una professione specifica.' },
-  studi: { name: 'Studi e riassunti', text: 'Quello che imparo dai corsi, riassunto in pagine interattive.' }
+  studi: { name: 'Studi e riassunti', text: 'Quello che imparo dai corsi, riassunto in pagine interattive e in fumetti.' }
 };
 
 window.PROJECTS = [
@@ -218,6 +218,15 @@ window.PROJECTS = [
     links: { live: 'https://marvinbonazzo.github.io/happiness-in-leadership/#it', code: 'https://github.com/MarvinBonazzo/happiness-in-leadership' }
   },
   {
+    slug: 'happiness-in-leadership-fumetto',
+    category: 'studi',
+    name: 'Happiness in Leadership a fumetti',
+    short: 'La settimana di Sara, che guida un team in hotel: le lezioni di Managing Happiness raccontate in un fumetto da sfogliare con le frecce.',
+    cover: 'img/happiness-fumetto.png',
+    url: 'https://marvinbonazzo.github.io/happiness-in-leadership/fumetto.html#it',
+    links: { live: 'https://marvinbonazzo.github.io/happiness-in-leadership/fumetto.html#it', code: 'https://github.com/MarvinBonazzo/happiness-in-leadership' }
+  },
+  {
     slug: 'lean-six-sigma-black-belt',
     category: 'studi',
     name: 'Lean Six Sigma Black Belt',
@@ -225,5 +234,14 @@ window.PROJECTS = [
     cover: 'img/lean-six-sigma-black-belt.png',
     url: 'https://marvinbonazzo.github.io/lean-six-sigma-black-belt/#it',
     links: { live: 'https://marvinbonazzo.github.io/lean-six-sigma-black-belt/#it', code: 'https://github.com/MarvinBonazzo/lean-six-sigma-black-belt' }
+  },
+  {
+    slug: 'lean-six-sigma-fumetto',
+    category: 'studi',
+    name: 'Lean Six Sigma a fumetti',
+    short: 'Un ospite che aspetta la camera e un team che cerca la causa, non il colpevole: il metodo DMAIC raccontato in un fumetto da sfogliare con le frecce.',
+    cover: 'img/lean-six-sigma-fumetto.png',
+    url: 'https://marvinbonazzo.github.io/lean-six-sigma-black-belt/fumetto.html#it',
+    links: { live: 'https://marvinbonazzo.github.io/lean-six-sigma-black-belt/fumetto.html#it', code: 'https://github.com/MarvinBonazzo/lean-six-sigma-black-belt' }
   }
 ];
