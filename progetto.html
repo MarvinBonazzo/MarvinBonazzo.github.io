@@ -3,25 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Case study — Marvin Bonazzo</title>
+<title>Caso studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 <script>history.scrollRestoration = 'manual';</script>
-<script src="assets/transition.js"></script>
 <style>
-  .topbar { position: fixed; left: 0; right: 0; top: 0; z-index: 20; }
 
   /* opening screen: name + one line */
-  .intro h1 { font-weight: 300; font-size: clamp(2.8rem, 9vw, 7.5rem); line-height: 1; color: rgba(59,53,45,.85); }
-  .intro .tag { margin-top: 18px; font-size: clamp(1.05rem, 2vw, 1.35rem); color: var(--ink-mid); max-width: 34ch; margin-inline: auto; line-height: 1.4; }
-  .intro .eyebrow { margin-bottom: 18px; }
+  .intro h1 { font-weight: 300; font-size: clamp(2.8rem, 7vw, 5.5rem); line-height: 1; color: var(--ink); }
+  .intro .tag { margin-top: 14px; font-size: clamp(1.2rem, 2.2vw, 1.6rem); color: var(--ink-mid); max-width: 40ch; line-height: 1.35; }
+  .intro .eyebrow { margin-bottom: 14px; }
+  .topbar { position: sticky; }
 
   /* vertical case study */
-  .cs { padding-top: 4vh; }
-  .cover { border-radius: 26px; padding: 12px; }
-  .cover img { border-radius: 16px; width: 100%; aspect-ratio: 16/10; object-fit: cover; object-position: top; }
+  .cs { padding-top: 0; }
+  .cover { border-radius: 16px; padding: clamp(14px, 3vw, 36px); background: var(--cat, var(--surface)); border: 0; }
+  .cover img { border-radius: 8px; width: 100%; aspect-ratio: 16/10; object-fit: cover; object-position: top; }
   .actions { margin: 18px 0 6vh; display: flex; gap: 10px; flex-wrap: wrap; }
 
   .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 9vh; }
@@ -46,7 +45,7 @@
   .steps { position: relative; display: grid; gap: 22px; padding-left: 34px; }
   .steps::before { content: ""; position: absolute; left: 7px; top: 8px; bottom: 8px; border-left: 1.5px dashed var(--line); }
   .step { position: relative; }
-  .step::before { content: ""; position: absolute; left: -34px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--cream); border: 1.5px solid rgba(122,96,60,.7); }
+  .step::before { content: ""; position: absolute; left: -34px; top: 6px; width: 12px; height: 12px; border-radius: 2px; background: var(--cat, var(--ink-soft)); }
   .step h3 { font-weight: 400; font-size: 1.25rem; }
   .step p { margin-top: 2px; }
 
@@ -54,24 +53,17 @@
   .gallery .g { flex: 0 0 auto; border-radius: 20px; padding: 8px; scroll-snap-align: start; }
   .gallery img { height: min(62vh, 520px); width: auto; aspect-ratio: 390 / 844; object-fit: cover; border-radius: 13px; }
 
-  /* images fade in once they have loaded, instead of popping in */
-  .cover, .gallery .g { background: linear-gradient(135deg, rgba(255,255,255,.7), rgba(244,237,225,.5)); }
-  .cs img {
-    opacity: 0; transform: scale(1.015); filter: blur(6px);
-    transition: opacity .45s ease-out, transform .6s cubic-bezier(.2,.7,.2,1), filter .4s ease-out;
-  }
-  .cs img.loaded { opacity: 1; transform: none; filter: none; }
-  @media (prefers-reduced-motion: reduce) { .cs img { transition: opacity .3s ease; transform: none; filter: none; } }
+  .gallery .g { background: var(--cat, var(--surface)); border: 0; }
 
   .steps.research { margin-top: 28px; gap: 30px; }
-  .decision { margin-top: 10px !important; padding: 12px 16px; border-radius: 14px; background: rgba(255,255,255,.5); border: 1px solid var(--glass-edge); color: var(--ink) !important; font-size: 1.02rem !important; line-height: 1.5 !important; }
+  .decision { margin-top: 10px !important; padding: 12px 16px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); color: var(--ink) !important; font-size: 1.02rem !important; line-height: 1.5 !important; }
   .decision span { display: block; font-size: .7rem; letter-spacing: .22em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 4px; }
 
   .note { border-radius: 20px; padding: 24px 26px; }
 
   .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding-bottom: 10vh; }
-  .pager a { border-radius: 22px; padding: 22px 26px; text-decoration: none; transition: transform .25s; }
-  .pager a:hover { transform: translateY(-3px); }
+  .pager a { border-radius: 22px; padding: 22px 26px; text-decoration: none; transition: background .25s; }
+  @media (hover: hover) { .pager a:hover { background: linear-gradient(135deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .08) 55%, rgba(255, 255, 255, .05)); } }
   .pager .dir { font-size: .75rem; letter-spacing: .22em; text-transform: uppercase; color: var(--ink-soft); }
   .pager .t { margin-top: 6px; font-size: 1.5rem; }
   .pager .next { text-align: right; }
@@ -90,7 +82,7 @@
 <div class="blob a"></div><div class="blob b"></div>
 
 <nav class="topbar">
-  <a class="pill glass" id="back" href="./#hwrap">← Portfolio</a>
+  <a class="pill glass" id="back" href="./#progetti">← Portfolio</a>
   <a class="pill glass" href="progetti.html">Tutti i progetti</a>
 </nav>
 
@@ -115,15 +107,16 @@
   const back = document.getElementById('back');
   back.href = `cartella.html#${p.category}`; back.textContent = `← ${cat.name}`;
   const pad = n => String(n).padStart(2, '0');
-  document.title = `${p.name} — Marvin Bonazzo`;
+  document.title = p.name;
 
+  // the category colour frames the pictures, as the cards do on the home page
+  document.body.style.setProperty('--cat', `var(--${p.category})`);
   document.getElementById('intro').innerHTML = `
-    <div>
+    <div class="wrap">
       <div class="eyebrow">${esc(cat.name)} · ${pad(fi + 1)} / ${pad(folder.length)}</div>
       <h1>${esc(p.name)}</h1>
       <p class="tag">${esc(p.tagline)}</p>
-    </div>
-    <div class="hint">Scorri <span>↓</span></div>`;
+    </div>`;
 
   const block = (title, body) => `<section class="block"><h2>${title}</h2><div>${body}</div></section>`;
 
@@ -155,12 +148,6 @@
       <a class="glass next" href="progetto.html#${next.slug}"><div class="dir">Successivo →</div><div class="t">${esc(next.name)}</div></a>
     </nav>` : `<nav class="pager single"><a class="glass" href="cartella.html#${p.category}"><div class="dir">← Torna alla cartella</div><div class="t">${esc(cat.name)}</div></a></nav>`}`;
 
-  // fade each image in when it is ready (cached ones too, a moment after the page appears)
-  document.querySelectorAll('#cs img').forEach((img, n) => {
-    const show = () => setTimeout(() => img.classList.add('loaded'), img.dataset.late ? 0 : 30 + n * 35);
-    if (img.complete && img.naturalWidth) show();
-    else { img.addEventListener('load', show, { once: true }); img.addEventListener('error', () => img.classList.add('loaded'), { once: true }); }
-  });
 })();
 addEventListener('hashchange', () => location.reload());
 </script>
