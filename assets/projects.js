@@ -3,7 +3,7 @@ window.CATEGORIES = {
   civic: { name: 'Civic tech', text: 'Strumenti che rendono comprensibili i soldi tra cittadini e Stato: busta paga, tasse, spesa pubblica.' },
   utility: { name: 'Utility personali', text: 'Nati per un mio bisogno quotidiano e usati ogni giorno.' },
   vertical: { name: 'Vertical software', text: 'Software costruito su misura per una professione specifica.' },
-  studi: { name: 'Studi e riassunti', text: 'Quello che imparo dai corsi, riassunto in pagine interattive e in fumetti.' }
+  studi: { name: 'Studi e riassunti', text: 'Quello che imparo dai corsi, riassunto in pagine interattive che si aprono con un breve fumetto.' }
 };
 
 window.PROJECTS = [
@@ -212,36 +212,18 @@ window.PROJECTS = [
     slug: 'happiness-in-leadership',
     category: 'studi',
     name: 'Happiness in Leadership',
-    short: 'Cosa ho imparato da Managing Happiness di Arthur C. Brooks (HarvardX): sei moduli con schemi, esempi e cursori interattivi, in inglese e italiano.',
+    short: 'Cosa ho imparato da Managing Happiness di Arthur C. Brooks (HarvardX): si apre con un fumetto, poi sei moduli con schemi, esempi e cursori interattivi, in inglese e italiano.',
     cover: 'img/happiness-in-leadership.png',
     url: 'https://marvinbonazzo.github.io/happiness-in-leadership/#it',
     links: { live: 'https://marvinbonazzo.github.io/happiness-in-leadership/#it', code: 'https://github.com/MarvinBonazzo/happiness-in-leadership' }
   },
   {
-    slug: 'happiness-in-leadership-fumetto',
-    category: 'studi',
-    name: 'Happiness in Leadership a fumetti',
-    short: 'La settimana di Sara, che guida un team in hotel: le lezioni di Managing Happiness raccontate in un fumetto da sfogliare con le frecce.',
-    cover: 'img/happiness-fumetto.png',
-    url: 'https://marvinbonazzo.github.io/happiness-in-leadership/fumetto.html#it',
-    links: { live: 'https://marvinbonazzo.github.io/happiness-in-leadership/fumetto.html#it', code: 'https://github.com/MarvinBonazzo/happiness-in-leadership' }
-  },
-  {
     slug: 'lean-six-sigma-black-belt',
     category: 'studi',
     name: 'Lean Six Sigma Black Belt',
-    short: 'Processi e persone visti dall\'hospitality: sette moduli dove ogni strumento è applicato due volte, con esempi e parti interattive, in inglese e italiano.',
+    short: 'Processi e persone visti dall\'hospitality: si apre con un fumetto, poi sette moduli dove ogni strumento è applicato due volte, con esempi e parti interattive, in inglese e italiano.',
     cover: 'img/lean-six-sigma-black-belt.png',
     url: 'https://marvinbonazzo.github.io/lean-six-sigma-black-belt/#it',
     links: { live: 'https://marvinbonazzo.github.io/lean-six-sigma-black-belt/#it', code: 'https://github.com/MarvinBonazzo/lean-six-sigma-black-belt' }
-  },
-  {
-    slug: 'lean-six-sigma-fumetto',
-    category: 'studi',
-    name: 'Lean Six Sigma a fumetti',
-    short: 'Un ospite che aspetta la camera e un team che cerca la causa, non il colpevole: il metodo DMAIC raccontato in un fumetto da sfogliare con le frecce.',
-    cover: 'img/lean-six-sigma-fumetto.png',
-    url: 'https://marvinbonazzo.github.io/lean-six-sigma-black-belt/fumetto.html#it',
-    links: { live: 'https://marvinbonazzo.github.io/lean-six-sigma-black-belt/fumetto.html#it', code: 'https://github.com/MarvinBonazzo/lean-six-sigma-black-belt' }
   }
 ];
