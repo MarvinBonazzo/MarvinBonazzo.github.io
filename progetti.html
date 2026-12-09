@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tutti i progetti</title>
+<script src="assets/i18n.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;400&display=swap" rel="stylesheet">
@@ -48,31 +49,46 @@
 
 <nav class="topbar">
   <a class="pill glass" href="./">← Portfolio</a>
+  <div class="topbar-end">
+    <button class="lang-switch glass" type="button" data-lang-switch aria-label="Lingua: italiano. Passa all'inglese" data-en-aria-label="Language: English. Switch to Italian">
+      <span class="lang-thumb" aria-hidden="true"></span>
+      <span class="lang-opt" data-v="it" aria-hidden="true">ITA</span><span class="lang-opt" data-v="en" aria-hidden="true">ENG</span>
+    </button>
+  </div>
 </nav>
 
 <main class="wrap">
   <header>
-    <div class="eyebrow">Indice</div>
-    <h1>Tutti i progetti</h1>
+    <div class="eyebrow"><span lang="it">Indice</span><span lang="en">Index</span></div>
+    <h1><span lang="it">Tutti i progetti</span><span lang="en">All projects</span></h1>
   </header>
   <div id="groups"></div>
 </main>
 
 <script src="assets/projects.js"></script>
 <script>
+  const { t, pick } = I18N;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const item = p => `
-    <li class="item"><a class="glass" href="${p.url || `progetto.html#${p.slug}`}"${p.url ? ' target="_blank" rel="noopener"' : ''}>
+    <li class="item"><a class="glass" href="${t(p.url) || `progetto.html#${p.slug}`}"${p.url ? ' target="_blank" rel="noopener"' : ''}>
       <span class="num">${String(window.PROJECTS.indexOf(p) + 1).padStart(2, '0')}</span>
       <img src="${p.cover}" alt="" loading="lazy">
-      <div><h2>${esc(p.name)}</h2><p>${esc(p.short)}</p></div>
+      <div><h2>${esc(p.name)}</h2><p>${esc(t(p).short)}</p></div>
       <span class="go">${p.url ? '↗' : '→'}</span>
     </a></li>`;
-  document.getElementById('groups').innerHTML = Object.entries(window.CATEGORIES).map(([key, c]) => `
-    <section class="group">
-      <div class="group-head"><h2><a href="cartella.html#${key}">${esc(c.name)}</a></h2><p>${esc(c.text)}</p></div>
-      <ul class="list">${window.PROJECTS.filter(p => p.category === key).map(item).join('')}</ul>
-    </section>`).join('');
+  const render = () => {
+    document.title = pick('Tutti i progetti', 'All projects');
+    document.getElementById('groups').innerHTML = Object.entries(window.CATEGORIES).map(([key, cat]) => {
+      const c = t(cat);
+      return `
+      <section class="group">
+        <div class="group-head"><h2><a href="cartella.html#${key}">${esc(c.name)}</a></h2><p>${esc(c.text)}</p></div>
+        <ul class="list">${window.PROJECTS.filter(p => p.category === key).map(item).join('')}</ul>
+      </section>`;
+    }).join('');
+  };
+  render();
+  addEventListener('langchange', render);
 </script>
 </body>
 </html>

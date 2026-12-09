@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cartella</title>
+<script src="assets/i18n.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;400&display=swap" rel="stylesheet">
@@ -46,7 +47,13 @@
 
 <nav class="topbar">
   <a class="pill glass" href="./#progetti">← Portfolio</a>
-  <a class="pill glass" href="progetti.html">Tutti i progetti</a>
+  <div class="topbar-end">
+    <a class="pill glass all-link" href="progetti.html"><span lang="it">Tutti i progetti</span><span lang="en">All projects</span></a>
+    <button class="lang-switch glass" type="button" data-lang-switch aria-label="Lingua: italiano. Passa all'inglese" data-en-aria-label="Language: English. Switch to Italian">
+      <span class="lang-thumb" aria-hidden="true"></span>
+      <span class="lang-opt" data-v="it" aria-hidden="true">ITA</span><span class="lang-opt" data-v="en" aria-hidden="true">ENG</span>
+    </button>
+  </div>
 </nav>
 
 <main class="wrap">
@@ -56,23 +63,30 @@
 
 <script src="assets/projects.js"></script>
 <script>
+  const { t, pick } = I18N;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const keys = Object.keys(window.CATEGORIES);
   const key = keys.includes(location.hash.slice(1)) ? location.hash.slice(1) : keys[0];
-  const c = window.CATEGORIES[key];
   const items = window.PROJECTS.filter(p => p.category === key);
-  document.title = c.name;
-  document.getElementById('head').innerHTML = `
-    <div class="eyebrow">Cartella ${String(keys.indexOf(key) + 1).padStart(2, '0')} / ${String(keys.length).padStart(2, '0')} · ${items.length} ${items.length > 1 ? 'progetti' : 'progetto'}</div>
-    <h1>${esc(c.name)}</h1>
-    <p class="lead">${esc(c.text)}</p>`;
-  document.getElementById('list').innerHTML = items.map((p, i) => `
-    <li class="item"><a class="glass" href="${p.url || `progetto.html#${p.slug}`}"${p.url ? ' target="_blank" rel="noopener"' : ''}>
-      <span class="num">${String(i + 1).padStart(2, '0')}</span>
-      <img src="${p.cover}" alt="" loading="lazy">
-      <div><h2>${esc(p.name)}</h2><p>${esc(p.short)}</p></div>
-      <span class="go">${p.url ? '↗' : '→'}</span>
-    </a></li>`).join('');
+  const pad = n => String(n).padStart(2, '0');
+  const render = () => {
+    const c = t(window.CATEGORIES[key]);
+    const count = items.length > 1 ? pick('progetti', 'projects') : pick('progetto', 'project');
+    document.title = c.name;
+    document.getElementById('head').innerHTML = `
+      <div class="eyebrow">${pick('Cartella', 'Folder')} ${pad(keys.indexOf(key) + 1)} / ${pad(keys.length)} · ${items.length} ${count}</div>
+      <h1>${esc(c.name)}</h1>
+      <p class="lead">${esc(c.text)}</p>`;
+    document.getElementById('list').innerHTML = items.map((p, i) => `
+      <li class="item"><a class="glass" href="${t(p.url) || `progetto.html#${p.slug}`}"${p.url ? ' target="_blank" rel="noopener"' : ''}>
+        <span class="num">${pad(i + 1)}</span>
+        <img src="${p.cover}" alt="" loading="lazy">
+        <div><h2>${esc(p.name)}</h2><p>${esc(t(p).short)}</p></div>
+        <span class="go">${p.url ? '↗' : '→'}</span>
+      </a></li>`).join('');
+  };
+  render();
+  addEventListener('langchange', render);
   addEventListener('hashchange', () => location.reload());
 </script>
 </body>

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Portfolio</title>
+<script src="assets/i18n.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;400&display=swap" rel="stylesheet">
@@ -23,8 +24,8 @@
   .section { width: min(1080px, 100% - 32px); margin: 0 auto; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-  /* header: Work and Contacts on the right */
-  .site-head { display: flex; justify-content: flex-end; align-items: center; gap: 16px; padding: 18px max(16px, 5vw); }
+  /* header: projects, contact and the language switch on the right */
+  .site-head { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 18px max(16px, 5vw); }
   .site-head nav { display: flex; gap: 8px; }
 
   /* 1. greeting: full screen, then it gets out of the way */
@@ -65,23 +66,19 @@
   }
   @media (hover: hover) { .btn:hover { background: #fffaf0; } }
 
-  /* 3. every other project, grouped by kind, as on the projects page */
-  .all-title { font-weight: 300; font-size: clamp(2.6rem, 7vw, 5rem); line-height: 1; margin-bottom: 6vh; }
-  .group { display: grid; gap: 14px; padding-bottom: 8vh; }
-  .group-head { display: grid; gap: 6px; padding: 0 6px 4px; }
-  .group-head h3 { font-weight: 400; font-size: 1rem; letter-spacing: .25em; text-transform: uppercase; color: var(--ink-soft); }
-  .group-head p { color: var(--ink-mid); font-size: 1.05rem; max-width: 60ch; }
-  .list { list-style: none; display: grid; gap: 14px; }
-  .item a {
-    display: grid; grid-template-columns: 56px 180px minmax(0, 1fr) auto; gap: 26px; align-items: center;
-    padding: 14px 26px 14px 14px; border-radius: 22px; text-decoration: none; transition: background .25s;
-  }
-  @media (hover: hover) { .item a:hover { background: linear-gradient(135deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .08) 55%, rgba(255, 255, 255, .05)); } }
-  .item .num { font-size: .78rem; font-weight: 400; letter-spacing: .25em; color: var(--ink-soft); text-align: center; }
-  .item img { width: 180px; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-radius: 12px; }
-  .item h4 { font-weight: 400; font-size: 1.6rem; line-height: 1.15; }
-  .item p { margin-top: 4px; color: var(--ink-mid); font-size: 1.05rem; line-height: 1.45; max-width: 60ch; }
-  .item .go { font-size: 1.3rem; color: var(--ink-soft); }
+  /* 3. every other project, grouped by kind: just names and a line each, no boxes, no pictures */
+  .all-title { font-weight: 300; font-size: clamp(2.6rem, 7vw, 5rem); line-height: 1; margin-bottom: 9vh; }
+  .group { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 24px 48px; padding-bottom: 10vh; }
+  .group-head { display: grid; gap: 8px; align-content: start; }
+  .group-head h3 { font-weight: 400; font-size: .9rem; letter-spacing: .25em; text-transform: uppercase; color: var(--ink-soft); }
+  .group-head p { color: var(--ink-soft); font-size: 1rem; line-height: 1.45; max-width: 32ch; }
+  .list { list-style: none; display: grid; gap: 28px; }
+  /* one line of text per project: "Name: description  Apri progetto →" */
+  .item a { display: block; text-decoration: none; font-size: 1.12rem; line-height: 1.6; color: var(--ink-mid); max-width: 68ch; }
+  .item h4, .item p { display: inline; font-size: inherit; line-height: inherit; }
+  .item h4 { font-weight: 400; color: var(--ink); }
+  .item .open { white-space: nowrap; margin-left: 8px; color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: var(--ink-soft); }
+  @media (hover: hover) { .item a:hover .open { text-decoration-color: currentColor; } .item a:hover h4 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; } }
 
   /* 4. contacts */
   .foot { padding: 6vh 16px 12vh; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; font-size: 1.15rem; }
@@ -91,11 +88,8 @@
   @media (max-width: 860px) { .featured { grid-template-columns: 1fr; } }
   @media (max-width: 760px) {
     .facts3 { grid-template-columns: 1fr; gap: 12px; }
-    .item a { grid-template-columns: 96px minmax(0, 1fr); gap: 16px; padding: 10px 16px 10px 10px; }
-    .item .num, .item .go { display: none; }
-    .item img { width: 96px; aspect-ratio: 1; border-radius: 10px; }
-    .item h4 { font-size: 1.25rem; }
-    .item p { font-size: .95rem; }
+    .group { grid-template-columns: 1fr; gap: 20px; }
+    .list { gap: 24px; }
   }
 </style>
 </head>
@@ -104,109 +98,137 @@
 
 <!-- 1. Greeting: shown once per fresh visit, then it fades away; a click skips it -->
 <div id="splash" aria-hidden="true">
-  <div><p class="big">Ciao, sono Marvin</p><p class="small">e questi sono i miei progetti.</p></div>
+  <div>
+    <p class="big"><span lang="it">Ciao, sono Marvin</span><span lang="en">Hi, I'm Marvin</span></p>
+    <p class="small"><span lang="it">e questi sono i miei progetti.</span><span lang="en">and these are my projects.</span></p>
+  </div>
 </div>
 
 <header class="site-head">
   <nav aria-label="Menu">
-    <a class="pill glass" href="progetti.html">Work</a>
-    <a class="pill glass" href="#contatti">Contacts</a>
+    <a class="pill glass" href="progetti.html"><span lang="it">Progetti</span><span lang="en">Work</span></a>
+    <a class="pill glass" href="#contatti"><span lang="it">Contatti</span><span lang="en">Contact</span></a>
   </nav>
+  <button class="lang-switch glass" type="button" data-lang-switch aria-label="Lingua: italiano. Passa all'inglese" data-en-aria-label="Language: English. Switch to Italian">
+    <span class="lang-thumb" aria-hidden="true"></span>
+    <span class="lang-opt" data-v="it" aria-hidden="true">ITA</span><span class="lang-opt" data-v="en" aria-hidden="true">ENG</span>
+  </button>
 </header>
 
 <main>
-  <h1 class="sr-only">Ciao, sono Marvin, e questi sono i miei progetti</h1>
+  <h1 class="sr-only"><span lang="it">Ciao, sono Marvin, e questi sono i miei progetti</span><span lang="en">Hi, I'm Marvin, and these are my projects</span></h1>
 
   <!-- 2. Featured project -->
   <section class="section" id="progetti" aria-labelledby="featured-title">
     <article class="featured glass">
       <div class="media">
-        <img src="img/scontrino-stipendio.png" alt="Tre schermate di Scontrino dello Stipendio: la scelta di un lavoro con il suo stipendio, le barre di dove vanno i soldi ogni mese e lo scontrino della busta paga.">
+        <img src="img/scontrino-stipendio.png" alt="Tre schermate di Scontrino dello Stipendio: la scelta di un lavoro con il suo stipendio, le barre che mostrano dove vanno i soldi ogni mese e la busta paga stampata come uno scontrino." data-en-alt="Three screens from Scontrino dello Stipendio: picking a job and its salary, bars showing where the money goes each month, and the payslip printed like a shop receipt.">
       </div>
       <div class="body">
         <p class="eyebrow">Civic tech · 2026</p>
         <h2 id="featured-title">Scontrino dello Stipendio</h2>
-        <p class="lead">Il tuo stipendio raccontato a storie, per ragazzi che non hanno mai visto una busta paga.</p>
+        <p class="lead" lang="it">Lo stipendio raccontato a storie, per i ragazzi che una busta paga non l'hanno mai vista.</p>
+        <p class="lead" lang="en">A paycheck explained through swipeable stories, for teens who have never seen a payslip.</p>
         <dl class="facts3">
-          <div><dt>Ruolo</dt><dd>Ricerca, UX, UI</dd></div>
-          <div><dt>Per chi</dt><dd>Scuole medie e superiori</dd></div>
-          <div><dt>Formato</dt><dd>Storie web</dd></div>
+          <div><dt><span lang="it">Ruolo</span><span lang="en">Role</span></dt><dd><span lang="it">Ricerca, UX, UI</span><span lang="en">Research, UX, UI</span></dd></div>
+          <div><dt><span lang="it">Per chi</span><span lang="en">For</span></dt><dd><span lang="it">Scuole medie e superiori</span><span lang="en">Middle and high school students</span></dd></div>
+          <div><dt><span lang="it">Formato</span><span lang="en">Format</span></dt><dd><span lang="it">Storie web</span><span lang="en">Web stories</span></dd></div>
         </dl>
-        <div class="story">
-          <p><strong>Problema.</strong> A scuola nessuno spiega dove finiscono i soldi di uno stipendio.</p>
-          <p><strong>Cosa ho fatto.</strong> Ho trasformato una calcolatrice per adulti in storie da sfogliare con il dito, con un glossario a tocco.</p>
-          <!-- TODO: risultato del test con utenti -->
+        <div class="story" lang="it">
+          <p><strong>Il problema.</strong> A scuola nessuno ti spiega dove finiscono i soldi di uno stipendio.</p>
+          <p><strong>Cosa ho fatto.</strong> Ho preso una calcolatrice pensata per gli adulti e l'ho trasformata in storie da sfogliare con il dito; basta toccare una parola difficile per leggerne la spiegazione.</p>
         </div>
-        <a class="btn" href="progetto.html#scontrino-stipendio">Leggi il caso studio <span aria-hidden="true">→</span></a>
+        <div class="story" lang="en">
+          <p><strong>The problem.</strong> Nobody at school explains where the money in a paycheck actually goes.</p>
+          <p><strong>What I did.</strong> I took a calculator built for adults and turned it into stories you flip through with your thumb; tap any tricky word and a short explanation pops up.</p>
+        </div>
+        <!-- TODO: risultato del test con utenti -->
+        <a class="btn" href="progetto.html#scontrino-stipendio"><span lang="it">Leggi il caso studio</span><span lang="en">Read the case study</span> <span aria-hidden="true">→</span></a>
       </div>
     </article>
   </section>
 
-  <!-- 3. All the other projects, grouped as on the projects page -->
+  <!-- 3. All the other projects, grouped as on the projects page (texts as in assets/projects.js) -->
   <div class="section">
-    <h2 class="all-title" id="all-title">Tutti i progetti:</h2>
+    <h2 class="all-title" id="all-title"><span lang="it">Tutti i progetti:</span><span lang="en">All projects:</span></h2>
     <section class="group" aria-labelledby="g-civic">
-      <div class="group-head"><h3 id="g-civic">Civic tech</h3><p>Strumenti che rendono comprensibili i soldi tra cittadini e Stato: busta paga, tasse, spesa pubblica.</p></div>
+      <div class="group-head">
+        <h3 id="g-civic">Civic tech</h3>
+        <p lang="it">Strumenti per capire i soldi che passano tra noi e lo Stato: la busta paga, le tasse, la spesa pubblica.</p>
+        <p lang="en">Tools for understanding the money that flows between people and the state: payslips, taxes and public spending.</p>
+      </div>
       <ul class="list">
-        <li class="item"><a class="glass" href="progetto.html#scontrino-stato">
-          <span class="num">01</span>
-          <img src="img/scontrino-stato.png" alt="Schermata di Scontrino dello Stato" loading="lazy">
-          <div><h4>Scontrino dello Stato</h4><p>Un anno di soldi pubblici in un minuto: quanto spende lo Stato per ognuno di noi, da dove arrivano i soldi e perché non bastano.</p></div>
-          <span class="go" aria-hidden="true">→</span>
+        <li class="item"><a href="progetto.html#scontrino-stato">
+          <h4>Scontrino dello Stato:</h4>
+            <p lang="it">Un anno di spesa pubblica in un minuto: quanto spende lo Stato per ognuno di noi, dove trova i soldi e perché alla fine non bastano.</p>
+            <p lang="en">A year of public spending in one minute: how much the Italian state spends on each of us, where the money comes from and why it still falls short.</p>
+          <span class="open"><span lang="it">Apri progetto</span><span lang="en">Open project</span> →</span>
         </a></li>
-        <li class="item"><a class="glass" href="progetto.html#bustachiara">
-          <span class="num">02</span>
-          <img src="img/bustachiara.png" alt="Schermata di BustaChiara" loading="lazy">
-          <div><h4>BustaChiara</h4><p>Legge la busta paga e la spiega voce per voce, con i conti in chiaro. Tutto resta sul tuo dispositivo.</p></div>
-          <span class="go" aria-hidden="true">→</span>
+        <li class="item"><a href="progetto.html#bustachiara">
+          <h4>BustaChiara:</h4>
+            <p lang="it">Legge la tua busta paga e te la spiega riga per riga, conti compresi. E il documento non esce mai dal tuo dispositivo.</p>
+            <p lang="en">Reads your payslip and explains it line by line, math included. The file never leaves your device.</p>
+          <span class="open"><span lang="it">Apri progetto</span><span lang="en">Open project</span> →</span>
         </a></li>
       </ul>
     </section>
 
     <section class="group" aria-labelledby="g-utility">
-      <div class="group-head"><h3 id="g-utility">Utility personali</h3><p>Nati per un mio bisogno quotidiano e usati ogni giorno.</p></div>
+      <div class="group-head">
+        <h3 id="g-utility"><span lang="it">Utility personali</span><span lang="en">Personal utilities</span></h3>
+        <p lang="it">App nate per risolvere un mio problema di tutti i giorni, e che uso davvero ogni giorno.</p>
+        <p lang="en">Apps I built to solve an everyday problem of my own, and that I really do use every day.</p>
+      </div>
       <ul class="list">
-        <li class="item"><a class="glass" href="progetto.html#budjet">
-          <span class="num">01</span>
-          <img src="img/budjet.png" alt="Schermata di BudJet" loading="lazy">
-          <div><h4>BudJet</h4><p>Budget minimale in tre gruppi: essenziali, extra e risparmio. Niente account, niente pubblicità.</p></div>
-          <span class="go" aria-hidden="true">→</span>
+        <li class="item"><a href="progetto.html#budjet">
+          <h4>BudJet:</h4>
+            <p lang="it">Un budget ridotto all'osso, con tre soli gruppi: spese essenziali, extra e risparmio. Senza account e senza pubblicità.</p>
+            <p lang="en">A no-frills budget with just three groups: essentials, extras and savings. No account, no ads.</p>
+          <span class="open"><span lang="it">Apri progetto</span><span lang="en">Open project</span> →</span>
         </a></li>
-        <li class="item"><a class="glass" href="progetto.html#loya">
-          <span class="num">02</span>
-          <img src="img/loya.png" alt="Schermata di Loya" loading="lazy">
-          <div><h4>Loya</h4><p>Il portafoglio digitale per carte fedeltà, biglietti e codici. Tutto sul telefono, senza cloud.</p></div>
-          <span class="go" aria-hidden="true">→</span>
+        <li class="item"><a href="progetto.html#loya">
+          <h4>Loya:</h4>
+            <p lang="it">Un portafoglio digitale per carte fedeltà, biglietti e codici, che tiene tutto sul telefono e non passa da nessun cloud.</p>
+            <p lang="en">A digital wallet for loyalty cards, tickets and codes. Everything stays on your phone, with no cloud involved.</p>
+          <span class="open"><span lang="it">Apri progetto</span><span lang="en">Open project</span> →</span>
         </a></li>
       </ul>
     </section>
 
     <section class="group" aria-labelledby="g-vertical">
-      <div class="group-head"><h3 id="g-vertical">Vertical software</h3><p>Software costruito su misura per una professione specifica.</p></div>
+      <div class="group-head">
+        <h3 id="g-vertical">Vertical software</h3>
+        <p lang="it">Software cucito addosso a una professione precisa.</p>
+        <p lang="en">Software tailored to one specific profession.</p>
+      </div>
       <ul class="list">
-        <li class="item"><a class="glass" href="progetto.html#gelatonutriente">
-          <span class="num">01</span>
-          <img src="img/gelatonutriente.png" alt="Schermata di GelatoNutriente" loading="lazy">
-          <div><h4>GelatoNutriente</h4><p>Web app per organizzare piani alimentari, con le formule del fabbisogno mostrate passo per passo.</p></div>
-          <span class="go" aria-hidden="true">→</span>
+        <li class="item"><a href="progetto.html#gelatonutriente">
+          <h4>GelatoNutriente:</h4>
+            <p lang="it">Una web app per nutrizionisti che prepara i piani alimentari e mostra passo per passo come calcola il fabbisogno.</p>
+            <p lang="en">A web app for nutritionists that builds meal plans and shows, step by step, how it works out each patient's energy needs.</p>
+          <span class="open"><span lang="it">Apri progetto</span><span lang="en">Open project</span> →</span>
         </a></li>
       </ul>
     </section>
 
     <section class="group" id="riassunti" aria-labelledby="g-studi">
-      <div class="group-head"><h3 id="g-studi">Studi e riassunti</h3><p>Quello che imparo dai corsi, riassunto in pagine interattive che si aprono con un breve fumetto.</p></div>
+      <div class="group-head">
+        <h3 id="g-studi"><span lang="it">Studi e riassunti</span><span lang="en">Study notes</span></h3>
+        <p lang="it">Quello che imparo dai corsi, riassunto in pagine interattive che si aprono con un breve fumetto.</p>
+        <p lang="en">What I learn from courses, summarized in interactive pages that open with a short comic.</p>
+      </div>
       <ul class="list">
-        <li class="item"><a class="glass" href="https://marvinbonazzo.github.io/happiness-in-leadership/#it" target="_blank" rel="noopener">
-          <span class="num">01</span>
-          <img src="img/happiness-in-leadership.png" alt="Apertura della pagina Happiness in Leadership, Managing Happiness, un corso di Arthur C. Brooks" loading="lazy">
-          <div><h4>Happiness in Leadership</h4><p>Cosa ho imparato da Managing Happiness di Arthur C. Brooks (HarvardX): si apre con un fumetto, poi sei moduli con schemi, esempi e cursori interattivi, in inglese e italiano.</p></div>
-          <span class="go" aria-hidden="true">↗</span>
+        <li class="item"><a href="https://marvinbonazzo.github.io/happiness-in-leadership/#it" data-en-href="https://marvinbonazzo.github.io/happiness-in-leadership/#en" target="_blank" rel="noopener">
+          <h4>Happiness in Leadership:</h4>
+            <p lang="it">Cosa ho imparato da Managing Happiness di Arthur C. Brooks (HarvardX): si apre con un fumetto, poi sei moduli con schemi, esempi e cursori interattivi, in inglese e italiano.</p>
+            <p lang="en">What I learned from Arthur C. Brooks's Managing Happiness (HarvardX): it opens with a comic, then six modules with diagrams, examples and interactive sliders, in English and Italian.</p>
+          <span class="open"><span lang="it">Apri</span><span lang="en">Open</span> ↗</span>
         </a></li>
-        <li class="item"><a class="glass" href="https://marvinbonazzo.github.io/lean-six-sigma-black-belt/#it" target="_blank" rel="noopener">
-          <span class="num">02</span>
-          <img src="img/lean-six-sigma-black-belt.png" alt="Apertura della pagina Lean Six Sigma Black Belt: processi e persone visti dall'hospitality" loading="lazy">
-          <div><h4>Lean Six Sigma Black Belt</h4><p>Processi e persone visti dall'hospitality: si apre con un fumetto, poi sette moduli dove ogni strumento è applicato due volte, con esempi e parti interattive, in inglese e italiano.</p></div>
-          <span class="go" aria-hidden="true">↗</span>
+        <li class="item"><a href="https://marvinbonazzo.github.io/lean-six-sigma-black-belt/#it" data-en-href="https://marvinbonazzo.github.io/lean-six-sigma-black-belt/#en" target="_blank" rel="noopener">
+          <h4>Lean Six Sigma Black Belt:</h4>
+            <p lang="it">Processi e persone visti dall'hospitality: si apre con un fumetto, poi sette moduli dove ogni strumento è applicato due volte, con esempi e parti interattive, in inglese e italiano.</p>
+            <p lang="en">Processes and people seen through hospitality: it opens with a comic, then seven modules where each tool is applied twice, with examples and interactive parts, in English and Italian.</p>
+          <span class="open"><span lang="it">Apri</span><span lang="en">Open</span> ↗</span>
         </a></li>
       </ul>
     </section>
@@ -215,7 +237,7 @@
 
 <!-- 4. Contacts -->
 <footer class="foot" id="contatti">
-  <p class="eyebrow">Contatti</p>
+  <p class="eyebrow"><span lang="it">Contatti</span><span lang="en">Contact</span></p>
   <a class="js-mail" href="#" data-u="nivramyaraloirra" data-d="moc.liamg">[attiva JavaScript per vedere l'email]</a>
   <a href="https://github.com/MarvinBonazzo" target="_blank" rel="noopener">github.com/MarvinBonazzo</a>
 </footer>

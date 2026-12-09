@@ -84,3 +84,30 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-o
 /* opening of the inner pages, sized to its content */
 .intro { padding: 56px 0 40px; }
 .hint { display: none; }
+
+/* Two languages: both versions sit in the markup, the one not in use is hidden (see assets/i18n.js). */
+html[lang="it"] [lang="en"], html[lang="en"] [lang="it"] { display: none !important; }
+
+/* Language switch, top right: ITA | ENG, with a cream thumb that slides under the language in use. */
+.lang-switch {
+  display: inline-grid; grid-template-columns: 1fr 1fr; flex: none;
+  min-height: 44px; padding: 4px; border-radius: 999px; cursor: pointer;
+  font: inherit; font-size: .8rem; font-weight: 400; letter-spacing: .16em; color: var(--ink-soft);
+  -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent;
+}
+.lang-switch .lang-thumb {
+  position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px);
+  border-radius: 999px; background: var(--ink);
+  transition: transform .4s cubic-bezier(.2, .7, .2, 1);
+}
+html[lang="en"] .lang-switch .lang-thumb { transform: translateX(100%); }
+.lang-switch .lang-opt { position: relative; display: grid; place-items: center; padding: 0 12px 0 calc(12px + .16em); transition: color .3s; }
+html[lang="it"] .lang-opt[data-v="it"], html[lang="en"] .lang-opt[data-v="en"] { color: var(--cream); }
+@media (hover: hover) {
+  html[lang="it"] .lang-switch:hover .lang-opt[data-v="en"], html[lang="en"] .lang-switch:hover .lang-opt[data-v="it"] { color: var(--ink); }
+}
+@media (prefers-reduced-motion: reduce) { .lang-switch .lang-thumb, .lang-switch .lang-opt { transition: none; } }
+
+/* inner pages: links and switch on the right of the top bar */
+.topbar-end { display: flex; align-items: center; gap: 8px; }
+@media (max-width: 560px) { .topbar-end .all-link { display: none; } }
