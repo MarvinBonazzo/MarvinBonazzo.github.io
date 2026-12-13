@@ -28,6 +28,8 @@
       if (!el.hasAttribute(`data-it-${a}`)) el.setAttribute(`data-it-${a}`, el.getAttribute(a) || '');
       el.setAttribute(a, el.getAttribute(`data-${lang}-${a}`));
     }
+    // IT / EN buttons in the header: the language in use is pressed
+    for (const b of document.querySelectorAll('[data-set-lang]')) b.setAttribute('aria-pressed', String(b.dataset.setLang === lang));
   };
 
   const I18N = window.I18N = {
@@ -44,7 +46,10 @@
 
   document.addEventListener('DOMContentLoaded', swap);
   document.addEventListener('click', e => {
-    if (e.target.closest && e.target.closest('[data-lang-switch]')) I18N.set(lang === 'it' ? 'en' : 'it');
+    if (!e.target.closest) return;
+    if (e.target.closest('[data-lang-switch]')) I18N.set(lang === 'it' ? 'en' : 'it');
+    const b = e.target.closest('[data-set-lang]');
+    if (b) I18N.set(b.dataset.setLang);
   });
   // a page restored by Back keeps its old language: catch up with the choice made meanwhile
   addEventListener('pageshow', e => { if (e.persisted) { const s = store.get(); if (ok(s)) I18N.set(s); } });
