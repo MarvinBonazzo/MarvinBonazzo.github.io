@@ -1,6 +1,5 @@
 // Two languages, Italian and English, picked here in <head> before the page is drawn:
-// a ?lang=it|en link first, then the visitor's last choice, then the browser's language
-// (Italian -> it, anything else -> en).
+// a ?lang=it|en link first, then the visitor's last choice, otherwise English.
 // Static text carries both versions side by side (lang="it" / lang="en") and style.css hides
 // the one not in use. Attributes are swapped from data-en-alt, data-en-href, ...
 // Pages drawn from projects.js read I18N.t() and redraw on the "langchange" event.
@@ -15,10 +14,7 @@
   let lang = new URLSearchParams(location.search).get('lang');
   if (ok(lang)) store.set(lang);
   else lang = store.get();
-  if (!ok(lang)) {
-    const first = (navigator.languages && navigator.languages[0]) || navigator.language || 'it';
-    lang = /^it\b/i.test(first) ? 'it' : 'en';
-  }
+  if (!ok(lang)) lang = 'en';   // English is the main language
   const root = document.documentElement;
   root.lang = lang;
 
