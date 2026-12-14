@@ -41,7 +41,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--text); outline-
 html[lang="it"] [lang="en"], html[lang="en"] [lang="it"] { display: none !important; }
 
 .mono, .eyebrow { font-family: var(--mono); font-size: 12px; font-weight: 400; text-transform: uppercase; letter-spacing: .06em; color: var(--label); }
-.wrap { max-width: 1280px; margin: 0 auto; padding: 0 48px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 48px; }
 .sq { display: inline-block; width: 10px; height: 10px; background: var(--accent); flex: none; }
 
 /* header, the same as on the home page */

@@ -60,7 +60,7 @@
   html[lang="it"] [lang="en"], html[lang="en"] [lang="it"] { display: none !important; }
 
   .mono { font-family: var(--mono); font-size: 12px; font-weight: 400; text-transform: uppercase; letter-spacing: .06em; color: var(--label); }
-  .wrap { max-width: 1280px; margin: 0 auto; padding: 0 48px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 48px; }
   .sq { display: inline-block; width: 10px; height: 10px; background: var(--accent); flex: none; }
 
   /* header */
@@ -84,8 +84,7 @@
   .theme-btn .sep { color: var(--label); margin: 0 6px; }
 
   /* featured project */
-  .featured { padding: 48px 0 96px; }
-  .shot, .feat-row { max-width: 80%; }
+  .featured { padding-top: 48px; padding-bottom: 96px; }
   .shot { aspect-ratio: 16 / 8; background: var(--accent); overflow: hidden; }
   .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .feat-row { display: grid; grid-template-columns: 96px minmax(0, 1fr) minmax(240px, 300px); gap: 32px 48px; padding-top: 28px; }
@@ -122,8 +121,7 @@
   /* phones: every column wraps onto its own line */
   @media (max-width: 760px) {
     .wrap { padding: 0 20px; }
-    .featured { padding: 24px 0 64px; }
-    .shot, .feat-row { max-width: none; }
+    .featured { padding-top: 24px; padding-bottom: 64px; }
     .feat-row { display: flex; flex-wrap: wrap; gap: 16px; }
     .feat-row > * { flex: 1 1 100%; }
     .feat-row .num { padding-top: 0; }
