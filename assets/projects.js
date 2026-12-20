@@ -2,11 +2,25 @@
 // Every text comes in two languages: Italian in `it`, English in `en`.
 // Pictures go by name: img/<slug>.webp is the preview, img/<slug>-1..4.webp the phone screens,
 // img/<slug>-wide.webp the desktop one (only with `wide: true`).
+//
+// `process` is the "Process" part of the case study (after "How it works"):
+//   first     the first version            problems  what didn't work
+//   changes   what changed and why         before / after  two pictures, e.g. 'img/<slug>-before.webp'
+// Texts take both languages. Until `ready` is true the part stays off the public site; locally
+// (localhost, 127.0.0.1) or with ?bozza in the address it shows, with placeholders for what's missing.
 window.PROJECTS = [
   {
     slug: 'scontrino-stipendio',
     name: 'Scontrino dello Stipendio',
     links: { live: 'https://marvinbonazzo.github.io/scontrino-stipendio/', code: 'https://github.com/MarvinBonazzo/scontrino-stipendio' },
+    process: {
+      ready: false,
+      first: { it: '', en: '' },
+      problems: { it: '', en: '' },
+      changes: { it: '', en: '' },
+      before: '',
+      after: ''
+    },
     it: {
       tagline: 'Le tasse spiegate senza giri di parole, una storia alla volta.',
       facts: { Anno: '2026', Tipo: 'Storie web per ragazzi', Stack: 'Un solo file HTML', Regole: 'IRPEF e INPS 2026' },
@@ -62,6 +76,14 @@ window.PROJECTS = [
     slug: 'scontrino-stato',
     name: 'Scontrino dello Stato',
     links: { live: 'https://marvinbonazzo.github.io/scontrino-pubblico/', code: 'https://github.com/MarvinBonazzo/scontrino-pubblico' },
+    process: {
+      ready: false,
+      first: { it: '', en: '' },
+      problems: { it: '', en: '' },
+      changes: { it: '', en: '' },
+      before: '',
+      after: ''
+    },
     it: {
       tagline: 'La spesa pubblica italiana, raccontata a storie.',
       facts: { Anno: '2026', Tipo: 'Storie web per ragazzi', Fonti: 'Eurostat · ISTAT · Banca d\'Italia', Dati: 'Italia, dal 2001 al 2025' },
@@ -119,6 +141,14 @@ window.PROJECTS = [
     slug: 'bustachiara',
     name: 'BustaChiara',
     links: { live: 'https://marvinbonazzo.github.io/bustachiara/', code: 'https://github.com/MarvinBonazzo/bustachiara' },
+    process: {
+      ready: false,
+      first: { it: '', en: '' },
+      problems: { it: '', en: '' },
+      changes: { it: '', en: '' },
+      before: '',
+      after: ''
+    },
     it: {
       tagline: 'La busta paga parla dei nostri soldi: dovrebbe essere facile da leggere.',
       facts: { Anno: '2026', Tipo: 'PWA, open source', Stack: 'JavaScript · pdf.js · Tesseract · ONNX', Stato: 'Alpha' },
@@ -176,6 +206,14 @@ window.PROJECTS = [
     wide: true,
     name: 'Firenze in movimento',
     links: {},
+    process: {
+      ready: false,
+      first: { it: '', en: '' },
+      problems: { it: '', en: '' },
+      changes: { it: '', en: '' },
+      before: '',
+      after: ''
+    },
     it: {
       tagline: 'Muoversi a Firenze con una sola app.',
       facts: { Anno: '2026', Tipo: 'PWA per telefono e computer', Stack: 'Svelte · MapLibre · FastAPI · OpenTripPlanner', Stato: 'In uso, accesso privato' },
@@ -249,6 +287,14 @@ window.PROJECTS = [
     wide: true,
     name: 'Garmin Personal Dashboard',
     links: { live: 'https://garmin-personal-dashboard.streamlit.app', code: 'https://github.com/MarvinBonazzo/garmin-personal-dashboard' },
+    process: {
+      ready: false,
+      first: { it: '', en: '' },
+      problems: { it: '', en: '' },
+      changes: { it: '', en: '' },
+      before: '',
+      after: ''
+    },
     it: {
       tagline: 'I dati del tuo orologio, finalmente spiegati.',
       facts: { Anno: '2026', Tipo: 'Sito web e programma per computer', Stack: 'Python · Streamlit · Plotly · SQLite', Licenza: 'MIT, open source' },
@@ -302,6 +348,14 @@ window.PROJECTS = [
     slug: 'budjet',
     name: 'BudJet',
     links: { live: 'https://marvinbonazzo.github.io/budjet/' },
+    process: {
+      ready: false,
+      first: { it: '', en: '' },
+      problems: { it: '', en: '' },
+      changes: { it: '', en: '' },
+      before: '',
+      after: ''
+    },
     it: {
       tagline: 'Dove vanno i tuoi soldi ogni mese, in un colpo d\'occhio.',
       facts: { Anno: '2026', Tipo: 'App per Mac e web app', Stack: 'TypeScript · Deno', Uso: 'Personale, ogni giorno' },
@@ -355,6 +409,14 @@ window.PROJECTS = [
     slug: 'loya',
     name: 'Loya',
     links: { live: 'https://marvinbonazzo.github.io/Loya/', code: 'https://github.com/MarvinBonazzo/Loya' },
+    process: {
+      ready: false,
+      first: { it: '', en: '' },
+      problems: { it: '', en: '' },
+      changes: { it: '', en: '' },
+      before: '',
+      after: ''
+    },
     it: {
       tagline: 'Il portafoglio digitale dove ci sta tutto.',
       facts: { Anno: '2026', Tipo: 'App Android e PWA', Stack: 'Kotlin · ZXing · OpenCV · ML Kit', Versione: '3.2' },
@@ -409,6 +471,14 @@ window.PROJECTS = [
     wide: true,
     name: 'GelatoNutriente',
     links: { live: 'https://marvinbonazzo.github.io/GelatoNutriente/', code: 'https://github.com/MarvinBonazzo/GelatoNutriente' },
+    process: {
+      ready: false,
+      first: { it: '', en: '' },
+      problems: { it: '', en: '' },
+      changes: { it: '', en: '' },
+      before: '',
+      after: ''
+    },
     it: {
       tagline: 'Pazienti, fabbisogno e piani alimentari, tutto in un\'unica web app.',
       facts: { Anno: '2026', Tipo: 'Web app statica', Stack: 'React 19 · TypeScript · Vite · Dexie', Versione: '0.7' },

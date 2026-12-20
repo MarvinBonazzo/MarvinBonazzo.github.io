@@ -2,11 +2,26 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Portfolio</title>
-<meta name="description" content="Web apps that make complicated things easy to read: payslips, public spending, train times, health data.">
-<meta property="og:title" content="Portfolio">
-<meta property="og:description" content="Web apps that make complicated things easy to read.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F4EDE1">
+<!-- English is the default; site.js swaps in the Italian title and texts (data-it-*) for Italian readers. -->
+<title data-en="Portfolio · Apps that make complicated things simple" data-it="Portfolio · App che rendono semplici le cose complicate">Portfolio · Apps that make complicated things simple</title>
+<meta name="description" content="Web apps that make complicated things easy to read: payslips, public spending, train times, health data." data-en-content="Web apps that make complicated things easy to read: payslips, public spending, train times, health data." data-it-content="App web che rendono facili da leggere le cose complicate: buste paga, spesa pubblica, orari dei treni, dati di salute.">
+<link rel="canonical" href="https://marvinbonazzo.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://marvinbonazzo.github.io/">
+<meta property="og:site_name" content="Portfolio">
+<meta property="og:title" content="Portfolio · Apps that make complicated things simple" data-en-content="Portfolio · Apps that make complicated things simple" data-it-content="Portfolio · App che rendono semplici le cose complicate">
+<meta property="og:description" content="Web apps that make complicated things easy to read: payslips, public spending, train times, health data." data-en-content="Web apps that make complicated things easy to read: payslips, public spending, train times, health data." data-it-content="App web che rendono facili da leggere le cose complicate: buste paga, spesa pubblica, orari dei treni, dati di salute.">
+<meta property="og:locale" content="en_US" data-en-content="en_US" data-it-content="it_IT">
+<meta property="og:locale:alternate" content="it_IT" data-en-content="it_IT" data-it-content="en_US">
+<meta property="og:image" content="https://marvinbonazzo.github.io/img/og-scontrino-stipendio.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Three phone screens of Scontrino dello Stipendio, the payslip told as stories." data-en-content="Three phone screens of Scontrino dello Stipendio, the payslip told as stories." data-it-content="Tre schermate di Scontrino dello Stipendio, la busta paga raccontata a storie.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image:alt" content="Three phone screens of Scontrino dello Stipendio, the payslip told as stories." data-en-content="Three phone screens of Scontrino dello Stipendio, the payslip told as stories." data-it-content="Tre schermate di Scontrino dello Stipendio, la busta paga raccontata a storie.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231F1C18'/%3E%3Cpath d='M8 23V9h3l5 8 5-8h3v14h-3v-9l-5 8-5-8v9z' fill='%23F4EDE1'/%3E%3C/svg%3E">
 <script src="assets/site.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,194 +36,198 @@
   .index a { text-decoration: none; }
   .index .name { font-size: 20px; line-height: 1.3; letter-spacing: -.005em; }
   .index .on .name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .28em; }
+  /* Three featured projects, larger and with their line of description; the others as a compact list
+     of names; study notes last, set apart. Compact rows keep their description for screen readers
+     and as the panel's caption. */
+  .index .desc { display: block; }
+  .index .others .desc, .index .notes .desc { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .index .featured .desc { color: var(--soft); text-wrap: pretty; }
+  .index .notes { border-top: 1px solid var(--line); }
 
-  /* One panel for every project: all the pictures sit on top of each other (so they are already
-     loaded) and the one of the active project fades in. */
+  /* One panel for every project: two picture layers, the new one fades in over the old one.
+     A picture gets its backdrop only once it has loaded, so the panel is never an empty box.
+     Caption and link text keep room for two lines and one, so nothing jumps when they change. */
   .peek, .frame { display: block; text-decoration: none; }
-  .shot { display: grid; background: var(--panel); overflow: hidden; }
+  .shot { display: grid; overflow: hidden; }
   .shot img { grid-area: 1 / 1; width: 100%; opacity: 0; transition: opacity .15s ease; }
+  .shot img.ready { background: var(--panel); }
   .shot img.on { opacity: 1; }
-  .blurb { display: grid; }
-  .blurb > * { grid-area: 1 / 1; opacity: 0; transition: opacity .15s ease; }
-  .blurb > .on { opacity: 1; }
-  .go-s, .peek.study .go-p { display: none; }
-  .peek.study .go-s { display: inline; }
-  @media (prefers-reduced-motion: reduce) { .shot img, .blurb > *, .index .name { transition: none; } }
+  .blurb { display: block; min-height: calc(2em * 1.55); }
+  .go { min-height: 1.55em; }
+  @media (prefers-reduced-motion: reduce) { .shot img, .index .name, .peek, .peek.away { transition: none; } }
 
-  /* mouse and room for it: names on the left, the panel stays still on the right */
-  @media (min-width: 900px) and (hover: hover) {
-    .home { display: grid; grid-template-columns: 39% 5% 56%; grid-template-rows: auto auto 1fr; align-items: start; }
+  /* tablet and computer: names on the left, the panel stays still on the right */
+  @media (min-width: 768px) {
+    .home { display: grid; grid-template-columns: 39% 5% 56%; grid-template-rows: auto auto 1fr auto; align-items: start; }
     .intro { grid-area: 1 / 1; }
     .index { grid-area: 2 / 1; }
     .tail { grid-area: 3 / 1; }
-    .foot { margin-top: 44px; padding-block: 12px 16px; }
+    .invite { grid-area: 4 / 1; }
+    .foot { padding-block: 12px 16px; }
     .index section { display: grid; grid-template-columns: 148px minmax(0, 1fr); }
-    .index section + section { margin-top: 20px; }
+    .index section + section { margin-top: 28px; }
     .index h2 { line-height: 40px; }
     .index .name { display: flex; align-items: center; min-height: 40px; color: var(--soft); transition: color .12s; }
     .index .on .name { color: var(--ink); }
-    .index .desc { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    /* 126px = the 88px header + 38px: where the panel starts, so it never moves */
-    .peek { grid-area: 1 / 3 / 4 / 4; position: sticky; top: 126px; margin-top: 6px; justify-self: end; width: min(100%, (100svh - 266px) * 1.6); }
+    .index .featured .name { font-size: 26px; line-height: 1.2; letter-spacing: -.012em; }
+    .index .featured .desc { max-width: 44ch; padding-bottom: 14px; font-size: 16px; line-height: 1.45; }
+    .index .notes { margin-top: 36px; padding-top: 16px; }
+    /* 126px = the 88px header + 38px: where the panel starts, so it never moves (110px under 900px,
+       where the header is 72px) */
+    .peek { grid-area: 1 / 3 / 5 / 4; position: sticky; top: 126px; margin-top: 6px; justify-self: end; width: min(100%, (100svh - 266px) * 1.6); }
     .blurb { margin-top: 20px; max-width: 60ch; text-wrap: pretty; }
     .go { display: inline-block; margin-top: 8px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
   }
-  @media (min-width: 900px) and (max-width: 1180px) and (hover: hover) {
+  @media (min-width: 768px) and (max-width: 1180px) {
     .index section { display: block; }
     .intro { font-size: 24px; }
   }
+  @media (min-width: 768px) and (max-width: 899px) { .peek { top: 110px; } }
 
-  /* touch or narrow: the panel sticks to the top of the screen and the list scrolls under it */
-  @media (max-width: 899px), (hover: none) {
-    html { scroll-padding-top: calc(40svh + 12px); }
+  /* phone: the panel is fixed to the bottom of the screen and the list scrolls above it; it slides
+     away when the contact invitation and the footer come up, so they stay readable */
+  @media (max-width: 767px) {
+    :root { --peek: calc(40svh + env(safe-area-inset-bottom)); }
+    html { scroll-padding-bottom: calc(var(--peek) + 12px); }
     .home { padding-top: 20px; }
     .intro { font-size: 25px; max-width: 30ch; }
-    .peek { position: sticky; top: 0; z-index: 1; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 10px; height: 40svh; margin-top: 24px; padding-block: 12px; background: var(--bg); box-shadow: 0 1px 0 var(--line); }
+    .peek { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; gap: 6px; height: var(--peek);
+      padding: 12px max(20px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+      background: var(--bg); box-shadow: 0 -1px 0 var(--line); transition: transform .2s ease, visibility 0s; }
+    .peek.away { transform: translateY(100%); visibility: hidden; transition: transform .2s ease, visibility 0s .2s; }
     .frame { container-type: size; min-height: 0; }
     .shot { width: min(100cqw, 160cqh); aspect-ratio: 16 / 10; }
     .blurb, .index .desc { font-size: 15px; line-height: 1.45; color: var(--soft); }
-    .go { display: none; }
-    .index { margin-top: 32px; }
+    .blurb { min-height: calc(2em * 1.45); }
+    .go { font-size: 15px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
+    .index { margin-top: 32px; padding-bottom: var(--peek); }
     .index section + section { margin-top: 40px; }
     .index h2 { padding-bottom: 8px; }
     .index li { border-top: 1px solid var(--line); }
-    .index a { display: block; padding: 18px 0; }
-    .index .name, .index .desc { display: block; }
-    .index .desc { margin-top: 4px; }
+    .index a { display: block; padding: 14px 0; }
+    .index .name { display: block; }
+    .index .featured a { padding-block: 18px; }
+    .index .featured .name { font-size: 23px; line-height: 1.25; letter-spacing: -.01em; }
+    .index .featured .desc { margin-top: 4px; }
+    .index .notes { margin-top: 48px; padding-top: 24px; }
   }
 </style>
 </head>
 <body>
 
 <header class="wrap top">
-  <a class="brand" href="./"><span lang="it">Portfolio di Marvin</span><span lang="en">Marvin’s portfolio</span></a>
+  <a class="brand" href="./"><span lang="it" hidden>Portfolio di Marvin</span><span lang="en">Marvin’s portfolio</span></a>
   <nav aria-label="Menu">
     <a class="wide js-mail" data-keep href="#contact" data-u="nivramyaraloirra" data-d="moc.liamg">Email</a>
     <a class="wide" href="https://github.com/MarvinBonazzo">GitHub</a>
     <button type="button" class="lang-btn">Italiano</button>
-    <button type="button" class="theme-btn">Dark</button>
   </nav>
 </header>
 
 <main class="wrap home">
-  <h1 class="intro"><span lang="it">Progetto e realizzo app che rendono facili da leggere le cose complicate: buste paga, spesa pubblica, orari dei treni, dati di salute.</span><span lang="en">I design and build apps that make complicated things easy to read: payslips, public spending, train times, health data.</span></h1>
+  <h1 class="intro"><span lang="it" hidden>Progetto e realizzo app che rendono facili da leggere le cose complicate: buste paga, spesa pubblica, orari dei treni, dati di salute.</span><span lang="en">I design and build apps that make complicated things easy to read: payslips, public spending, train times, health data.</span></h1>
 
-  <!-- Mouse only: keyboard users reach every project from the list, which drives this panel. -->
+  <!-- Mouse only: keyboard users reach every project from the list, which drives this panel.
+       Everything in it is drawn from the active row (see the script), so picture, caption, link
+       text and address always change together. The first project is written here too, so its
+       picture starts loading at once. -->
   <a class="peek" href="progetto.html#scontrino-stipendio" tabindex="-1">
     <span class="frame"><span class="shot">
-      <img class="on" data-for="scontrino-stipendio" src="img/scontrino-stipendio.webp" width="1280" height="800" decoding="async"
-        alt="Three screens of Scontrino dello Stipendio: choosing a job, where the money goes each month, and the payslip printed as a receipt."
-        data-en-alt="Three screens of Scontrino dello Stipendio: choosing a job, where the money goes each month, and the payslip printed as a receipt."
-        data-it-alt="Tre schermate di Scontrino dello Stipendio: la scelta del lavoro, dove vanno i soldi ogni mese e la busta paga stampata come uno scontrino.">
-      <img data-for="scontrino-stato" src="img/scontrino-stato.webp" width="1280" height="800" decoding="async" aria-hidden="true"
-        alt="Three screens of Scontrino dello Stato: where the money comes from, the chart of the years since 2001, and the State’s spending printed as a receipt."
-        data-en-alt="Three screens of Scontrino dello Stato: where the money comes from, the chart of the years since 2001, and the State’s spending printed as a receipt."
-        data-it-alt="Tre schermate di Scontrino dello Stato: da dove arrivano i soldi, il grafico degli anni dal 2001 e la spesa dello Stato stampata come uno scontrino.">
-      <img data-for="bustachiara" src="img/bustachiara.webp" width="1280" height="800" decoding="async" aria-hidden="true"
-        alt="Three screens of BustaChiara: the month’s net pay explained in three sentences, the payslip lines one by one, and the check of the figures read from the file."
-        data-en-alt="Three screens of BustaChiara: the month’s net pay explained in three sentences, the payslip lines one by one, and the check of the figures read from the file."
-        data-it-alt="Tre schermate di BustaChiara: il netto del mese spiegato in tre frasi, le voci della busta una per una e il controllo dei dati letti dal file.">
-      <img data-for="firenze-in-movimento" src="img/firenze-in-movimento.webp" width="1280" height="800" decoding="async" aria-hidden="true"
-        alt="Three screens of Firenze in movimento: the next buses at a stop, a train’s stops towards Pisa, and the map with routes, trains and bike lanes."
-        data-en-alt="Three screens of Firenze in movimento: the next buses at a stop, a train’s stops towards Pisa, and the map with routes, trains and bike lanes."
-        data-it-alt="Tre schermate di Firenze in movimento: i prossimi bus a una fermata, le fermate di un treno verso Pisa e la mappa con percorsi, treni e ciclabili.">
-      <img data-for="garmin-dashboard" src="img/garmin-dashboard.webp" width="1280" height="800" decoding="async" aria-hidden="true"
-        alt="Three screens of the Garmin Personal Dashboard with made-up data: fitness, sleep and HRV rings, night-time HRV and heart rate charts, and training load."
-        data-en-alt="Three screens of the Garmin Personal Dashboard with made-up data: fitness, sleep and HRV rings, night-time HRV and heart rate charts, and training load."
-        data-it-alt="Tre schermate della Garmin Personal Dashboard con dati inventati: gli anelli di forma, sonno e HRV, i grafici di HRV notturna e battito, e il carico di allenamento.">
-      <img data-for="budjet" src="img/budjet.webp" width="1280" height="800" decoding="async" aria-hidden="true"
-        alt="Three screens of BudJet with made-up expenses: the year’s overview, a month’s balance with a doughnut chart, and the list of expenses."
-        data-en-alt="Three screens of BudJet with made-up expenses: the year’s overview, a month’s balance with a doughnut chart, and the list of expenses."
-        data-it-alt="Tre schermate di BudJet con spese inventate: il riepilogo dell’anno, il saldo di un mese con il grafico ad anello e l’elenco delle spese.">
-      <img data-for="loya" src="img/loya.webp" width="1280" height="800" decoding="async" aria-hidden="true"
-        alt="Three screens of Loya: the wallet with cards and tickets, a loyalty card’s barcode, and the form to add a new card."
-        data-en-alt="Three screens of Loya: the wallet with cards and tickets, a loyalty card’s barcode, and the form to add a new card."
-        data-it-alt="Tre schermate di Loya: il portafoglio con carte e biglietti, il codice a barre di una carta fedeltà e il modulo per aggiungere una carta.">
-      <img data-for="gelatonutriente" src="img/gelatonutriente.webp" width="1280" height="800" decoding="async" aria-hidden="true"
-        alt="Three screens of GelatoNutriente: a day’s meal plan with calories and macronutrients, the panel to swap a food, and the meals of the day."
-        data-en-alt="Three screens of GelatoNutriente: a day’s meal plan with calories and macronutrients, the panel to swap a food, and the meals of the day."
-        data-it-alt="Tre schermate di GelatoNutriente: il piano di una giornata con calorie e macronutrienti, il pannello per sostituire un alimento e i pasti del giorno.">
-      <img data-for="happiness-in-leadership" lang="en" src="img/happiness-in-leadership-en.webp" width="1280" height="800" decoding="async" aria-hidden="true"
-        alt="Opening screen of the Happiness in Leadership summary: the title, Managing Happiness, and a course by Arthur C. Brooks, HarvardX.">
-      <img data-for="happiness-in-leadership" lang="it" src="img/happiness-in-leadership-it.webp" width="1280" height="800" decoding="async" aria-hidden="true"
-        alt="Schermata d’apertura del riassunto Happiness in Leadership: il titolo, Managing Happiness e il corso di Arthur C. Brooks, HarvardX.">
-      <img data-for="lean-six-sigma-black-belt" lang="en" src="img/lean-six-sigma-black-belt-en.webp" width="1280" height="800" decoding="async" aria-hidden="true"
-        alt="Opening screen of the Lean Six Sigma Black Belt summary: the title and a line on processes and people in hospitality.">
-      <img data-for="lean-six-sigma-black-belt" lang="it" src="img/lean-six-sigma-black-belt-it.webp" width="1280" height="800" decoding="async" aria-hidden="true"
-        alt="Schermata d’apertura del riassunto Lean Six Sigma Black Belt: il titolo e il sottotitolo Processi e persone, visti dall’hospitality.">
+      <img class="layer on" src="img/scontrino-stipendio.webp" srcset="img/scontrino-stipendio-640.webp 640w, img/scontrino-stipendio-960.webp 960w, img/scontrino-stipendio.webp 1280w"
+        sizes="(min-width: 1240px) 650px, (min-width: 900px) calc((100vw - 80px) * .56), (min-width: 768px) calc((100vw - 40px) * .56), calc(100vw - 40px)" width="1280" height="800" fetchpriority="high" alt="">
+      <img class="layer" sizes="(min-width: 1240px) 650px, (min-width: 900px) calc((100vw - 80px) * .56), (min-width: 768px) calc((100vw - 40px) * .56), calc(100vw - 40px)" width="1280" height="800" loading="lazy" decoding="async" alt="" aria-hidden="true">
     </span></span>
     <span class="blurb" aria-hidden="true"></span>
-    <span class="go" aria-hidden="true"><span class="go-p"><span lang="it">Vedi il progetto</span><span lang="en">View the project</span></span><span class="go-s"><span lang="it">Apri il riassunto</span><span lang="en">Open the summary</span></span></span>
+    <span class="go" aria-hidden="true"></span>
   </a>
 
   <div class="index">
-    <section>
-      <h2><span lang="it">Civic tech</span><span lang="en">Civic tech</span></h2>
+    <section class="featured">
+      <h2><span lang="it" hidden>In evidenza</span><span lang="en">Featured</span></h2>
       <ul>
-        <li class="on" data-for="scontrino-stipendio"><a href="progetto.html#scontrino-stipendio">
+        <li class="on" data-for="scontrino-stipendio" data-img="img/scontrino-stipendio"
+          data-alt-en="Three screens of Scontrino dello Stipendio: choosing a job, where the money goes each month, and the payslip printed as a receipt."
+          data-alt-it="Tre schermate di Scontrino dello Stipendio: la scelta del lavoro, dove vanno i soldi ogni mese e la busta paga stampata come uno scontrino."><a href="progetto.html#scontrino-stipendio">
           <span class="name">Scontrino dello Stipendio</span>
-          <span class="desc"><span lang="it">La busta paga raccontata a storie: dove va ogni euro e cosa pagano le tasse.</span><span lang="en">The payslip told as stories: where every euro goes and what taxes pay for.</span></span>
+          <span class="desc"><span lang="it" hidden>La busta paga raccontata a storie: dove va ogni euro e cosa pagano le tasse.</span><span lang="en">The payslip told as stories: where every euro goes and what taxes pay for.</span></span>
         </a></li>
-        <li data-for="scontrino-stato"><a href="progetto.html#scontrino-stato">
-          <span class="name">Scontrino dello Stato</span>
-          <span class="desc"><span lang="it">La spesa pubblica italiana in un minuto, anno per anno dal 2001.</span><span lang="en">Italian public spending in one minute, year by year since 2001.</span></span>
-        </a></li>
-        <li data-for="bustachiara"><a href="progetto.html#bustachiara">
-          <span class="name">BustaChiara</span>
-          <span class="desc"><span lang="it">Legge la tua busta paga e la spiega voce per voce. Il file resta sul dispositivo.</span><span lang="en">Reads your payslip and explains it line by line. The file stays on your device.</span></span>
-        </a></li>
-      </ul>
-    </section>
-    <section>
-      <h2><span lang="it">Utility personali</span><span lang="en">Personal utilities</span></h2>
-      <ul>
-        <li data-for="firenze-in-movimento"><a href="progetto.html#firenze-in-movimento">
+        <li data-for="firenze-in-movimento" data-img="img/firenze-in-movimento"
+          data-alt-en="Three screens of Firenze in movimento: the next buses at a stop, a train’s stops towards Pisa, and the map with routes, trains and bike lanes."
+          data-alt-it="Tre schermate di Firenze in movimento: i prossimi bus a una fermata, le fermate di un treno verso Pisa e la mappa con percorsi, treni e ciclabili."><a href="progetto.html#firenze-in-movimento">
           <span class="name">Firenze in movimento</span>
-          <span class="desc"><span lang="it">Bus in tempo reale, treni, ciclabili e percorsi di Firenze su un’unica mappa.</span><span lang="en">Live buses, trains, bike lanes and routes around Florence on a single map.</span></span>
+          <span class="desc"><span lang="it" hidden>Bus in tempo reale, treni, ciclabili e percorsi di Firenze su un’unica mappa.</span><span lang="en">Live buses, trains, bike lanes and routes around Florence on a single map.</span></span>
         </a></li>
-        <li data-for="garmin-dashboard"><a href="progetto.html#garmin-dashboard">
+        <li data-for="bustachiara" data-img="img/bustachiara"
+          data-alt-en="Three screens of BustaChiara: the month’s net pay explained in three sentences, the payslip lines one by one, and the check of the figures read from the file."
+          data-alt-it="Tre schermate di BustaChiara: il netto del mese spiegato in tre frasi, le voci della busta una per una e il controllo dei dati letti dal file."><a href="progetto.html#bustachiara">
+          <span class="name">BustaChiara</span>
+          <span class="desc"><span lang="it" hidden>Legge la tua busta paga e la spiega voce per voce. Il file resta sul dispositivo.</span><span lang="en">Reads your payslip and explains it line by line. The file stays on your device.</span></span>
+        </a></li>
+      </ul>
+    </section>
+    <section class="others">
+      <h2><span lang="it" hidden>Altri progetti</span><span lang="en">Other projects</span></h2>
+      <ul>
+        <li data-for="scontrino-stato" data-img="img/scontrino-stato"
+          data-alt-en="Three screens of Scontrino dello Stato: where the money comes from, the chart of the years since 2001, and the State’s spending printed as a receipt."
+          data-alt-it="Tre schermate di Scontrino dello Stato: da dove arrivano i soldi, il grafico degli anni dal 2001 e la spesa dello Stato stampata come uno scontrino."><a href="progetto.html#scontrino-stato">
+          <span class="name">Scontrino dello Stato</span>
+          <span class="desc"><span lang="it" hidden>La spesa pubblica italiana in un minuto, anno per anno dal 2001.</span><span lang="en">Italian public spending in one minute, year by year since 2001.</span></span>
+        </a></li>
+        <li data-for="garmin-dashboard" data-img="img/garmin-dashboard"
+          data-alt-en="Three screens of the Garmin Personal Dashboard with made-up data: fitness, sleep and HRV rings, night-time HRV and heart rate charts, and training load."
+          data-alt-it="Tre schermate della Garmin Personal Dashboard con dati inventati: gli anelli di forma, sonno e HRV, i grafici di HRV notturna e battito, e il carico di allenamento."><a href="progetto.html#garmin-dashboard">
           <span class="name">Garmin Personal Dashboard</span>
-          <span class="desc"><span lang="it">I dati del tuo orologio Garmin in una pagina, spiegati a parole semplici.</span><span lang="en">Your Garmin watch’s data on one page, explained in plain words.</span></span>
+          <span class="desc"><span lang="it" hidden>I dati del tuo orologio Garmin in una pagina, spiegati a parole semplici.</span><span lang="en">Your Garmin watch’s data on one page, explained in plain words.</span></span>
         </a></li>
-        <li data-for="budjet"><a href="progetto.html#budjet">
+        <li data-for="budjet" data-img="img/budjet"
+          data-alt-en="Three screens of BudJet with made-up expenses: the year’s overview, a month’s balance with a doughnut chart, and the list of expenses."
+          data-alt-it="Tre schermate di BudJet con spese inventate: il riepilogo dell’anno, il saldo di un mese con il grafico ad anello e l’elenco delle spese."><a href="progetto.html#budjet">
           <span class="name">BudJet</span>
-          <span class="desc"><span lang="it">Un budget in tre gruppi: essenziali, extra, risparmio. Senza account né pubblicità.</span><span lang="en">A budget in three groups: essentials, extras, savings. No account, no ads.</span></span>
+          <span class="desc"><span lang="it" hidden>Un budget in tre gruppi: essenziali, extra, risparmio. Senza account né pubblicità.</span><span lang="en">A budget in three groups: essentials, extras, savings. No account, no ads.</span></span>
         </a></li>
-        <li data-for="loya"><a href="progetto.html#loya">
+        <li data-for="loya" data-img="img/loya"
+          data-alt-en="Three screens of Loya: the wallet with cards and tickets, a loyalty card’s barcode, and the form to add a new card."
+          data-alt-it="Tre schermate di Loya: il portafoglio con carte e biglietti, il codice a barre di una carta fedeltà e il modulo per aggiungere una carta."><a href="progetto.html#loya">
           <span class="name">Loya</span>
-          <span class="desc"><span lang="it">Carte fedeltà, biglietti e codici in un unico portafoglio sul telefono.</span><span lang="en">Loyalty cards, tickets and codes in a single wallet on your phone.</span></span>
+          <span class="desc"><span lang="it" hidden>Carte fedeltà, biglietti e codici in un unico portafoglio sul telefono.</span><span lang="en">Loyalty cards, tickets and codes in a single wallet on your phone.</span></span>
         </a></li>
-      </ul>
-    </section>
-    <section>
-      <h2><span lang="it">Software verticale</span><span lang="en">Vertical software</span></h2>
-      <ul>
-        <li data-for="gelatonutriente"><a href="progetto.html#gelatonutriente">
+        <li data-for="gelatonutriente" data-img="img/gelatonutriente"
+          data-alt-en="Three screens of GelatoNutriente: a day’s meal plan with calories and macronutrients, the panel to swap a food, and the meals of the day."
+          data-alt-it="Tre schermate di GelatoNutriente: il piano di una giornata con calorie e macronutrienti, il pannello per sostituire un alimento e i pasti del giorno."><a href="progetto.html#gelatonutriente">
           <span class="name">GelatoNutriente</span>
-          <span class="desc"><span lang="it">Per nutrizionisti: prepara i piani alimentari e mostra come calcola il fabbisogno.</span><span lang="en">For nutritionists: it builds meal plans and shows how it works out energy needs.</span></span>
+          <span class="desc"><span lang="it" hidden>Per nutrizionisti: prepara i piani alimentari e mostra come calcola il fabbisogno.</span><span lang="en">For nutritionists: it builds meal plans and shows how it works out energy needs.</span></span>
         </a></li>
       </ul>
     </section>
-    <section>
-      <h2><span lang="it">Appunti di studio</span><span lang="en">Study notes</span></h2>
+    <section class="notes">
+      <h2><span lang="it" hidden>Appunti di studio</span><span lang="en">Study notes</span></h2>
       <ul>
-        <li data-for="happiness-in-leadership" data-kind="study"><a href="https://marvinbonazzo.github.io/happiness-in-leadership/#en" data-it-href="https://marvinbonazzo.github.io/happiness-in-leadership/#it" data-en-href="https://marvinbonazzo.github.io/happiness-in-leadership/#en">
+        <li data-for="happiness-in-leadership" data-img="img/happiness-in-leadership-{lang}"
+          data-alt-en="Opening screen of the Happiness in Leadership summary: the title, Managing Happiness, and a course by Arthur C. Brooks, HarvardX."
+          data-alt-it="Schermata d’apertura del riassunto Happiness in Leadership: il titolo, Managing Happiness e il corso di Arthur C. Brooks, HarvardX." data-kind="study"><a href="https://marvinbonazzo.github.io/happiness-in-leadership/#en" data-it-href="https://marvinbonazzo.github.io/happiness-in-leadership/#it" data-en-href="https://marvinbonazzo.github.io/happiness-in-leadership/#en">
           <span class="name">Happiness in Leadership</span>
-          <span class="desc"><span lang="it">Il corso HarvardX di Arthur C. Brooks, riassunto in una pagina interattiva con fumetto.</span><span lang="en">Arthur C. Brooks’s HarvardX course, summarized in an interactive page with a comic.</span></span>
+          <span class="desc"><span lang="it" hidden>Il corso HarvardX di Arthur C. Brooks, riassunto in una pagina interattiva con fumetto.</span><span lang="en">Arthur C. Brooks’s HarvardX course, summarized in an interactive page with a comic.</span></span>
         </a></li>
-        <li data-for="lean-six-sigma-black-belt" data-kind="study"><a href="https://marvinbonazzo.github.io/lean-six-sigma-black-belt/#en" data-it-href="https://marvinbonazzo.github.io/lean-six-sigma-black-belt/#it" data-en-href="https://marvinbonazzo.github.io/lean-six-sigma-black-belt/#en">
+        <li data-for="lean-six-sigma-black-belt" data-img="img/lean-six-sigma-black-belt-{lang}"
+          data-alt-en="Opening screen of the Lean Six Sigma Black Belt summary: the title and a line on processes and people in hospitality."
+          data-alt-it="Schermata d’apertura del riassunto Lean Six Sigma Black Belt: il titolo e il sottotitolo Processi e persone, visti dall’hospitality." data-kind="study"><a href="https://marvinbonazzo.github.io/lean-six-sigma-black-belt/#en" data-it-href="https://marvinbonazzo.github.io/lean-six-sigma-black-belt/#it" data-en-href="https://marvinbonazzo.github.io/lean-six-sigma-black-belt/#en">
           <span class="name">Lean Six Sigma Black Belt</span>
-          <span class="desc"><span lang="it">Il metodo spiegato con esempi presi dall’hospitality, in una pagina interattiva con fumetto.</span><span lang="en">The method explained with examples from hospitality, in an interactive page with a comic.</span></span>
+          <span class="desc"><span lang="it" hidden>Il metodo spiegato con esempi presi dall’hospitality, in una pagina interattiva con fumetto.</span><span lang="en">The method explained with examples from hospitality, in an interactive page with a comic.</span></span>
         </a></li>
       </ul>
     </section>
   </div>
   <div class="tail"></div>
+  <section class="invite">
+    <p><span lang="it" hidden>Collaboro con associazioni e realtà non profit che vogliono rendere più chiare le proprie informazioni. Scrivimi.</span><span lang="en">I work with associations and non-profits that want to make their information clearer. Write to me.</span></p>
+    <a class="js-mail" href="#contact" data-u="nivramyaraloirra" data-d="moc.liamg"><span lang="it" hidden>Attiva JavaScript per vedere l’email</span><span lang="en">Turn on JavaScript to see the email</span></a>
+  </section>
 </main>
 
 <footer class="wrap"><div class="foot" id="contact">
-  <a class="js-mail" href="#contact" data-u="nivramyaraloirra" data-d="moc.liamg"><span lang="it">Attiva JavaScript per vedere l’email</span><span lang="en">Turn on JavaScript to see the email</span></a>
-  <a href="https://github.com/MarvinBonazzo">github.com/MarvinBonazzo</a>
+  <a class="js-mail" href="#contact" data-u="nivramyaraloirra" data-d="moc.liamg"><span lang="it" hidden>Attiva JavaScript per vedere l’email</span><span lang="en">Turn on JavaScript to see the email</span></a>
+  <a href="https://github.com/MarvinBonazzo">GitHub</a>
 </div></footer>
 
 <script>
@@ -216,52 +235,98 @@
 // - Pointing at a name (mouse) picks it, after a short wait so crossing other names on the way
 //   doesn't flicker. While the pointer is on the list, pointing wins over scrolling.
 // - Tab picks the project that gets the focus, until you scroll by yourself.
-// - Otherwise scrolling picks it: the project under a line. At the top of the page the line sits
-//   on the first project; as you scroll it slides down to the middle of the free screen, so every
-//   project gets its turn, the first one included. Empty space under the list (.tail) lets the last one get there.
+// - Otherwise scrolling picks it: the project under a line.
+//   Tablet and computer: at the top of the page the line sits on the first project; as you scroll it
+//   slides down to the middle of the screen, so every project gets its turn, the first one included.
+//   Phone: the line is the middle of the part of the list you can see above the panel, and an
+//   IntersectionObserver tells which project crosses it. Before any crosses it, the first one shows.
+//   Empty space under the list (.tail) lets the last one get there.
 (() => {
   const rows = [...document.querySelectorAll('.index li')];
   const index = document.querySelector('.index');
   const tail = document.querySelector('.tail');
+  // the end of the list: the contact invitation, then the footer; on a phone the panel leaves for them
+  const foot = document.querySelector('.invite');
   const peek = document.querySelector('.peek');
-  const imgs = [...peek.querySelectorAll('.shot img')];
+  const layers = [...peek.querySelectorAll('.shot img')];
   const blurb = peek.querySelector('.blurb');
-  const wide = matchMedia('(min-width: 900px) and (hover: hover)');
+  const go = peek.querySelector('.go');
+  const phone = matchMedia('(max-width: 767px)');
+  const words = { project: { it: 'Vedi il progetto', en: 'View the project' }, summary: { it: 'Apri il riassunto', en: 'Open the summary' } };
 
-  // the panel's short text comes from the rows, so it is written once
-  for (const li of rows) {
-    const d = li.querySelector('.desc').cloneNode(true);
-    d.removeAttribute('class');
-    d.dataset.for = li.dataset.for;
-    blurb.append(d);
-  }
-  const blurbs = [...blurb.children];
+  // Everything about a project, read from its row: the one source for the panel.
+  // Pictures come in three widths: <name>-640.webp, <name>-960.webp and <name>.webp (1280).
+  const sizes = layers[0].sizes;
+  const read = li => {
+    const lang = document.documentElement.lang === 'it' ? 'it' : 'en';
+    const a = li.querySelector('a'), pic = li.dataset.img.replace('{lang}', lang);
+    return {
+      href: a.getAttribute('href'),
+      src: pic + '.webp',
+      srcset: `${pic}-640.webp 640w, ${pic}-960.webp 960w, ${pic}.webp 1280w`,
+      alt: li.getAttribute('data-alt-' + lang),
+      caption: li.querySelector(`.desc [lang="${lang}"]`).textContent,
+      go: words[li.dataset.kind === 'study' ? 'summary' : 'project'][lang]
+    };
+  };
 
-  let active = null;
-  const linkOf = li => li.querySelector('a').getAttribute('href');
+  // Draws the panel for a row. The new picture loads in the hidden layer; once it can be shown,
+  // picture, caption, link text and address all change in the same frame.
+  let active = null, drawn = 0;
+  const draw = li => {
+    const d = read(li), n = ++drawn;
+    const [front, back] = layers[0].classList.contains('on') ? layers : [layers[1], layers[0]];
+    const swap = picture => {
+      if (n !== drawn) return; // a newer project was asked for meanwhile
+      if (picture) {
+        back.classList.add('on'); back.removeAttribute('aria-hidden');
+        front.classList.remove('on'); front.setAttribute('aria-hidden', 'true');
+      }
+      (picture ? back : front).alt = d.alt;
+      blurb.textContent = d.caption;
+      go.textContent = d.go;
+      peek.href = d.href;
+    };
+    if (front.getAttribute('src') === d.src) return swap(false); // same picture: only the words change
+    back.alt = '';
+    back.srcset = d.srcset;
+    back.src = d.src;
+    (back.decode ? back.decode() : Promise.resolve()).then(() => swap(true), () => swap(true));
+  };
+  // Only the first picture loads with the page. The others load when needed; to make the switch
+  // instant anyway, the pictures next to the active project are fetched ahead, and all of them
+  // once the pointer reaches the list.
+  const fetched = new Set([layers[0].getAttribute('src')]);
+  const prefetch = li => {
+    if (!li) return;
+    const d = read(li);
+    if (fetched.has(d.src)) return;
+    fetched.add(d.src);
+    const im = new Image();
+    im.decoding = 'async';
+    im.sizes = sizes;
+    im.srcset = d.srcset;
+    im.src = d.src;
+  };
+  const neighbours = li => { const i = rows.indexOf(li); prefetch(rows[i + 1]); prefetch(rows[i - 1]); };
+  let loaded = document.readyState === 'complete';
+  addEventListener('load', () => { loaded = true; if (active) neighbours(active); });
+
   const show = li => {
     if (!li || li === active) return;
     active = li;
-    const key = li.dataset.for;
     for (const x of rows) x.classList.toggle('on', x === li);
-    for (const im of imgs) {
-      const on = im.dataset.for === key;
-      im.classList.toggle('on', on);
-      if (on) im.removeAttribute('aria-hidden'); else im.setAttribute('aria-hidden', 'true');
-    }
-    for (const b of blurbs) b.classList.toggle('on', b.dataset.for === key);
-    peek.classList.toggle('study', li.dataset.kind === 'study');
-    peek.href = linkOf(li);
+    draw(li);
+    if (loaded) neighbours(li);
   };
-  // study links change with the language (site.js swaps them): keep the panel's in step
-  const syncLink = () => { if (active) peek.href = linkOf(active); };
-  addEventListener('langchange', syncLink);
-  document.addEventListener('DOMContentLoaded', syncLink);
+  // a new language changes the words, and the picture of the study notes
+  addEventListener('langchange', () => { if (active) draw(active); });
+  // site.js sets the study links for the language once the page is parsed
+  document.addEventListener('DOMContentLoaded', () => { if (active) draw(active); });
 
   // where things are, in page coordinates; measured again whenever the layout changes
   let tops = [], start = 0, slope = 0;
-  const free = () => wide.matches ? innerHeight / 2
-    : (Math.max(peek.getBoundingClientRect().bottom, 0) + innerHeight) / 2;
+  const line = () => phone.matches ? (innerHeight - peek.offsetHeight) / 2 : innerHeight / 2;
   const measure = () => {
     const y = scrollY, h = innerHeight;
     const box = rows.map(li => li.getBoundingClientRect());
@@ -269,30 +334,66 @@
     const first = box[0], last = box[box.length - 1];
     start = first.top + y + first.height / 2;
     const lastMid = last.top + y + last.height / 2;
-    // the middle of the free screen once the panel has stopped
-    const end = wide.matches ? h / 2 : (parseFloat(getComputedStyle(peek).top) + peek.offsetHeight + h) / 2;
+    const end = line();
     const travel = Math.max(1, lastMid - end);
     slope = Math.max(0, (end - start) / travel);
-    const room = document.documentElement.scrollHeight - tail.offsetHeight - h;
-    tail.style.height = Math.max(0, Math.ceil(travel - room)) + 'px';
+    const old = tail.offsetHeight;
+    if (phone.matches) {
+      // the panel leaves when the footer comes into view: the last project must reach the line
+      // (and stay a moment) before that happens
+      const footTop = foot.getBoundingClientRect().top + y - old;
+      tail.style.height = Math.max(0, Math.ceil(travel + 40 - (footTop - h))) + 'px';
+    } else {
+      const room = document.documentElement.scrollHeight - old - h;
+      tail.style.height = Math.max(0, Math.ceil(travel - room)) + 'px';
+    }
   };
-  const underLine = () => {
-    const s = scrollY;
-    const at = s + Math.min(free(), start + slope * s);
+  // the project whose top is the last one above a point of the page (the first one if none is)
+  const above = at => {
     let i = 0;
     for (let j = 0; j < tops.length; j++) if (tops[j] <= at) i = j;
     return rows[i];
   };
+  const underLine = () => above(scrollY + Math.min(line(), start + slope * scrollY));
 
-  let onList = false, focusLock = false, wait = 0, frame = 0;
+  let onList = false, focusLock = false, wait = 0, frame = 0, centred = null;
   const update = () => {
     frame = 0;
-    if (!onList && !focusLock) show(underLine());
+    if (onList || focusLock) return;
+    if (!phone.matches) { show(underLine()); return; }
+    // The observer marks each project as it crosses the line. After a jump (back from a project,
+    // where the browser restores the scroll, or a link) the line can land between two groups,
+    // where nothing crosses it, or above the first project: the project last above the line is
+    // then the right one. While scrolling the two agree.
+    const here = above(scrollY + line());
+    if (centred !== here) centred = here;
+    show(centred);
+  };
+
+  // phone: which project crosses the middle of the visible list, and whether the footer is up
+  let centreWatch = null, endWatch = null;
+  const watch = () => {
+    if (centreWatch) centreWatch.disconnect();
+    if (endWatch) endWatch.disconnect();
+    centreWatch = endWatch = null;
+    if (!phone.matches) { peek.classList.remove('away'); return; }
+    const h = innerHeight, p = peek.offsetHeight, mid = Math.round((h - p) / 2);
+    centreWatch = new IntersectionObserver(entries => {
+      for (const e of entries) if (e.isIntersecting) centred = e.target;
+      later();
+    }, { rootMargin: `-${mid}px 0px -${h - mid - 1}px 0px` });
+    for (const li of rows) centreWatch.observe(li);
+    endWatch = new IntersectionObserver(([e]) => peek.classList.toggle('away', e.isIntersecting));
+    endWatch.observe(foot);
   };
   const later = () => { if (!frame) frame = requestAnimationFrame(update); };
 
   // the whole list counts, gaps between groups included; the empty space under it doesn't
-  index.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') onList = true; });
+  index.addEventListener('pointerenter', e => {
+    if (e.pointerType === 'touch') return;
+    onList = true;
+    rows.forEach(prefetch);
+  });
   index.addEventListener('pointerleave', () => { onList = false; });
   for (const li of rows) {
     li.addEventListener('pointerenter', e => {
@@ -318,13 +419,22 @@
 
   addEventListener('scroll', later, { passive: true });
   const relayout = () => { measure(); later(); };
-  addEventListener('resize', relayout);
-  new ResizeObserver(relayout).observe(index);
+  addEventListener('resize', () => { watch(); relayout(); });
+  phone.addEventListener('change', () => { centred = null; watch(); relayout(); });
+  // the list and the invitation under it decide how much room the last project needs
+  const resized = new ResizeObserver(relayout);
+  resized.observe(index);
+  resized.observe(foot);
+  watch();
   measure();
+  show(rows[0]);
   update();
 
-  // decode every picture now, so the first switch to each one is instant
-  addEventListener('load', () => { for (const im of imgs) if (im.decode) im.decode().catch(() => {}); });
+  // a picture layer gets its backdrop once something has loaded in it
+  for (const im of layers) {
+    const ready = () => im.classList.add('ready');
+    if (im.complete && im.naturalWidth) ready(); else im.addEventListener('load', ready, { once: true });
+  }
 })();
 </script>
 </body>

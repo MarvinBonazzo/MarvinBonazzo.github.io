@@ -3,7 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Project</title>
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F4EDE1">
+<!-- Generic tags for link previews: social sites read this page without running JavaScript, so
+     they can't see which project the #address points to. The script below sets the project's own
+     title and tags for browsers. -->
+<title>Project · Portfolio</title>
+<meta name="description" content="Case study: the problem, how it works, the choices made and how it was built.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://marvinbonazzo.github.io/progetto.html">
+<meta property="og:site_name" content="Portfolio">
+<meta property="og:title" content="Project · Portfolio">
+<meta property="og:description" content="Case study: the problem, how it works, the choices made and how it was built.">
+<meta property="og:image" content="https://marvinbonazzo.github.io/img/og-scontrino-stipendio.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231F1C18'/%3E%3Cpath d='M8 23V9h3l5 8 5-8h3v14h-3v-9l-5 8-5-8v9z' fill='%23F4EDE1'/%3E%3C/svg%3E">
 <script src="assets/site.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,6 +51,17 @@
   .part li p.so { margin-top: 4px; color: var(--ink); }
   .part .full { max-width: none; }
 
+  /* Process: placeholders (dashed, "DA COMPLETARE") only show in drafts */
+  .process h3 + p, .process h3 + .todo, .process h3 + .pair { margin-top: 6px; }
+  .process p + h3, .process .todo + h3 { margin-top: 28px; }
+  .process .draft { margin-bottom: 20px; font-size: 15px; color: var(--soft); }
+  .todo { display: grid; gap: 4px; padding: 16px 18px; border: 2px dashed var(--soft); background: var(--panel); color: var(--soft); }
+  .todo strong { font-size: 13px; font-weight: 500; letter-spacing: .08em; color: var(--ink); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .pair figcaption { margin-bottom: 6px; font-size: 15px; color: var(--soft); }
+  .pair .todo { min-height: 240px; align-content: center; text-align: center; }
+  .pair img { width: 100%; background: var(--panel); }
+
   .screens { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; margin-top: 72px; }
   .screens img { width: 100%; aspect-ratio: 390 / 844; object-fit: cover; object-position: top; border-radius: 14px; background: var(--panel); }
 
@@ -63,20 +89,24 @@
 <body>
 
 <header class="wrap top">
-  <a class="brand" href="./"><span lang="it">Portfolio di Marvin</span><span lang="en">Marvin’s portfolio</span></a>
+  <a class="brand" href="./"><span lang="it" hidden>Portfolio di Marvin</span><span lang="en">Marvin’s portfolio</span></a>
   <nav aria-label="Menu">
     <a class="wide js-mail" data-keep href="#contact" data-u="nivramyaraloirra" data-d="moc.liamg">Email</a>
     <a class="wide" href="https://github.com/MarvinBonazzo">GitHub</a>
     <button type="button" class="lang-btn">Italiano</button>
-    <button type="button" class="theme-btn">Dark</button>
   </nav>
 </header>
 
 <main class="wrap" id="project"></main>
 
+<section class="wrap invite">
+  <p><span lang="it" hidden>Collaboro con associazioni e realtà non profit che vogliono rendere più chiare le proprie informazioni. Scrivimi.</span><span lang="en">I work with associations and non-profits that want to make their information clearer. Write to me.</span></p>
+  <a class="js-mail" href="#contact" data-u="nivramyaraloirra" data-d="moc.liamg"><span lang="it" hidden>Attiva JavaScript per vedere l’email</span><span lang="en">Turn on JavaScript to see the email</span></a>
+</section>
+
 <footer class="wrap"><div class="foot" id="contact">
-  <a class="js-mail" href="#contact" data-u="nivramyaraloirra" data-d="moc.liamg"><span lang="it">Attiva JavaScript per vedere l’email</span><span lang="en">Turn on JavaScript to see the email</span></a>
-  <a href="https://github.com/MarvinBonazzo">github.com/MarvinBonazzo</a>
+  <a class="js-mail" href="#contact" data-u="nivramyaraloirra" data-d="moc.liamg"><span lang="it" hidden>Attiva JavaScript per vedere l’email</span><span lang="en">Turn on JavaScript to see the email</span></a>
+  <a href="https://github.com/MarvinBonazzo">GitHub</a>
 </div></footer>
 
 <script src="assets/projects.js"></script>
@@ -90,13 +120,53 @@
   if (p.url) { location.replace(t(p.url)); return; }
   const studies = list.filter(q => !q.url);
   const next = studies[(studies.indexOf(p) + 1) % studies.length];
-  document.title = p.name;
+  // the project's own title and preview tags (seen by browsers; social sites see the generic ones)
+  const meta = (key, value) => {
+    const el = document.querySelector(`meta[name="${key}"], meta[property="${key}"]`);
+    if (el) el.setAttribute('content', value);
+  };
+  const tags = () => {
+    const d = t(p);
+    document.title = `${p.name} · Portfolio`;
+    meta('description', d.tagline);
+    meta('og:title', `${p.name} · Portfolio`);
+    meta('og:description', d.tagline);
+    meta('og:url', `${location.origin}${location.pathname}#${p.slug}`);
+    meta('og:image', new URL(`img/${p.slug}.webp`, location.href).href);
+    meta('og:image:width', '1280');
+    meta('og:image:height', '800');
+  };
 
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const part = (title, body, full) => `<section class="part"><h2>${title}</h2><div${full ? ' class="full"' : ''}>${body}</div></section>`;
+  const part = (title, body, full, cls) => `<section class="part${cls ? ` ${cls}` : ''}"><h2>${title}</h2><div${full ? ' class="full"' : ''}>${body}</div></section>`;
   const items = (rows, tag) => `<${tag}>${rows.map(([h, tx, so]) => `<li><h3>${esc(h)}</h3><p>${esc(tx)}</p>${so ? `<p class="so">${pick('Scelta', 'Decision')}: ${esc(so)}</p>` : ''}</li>`).join('')}</${tag}>`;
 
   // drawn again, in place, when the language changes
+  // "Process": hidden on the public site until it's filled in (process.ready in projects.js);
+  // locally, or with ?bozza in the address, the missing pieces show as placeholders.
+  const draft = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) || new URLSearchParams(location.search).has('bozza');
+  const process = () => {
+    const pr = p.process;
+    if (!pr || !(pr.ready || draft)) return '';
+    const todo = what => (pr.ready ? '' : `<div class="todo"><strong>${pick('DA COMPLETARE', 'TO BE COMPLETED')}</strong><span>${what}</span></div>`);
+    const text = (title, value, what) => {
+      const body = t(value) ? `<p>${esc(t(value))}</p>` : todo(what);
+      return body ? `<h3>${title}</h3>${body}` : '';
+    };
+    const pic = (src, label, alt, what) => {
+      const body = src ? `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async">` : todo(what);
+      return body ? `<figure><figcaption>${label}</figcaption>${body}</figure>` : '';
+    };
+    const pics = pic(pr.before, pick('Prima', 'Before'), pick(`${p.name}, prima versione`, `${p.name}, first version`), pick('Screenshot della prima versione', 'Screenshot of the first version'))
+      + pic(pr.after, pick('Dopo', 'After'), pick(`${p.name}, versione attuale`, `${p.name}, current version`), pick('La stessa schermata nella versione attuale', 'The same screen in the current version'));
+    return part(pick('Processo', 'Process'), `
+      ${pr.ready ? '' : `<p class="draft">${pick('Bozza: questa parte si vede solo in locale o con ?bozza nell’indirizzo.', 'Draft: this part only shows locally or with ?bozza in the address.')}</p>`}
+      ${text(pick('Prima versione', 'First version'), pr.first, pick('Com’era la prima versione: cosa faceva, per chi, com’era fatta.', 'What the first version was like: what it did, who it was for, how it was made.'))}
+      ${text(pick('Cosa non funzionava', 'What didn’t work'), pr.problems, pick('Cosa non funzionava: cosa hai notato tu o chi l’ha usata.', 'What didn’t work: what you or the people using it noticed.'))}
+      ${text(pick('Cosa ho cambiato e perché', 'What I changed and why'), pr.changes, pick('Cosa hai cambiato e perché, una scelta alla volta.', 'What you changed and why, one decision at a time.'))}
+      ${pics ? `<h3>${pick('Prima e dopo', 'Before and after')}</h3><div class="pair">${pics}</div>` : ''}`, false, 'process');
+  };
+
   const render = () => {
     const d = t(p), shot = esc(pick(`Schermata di ${p.name}`, `Screenshot of ${p.name}`));
     document.getElementById('project').innerHTML = `
@@ -111,7 +181,7 @@
             ${!p.links.live && !p.links.code ? `<p>${pick('Progetto privato, senza link pubblico', 'Private project, no public link')}</p>` : ''}
           </div>
         </div>
-        <div class="shot"><img src="img/${p.slug}.webp" width="1280" height="800" alt="${esc(pick(`Tre schermate di ${p.name}`, `Three screens from ${p.name}`))}"></div>
+        <div class="shot"><img src="img/${p.slug}.webp" srcset="img/${p.slug}-640.webp 640w, img/${p.slug}-960.webp 960w, img/${p.slug}.webp 1280w" sizes="(min-width: 1240px) 650px, (min-width: 900px) calc((100vw - 80px) * .56), calc(100vw - 40px)" width="1280" height="800" fetchpriority="high" alt="${esc(pick(`Tre schermate di ${p.name}`, `Three screens from ${p.name}`))}"></div>
       </div>
 
       <dl class="facts">${Object.entries(d.facts).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
@@ -119,10 +189,11 @@
       ${part(pick('Il problema', 'The problem'), `<p>${esc(d.problem)}</p>`)}
       ${part(pick('Per chi è', 'Who it’s for'), `<ul class="plain">${d.audience.map(a => `<li>${esc(a)}</li>`).join('')}</ul>`)}
       ${part(pick('Come funziona', 'How it works'), items(d.how, 'ol'))}
-      <div class="screens">${[1, 2, 3, 4].map(n => `<img src="img/${p.slug}-${n}.webp" alt="${shot}" loading="lazy">`).join('')}</div>
+      <div class="screens">${[1, 2, 3, 4].map(n => `<img src="img/${p.slug}-${n}.webp" width="640" height="1385" alt="${shot}" loading="lazy" decoding="async">`).join('')}</div>
+      ${process()}
       ${part(pick('Le scelte', 'Choices'), items(d.principles, 'ul'))}
       ${d.research ? part(pick('La ricerca', 'Research'), `<p>${esc(d.research.intro)}</p>${items(d.research.steps, 'ol')}`) : ''}
-      ${p.wide ? part(pick('Sul computer', 'On a computer'), `<img src="img/${p.slug}-wide.webp" width="1600" height="1000" alt="${shot}" loading="lazy">`, true) : ''}
+      ${p.wide ? part(pick('Sul computer', 'On a computer'), `<img src="img/${p.slug}-wide.webp" srcset="img/${p.slug}-wide-960.webp 960w, img/${p.slug}-wide.webp 1600w" sizes="(min-width: 1240px) 650px, (min-width: 900px) calc((100vw - 80px) * .56), calc(100vw - 40px)" width="1600" height="1000" alt="${shot}" loading="lazy" decoding="async">`, true) : ''}
       ${part(pick('Com’è fatto', 'How it’s built'), `<p>${esc(d.tech)}</p>`)}
       ${part(pick('Com’è nato', 'How it started'), `<p>${esc(d.story)}</p>`)}
       ${d.next ? part(pick('Prossimi passi', 'What’s next'), `<p>${esc(d.next)}</p>`) : ''}
@@ -133,7 +204,8 @@
       </nav>`;
   };
   render();
-  addEventListener('langchange', render);
+  tags();
+  addEventListener('langchange', () => { render(); tags(); });
   addEventListener('hashchange', () => { scrollTo(0, 0); location.reload(); });
 })();
 </script>
