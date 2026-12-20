@@ -33,7 +33,7 @@
       b.textContent = pick('English', 'Italiano');
       b.setAttribute('aria-label', pick('English: switch to English', 'Italiano: passa all’italiano'));
     });
-    for (const a of ['href', 'alt', 'content']) all(`[data-en-${a}]`).forEach(el => el.setAttribute(a, el.getAttribute(`data-${lang}-${a}`)));
+    for (const a of ['href', 'alt', 'content', 'aria-label']) all(`[data-en-${a}]`).forEach(el => el.setAttribute(a, el.getAttribute(`data-${lang}-${a}`)));
     const title = document.querySelector('title[data-en]');
     if (title) document.title = title.dataset[lang];
   };

@@ -69,7 +69,7 @@
   .next span { display: block; color: var(--soft); font-size: 15px; }
   .next .to { font-size: 28px; line-height: 1.25; letter-spacing: -.012em; text-decoration: none; }
   .next .all { color: var(--soft); }
-  .foot { margin-top: 64px; }
+  footer .strip { margin-top: 88px; padding-bottom: env(safe-area-inset-bottom); }
   @media (hover: hover) { .back:hover, .next .to:hover { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; } }
 
   @media (max-width: 899px) {
@@ -90,23 +90,17 @@
 
 <header class="wrap top">
   <a class="brand" href="./"><span lang="it" hidden>Portfolio di Marvin</span><span lang="en">Marvin’s portfolio</span></a>
-  <nav aria-label="Menu">
-    <a class="wide js-mail" data-keep href="#contact" data-u="nivramyaraloirra" data-d="moc.liamg">Email</a>
-    <a class="wide" href="https://github.com/MarvinBonazzo">GitHub</a>
-    <button type="button" class="lang-btn">Italiano</button>
-  </nav>
+  <button type="button" class="lang-btn">Italiano</button>
 </header>
 
 <main class="wrap" id="project"></main>
 
-<section class="wrap invite">
-  <p><span lang="it" hidden>Collaboro con associazioni e realtà non profit che vogliono rendere più chiare le proprie informazioni. Scrivimi.</span><span lang="en">I work with associations and non-profits that want to make their information clearer. Write to me.</span></p>
-  <a class="js-mail" href="#contact" data-u="nivramyaraloirra" data-d="moc.liamg"><span lang="it" hidden>Attiva JavaScript per vedere l’email</span><span lang="en">Turn on JavaScript to see the email</span></a>
-</section>
-
-<footer class="wrap"><div class="foot" id="contact">
-  <a class="js-mail" href="#contact" data-u="nivramyaraloirra" data-d="moc.liamg"><span lang="it" hidden>Attiva JavaScript per vedere l’email</span><span lang="en">Turn on JavaScript to see the email</span></a>
-  <a href="https://github.com/MarvinBonazzo">GitHub</a>
+<!-- the same contacts strip as the home, here at the end of the page -->
+<footer class="wrap"><div class="strip" id="contact">
+  <p class="say"><span lang="it" hidden>Collaboro con associazioni e realtà non profit che vogliono rendere più chiare le proprie informazioni. Scrivimi.</span><span lang="en">I work with associations and non-profits that want to make their information clearer. Write to me.</span></p>
+  <a class="js-mail mail" href="#contact" data-u="nivramyaraloirra" data-d="moc.liamg"><span lang="it" hidden>Attiva JavaScript per vedere l’email</span><span lang="en">Turn on JavaScript to see the email</span></a>
+  <a class="js-mail mail-short" href="#contact" data-keep data-u="nivramyaraloirra" data-d="moc.liamg"><span lang="it" hidden>Lavori in una non profit? Scrivimi</span><span lang="en">Work at a non-profit? Write to me</span></a>
+  <a class="gh" href="https://github.com/MarvinBonazzo">GitHub</a>
 </div></footer>
 
 <script src="assets/projects.js"></script>
@@ -172,7 +166,7 @@
     document.getElementById('project').innerHTML = `
       <div class="head">
         <div>
-          <a class="back" href="./"><span aria-hidden="true">←&nbsp;</span>${pick('Tutti i progetti', 'All projects')}</a>
+          <a class="back" href="./#${p.slug}"><span aria-hidden="true">←&nbsp;</span>${pick('Tutti i progetti', 'All projects')}</a>
           <h1>${esc(p.name)}</h1>
           <p class="tagline">${esc(d.tagline)}</p>
           <div class="actions">
@@ -181,7 +175,7 @@
             ${!p.links.live && !p.links.code ? `<p>${pick('Progetto privato, senza link pubblico', 'Private project, no public link')}</p>` : ''}
           </div>
         </div>
-        <div class="shot"><img src="img/${p.slug}.webp" srcset="img/${p.slug}-640.webp 640w, img/${p.slug}-960.webp 960w, img/${p.slug}.webp 1280w" sizes="(min-width: 1240px) 650px, (min-width: 900px) calc((100vw - 80px) * .56), calc(100vw - 40px)" width="1280" height="800" fetchpriority="high" alt="${esc(pick(`Tre schermate di ${p.name}`, `Three screens from ${p.name}`))}"></div>
+        <div class="shot"><img src="img/${p.slug}.webp" srcset="img/${p.slug}-640.webp 640w, img/${p.slug}-960.webp 960w, img/${p.slug}.webp 1280w" sizes="(min-width: 1240px) 650px, (min-width: 900px) calc((100vw - 80px) * .56), calc(100vw - 40px)" width="1280" height="800" fetchpriority="high" decoding="async" alt="${esc(pick(`Tre schermate di ${p.name}`, `Three screens from ${p.name}`))}"></div>
       </div>
 
       <dl class="facts">${Object.entries(d.facts).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
@@ -200,7 +194,7 @@
 
       <nav class="next" aria-label="${pick('Altri progetti', 'Other projects')}">
         <a class="to" href="#${next.slug}"><span>${pick('Prossimo progetto', 'Next project')}</span>${esc(next.name)}</a>
-        <a class="all" href="./">${pick('Tutti i progetti', 'All projects')}</a>
+        <a class="all" href="./#${p.slug}">${pick('Tutti i progetti', 'All projects')}</a>
       </nav>`;
   };
   render();

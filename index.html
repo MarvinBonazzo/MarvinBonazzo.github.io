@@ -29,412 +29,454 @@
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 <style>
-  .home { padding-top: 32px; }
-  .intro { font-size: 28px; line-height: 1.28; letter-spacing: -.012em; }
-  .index { margin-top: 44px; }
-  .index h2 { font-size: 15px; font-weight: 400; color: var(--soft); }
-  .index a { text-decoration: none; }
-  .index .name { font-size: 20px; line-height: 1.3; letter-spacing: -.005em; }
-  .index .on .name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .28em; }
-  /* Three featured projects, larger and with their line of description; the others as a compact list
-     of names; study notes last, set apart. Compact rows keep their description for screen readers
-     and as the panel's caption. */
-  .index .desc { display: block; }
-  .index .others .desc, .index .notes .desc { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .index .featured .desc { color: var(--soft); text-wrap: pretty; }
-  .index .notes { border-top: 1px solid var(--line); }
+  /* The home is one screen that doesn't scroll: the header, the list of projects (the only part
+     that scrolls), the screen with the project at the centre of the list, and the contacts strip. */
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  .app { display: grid; height: 100vh; height: 100svh; height: 100dvh; max-width: 1480px;
+    grid-template-columns: 38% minmax(0, 1fr); column-gap: 4%;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-areas: "top top" "intro ." "dial screen" "strip strip"; }
+  .top { grid-area: top; min-height: 72px; }
+  .intro { grid-area: intro; max-width: 30ch; padding-bottom: 12px; font-size: 19px; font-weight: 400; line-height: 1.4; letter-spacing: -.005em; }
 
-  /* One panel for every project: two picture layers, the new one fades in over the old one.
-     A picture gets its backdrop only once it has loaded, so the panel is never an empty box.
-     Caption and link text keep room for two lines and one, so nothing jumps when they change. */
-  .peek, .frame { display: block; text-decoration: none; }
-  .shot { display: grid; overflow: hidden; }
-  .shot img { grid-area: 1 / 1; width: 100%; opacity: 0; transition: opacity .15s ease; }
+  /* The wheel: the project at its centre is the active one; a light band marks the centre.
+     It snaps one project at a time and goes round (see the script). Each project fades and
+     shrinks with its distance from the centre: one step away 70% (its name stays at 5.8:1 on the
+     cream, its category at 3.2:1), two steps 38%, three 16%. Where the browser has scroll-driven
+     animations this runs on the scroll alone; elsewhere the script sets the same values. With
+     reduced motion only the opacity changes. */
+  .dial { --h: 72px; grid-area: dial; position: relative; min-height: 0; }
+  .dial::before { content: ''; position: absolute; left: -14px; right: 0; top: calc(50% - var(--h) / 2); height: var(--h); background: rgb(233 223 206 / .55); pointer-events: none; }
+  .wheel { position: relative; z-index: 1; height: 100%; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; -webkit-tap-highlight-color: transparent; }
+  .wheel::-webkit-scrollbar { display: none; }
+  .wheel li { height: var(--h); scroll-snap-align: center; view-timeline: --item block; view-timeline-inset: calc(50% - 3.5 * var(--h)); }
+  .wheel a { position: relative; display: flex; flex-direction: column; justify-content: center; height: 100%; text-decoration: none; transform-origin: left center;
+    animation: dial linear both; animation-timeline: --item; }
+  .wheel.js-fx a { animation: none; opacity: 0; }
+  .wheel .cat { font-size: 13px; line-height: 18px; color: var(--soft); }
+  .wheel .name { overflow: hidden; font-size: 24px; line-height: 30px; letter-spacing: -.012em; white-space: nowrap; text-overflow: ellipsis; }
+  .wheel .desc, .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* study notes are not design projects: a thin line before the first one */
+  .wheel .note-first a::before { content: ''; position: absolute; top: 1px; left: 0; right: 0; border-top: 1px solid var(--soft); }
+  @media (hover: hover) { .wheel a:hover .name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; } }
+  @keyframes dial {
+    0%, 100% { opacity: 0; transform: scale(.72); }
+    12.5%, 87.5% { opacity: .16; transform: scale(.76); }
+    25%, 75% { opacity: .38; transform: scale(.82); }
+    37.5%, 62.5% { opacity: .7; transform: scale(.9); }
+    50% { opacity: 1; transform: none; }
+  }
+  @keyframes dial-still {
+    0%, 100% { opacity: 0; }
+    12.5%, 87.5% { opacity: .16; }
+    25%, 75% { opacity: .38; }
+    37.5%, 62.5% { opacity: .7; }
+    50% { opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) { .wheel a { animation-name: dial-still; } }
+
+  /* the screen: picture, one line, the button */
+  /* the picture takes the height left by the caption and the button (136px), at most the full width */
+  .screen { grid-area: dial / screen; display: flex; flex-direction: column; justify-content: center; min-height: 0; padding-block: 12px 20px; container-type: size; }
+  .frame { display: block; }
+  .shot { display: grid; width: min(100cqw, (100cqh - 136px) * 1.6); aspect-ratio: 16 / 10; }
+  .shot img { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .2s ease; }
   .shot img.ready { background: var(--panel); }
   .shot img.on { opacity: 1; }
-  .blurb { display: block; min-height: calc(2em * 1.55); }
-  .go { min-height: 1.55em; }
-  @media (prefers-reduced-motion: reduce) { .shot img, .index .name, .peek, .peek.away { transition: none; } }
+  .blurb { min-height: calc(2em * 1.45); margin-top: 16px; max-width: 62ch; font-size: 16px; line-height: 1.45; color: var(--soft); }
+  .open { display: inline-flex; align-items: center; justify-content: center; align-self: flex-start; min-width: 11.5em; min-height: 44px; margin-top: 10px; padding: 0 18px; background: var(--ink); color: var(--bg); font-weight: 500; text-decoration: none; }
 
-  /* tablet and computer: names on the left, the panel stays still on the right */
-  @media (min-width: 768px) {
-    .home { display: grid; grid-template-columns: 39% 5% 56%; grid-template-rows: auto auto 1fr auto; align-items: start; }
-    .intro { grid-area: 1 / 1; }
-    .index { grid-area: 2 / 1; }
-    .tail { grid-area: 3 / 1; }
-    .invite { grid-area: 4 / 1; }
-    .foot { padding-block: 12px 16px; }
-    .index section { display: grid; grid-template-columns: 148px minmax(0, 1fr); }
-    .index section + section { margin-top: 28px; }
-    .index h2 { line-height: 40px; }
-    .index .name { display: flex; align-items: center; min-height: 40px; color: var(--soft); transition: color .12s; }
-    .index .on .name { color: var(--ink); }
-    .index .featured .name { font-size: 26px; line-height: 1.2; letter-spacing: -.012em; }
-    .index .featured .desc { max-width: 44ch; padding-bottom: 14px; font-size: 16px; line-height: 1.45; }
-    .index .notes { margin-top: 36px; padding-top: 16px; }
-    /* 126px = the 88px header + 38px: where the panel starts, so it never moves (110px under 900px,
-       where the header is 72px) */
-    .peek { grid-area: 1 / 3 / 5 / 4; position: sticky; top: 126px; margin-top: 6px; justify-self: end; width: min(100%, (100svh - 266px) * 1.6); }
-    .blurb { margin-top: 20px; max-width: 60ch; text-wrap: pretty; }
-    .go { display: inline-block; margin-top: 8px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
-  }
-  @media (min-width: 768px) and (max-width: 1180px) {
-    .index section { display: block; }
-    .intro { font-size: 24px; }
-  }
-  @media (min-width: 768px) and (max-width: 899px) { .peek { top: 110px; } }
+  /* contacts, always in view (the strip itself is in style.css) */
+  .strip { grid-area: strip; }
+  @media (prefers-reduced-motion: reduce) { .shot img { transition: none; } }
 
-  /* phone: the panel is fixed to the bottom of the screen and the list scrolls above it; it slides
-     away when the contact invitation and the footer come up, so they stay readable */
-  @media (max-width: 767px) {
-    :root { --peek: calc(40svh + env(safe-area-inset-bottom)); }
-    html { scroll-padding-bottom: calc(var(--peek) + 12px); }
-    .home { padding-top: 20px; }
-    .intro { font-size: 25px; max-width: 30ch; }
-    .peek { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; gap: 6px; height: var(--peek);
-      padding: 12px max(20px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
-      background: var(--bg); box-shadow: 0 -1px 0 var(--line); transition: transform .2s ease, visibility 0s; }
-    .peek.away { transform: translateY(100%); visibility: hidden; transition: transform .2s ease, visibility 0s .2s; }
-    .frame { container-type: size; min-height: 0; }
-    .shot { width: min(100cqw, 160cqh); aspect-ratio: 16 / 10; }
-    .blurb, .index .desc { font-size: 15px; line-height: 1.45; color: var(--soft); }
-    .blurb { min-height: calc(2em * 1.45); }
-    .go { font-size: 15px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
-    .index { margin-top: 32px; padding-bottom: var(--peek); }
-    .index section + section { margin-top: 40px; }
-    .index h2 { padding-bottom: 8px; }
-    .index li { border-top: 1px solid var(--line); }
-    .index a { display: block; padding: 14px 0; }
-    .index .name { display: block; }
-    .index .featured a { padding-block: 18px; }
-    .index .featured .name { font-size: 23px; line-height: 1.25; letter-spacing: -.01em; }
-    .index .featured .desc { margin-top: 4px; }
-    .index .notes { margin-top: 48px; padding-top: 24px; }
+  /* Phone and tablet: the same in a column. Header, the short version of the sentence, the wheel
+     (the only part that scrolls), the screen at a fixed 42% of the height, the contacts strip
+     above the home indicator. dvh keeps it to the visible height while browser bars come and go. */
+  @media (max-width: 899px) {
+    .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) 42dvh auto;
+      grid-template-areas: "top" "intro" "dial" "screen" "strip"; }
+    .top { min-height: 52px; }
+    .intro { max-width: none; padding-bottom: 6px; font-size: 15px; line-height: 1.35; color: var(--soft); }
+    .intro .more { display: none; }
+    .dial { --h: 58px; }
+    .wheel .cat { font-size: 12px; line-height: 16px; }
+    .wheel .name { font-size: 20px; line-height: 26px; }
+    .screen { grid-area: screen; justify-content: flex-start; padding-block: 12px 8px; border-top: 1px solid var(--line); }
+    .shot { width: min(100cqw, (100cqh - 112px) * 1.6); }
+    .blurb { min-height: calc(2em * 1.4); margin-top: 8px; font-size: 15px; line-height: 1.4; }
+    .open { min-height: 40px; margin-top: 6px; font-size: 16px; }
+    .strip { padding-bottom: env(safe-area-inset-bottom); }
   }
+  /* very short screens: the wheel needs the room more than the sentence does */
+  @media (max-width: 899px) and (max-height: 600px) { .intro { display: none; } }
 </style>
 </head>
 <body>
 
-<header class="wrap top">
+<div class="wrap app">
+<header class="top">
   <a class="brand" href="./"><span lang="it" hidden>Portfolio di Marvin</span><span lang="en">Marvin’s portfolio</span></a>
-  <nav aria-label="Menu">
-    <a class="wide js-mail" data-keep href="#contact" data-u="nivramyaraloirra" data-d="moc.liamg">Email</a>
-    <a class="wide" href="https://github.com/MarvinBonazzo">GitHub</a>
-    <button type="button" class="lang-btn">Italiano</button>
-  </nav>
+  <button type="button" class="lang-btn">Italiano</button>
 </header>
 
-<main class="wrap home">
-  <h1 class="intro"><span lang="it" hidden>Progetto e realizzo app che rendono facili da leggere le cose complicate: buste paga, spesa pubblica, orari dei treni, dati di salute.</span><span lang="en">I design and build apps that make complicated things easy to read: payslips, public spending, train times, health data.</span></h1>
+<h1 class="intro"><span lang="it" hidden>Progetto e realizzo app che rendono facili da leggere le cose complicate<span class="more">: buste paga, spesa pubblica, orari dei treni, dati di salute</span>.</span><span lang="en">I design and build apps that make complicated things easy to read<span class="more">: payslips, public spending, train times, health data</span>.</span></h1>
 
-  <!-- Mouse only: keyboard users reach every project from the list, which drives this panel.
-       Everything in it is drawn from the active row (see the script), so picture, caption, link
-       text and address always change together. The first project is written here too, so its
-       picture starts loading at once. -->
-  <a class="peek" href="progetto.html#scontrino-stipendio" tabindex="-1">
-    <span class="frame"><span class="shot">
-      <img class="layer on" src="img/scontrino-stipendio.webp" srcset="img/scontrino-stipendio-640.webp 640w, img/scontrino-stipendio-960.webp 960w, img/scontrino-stipendio.webp 1280w"
-        sizes="(min-width: 1240px) 650px, (min-width: 900px) calc((100vw - 80px) * .56), (min-width: 768px) calc((100vw - 40px) * .56), calc(100vw - 40px)" width="1280" height="800" fetchpriority="high" alt="">
-      <img class="layer" sizes="(min-width: 1240px) 650px, (min-width: 900px) calc((100vw - 80px) * .56), (min-width: 768px) calc((100vw - 40px) * .56), calc(100vw - 40px)" width="1280" height="800" loading="lazy" decoding="async" alt="" aria-hidden="true">
-    </span></span>
-    <span class="blurb" aria-hidden="true"></span>
-    <span class="go" aria-hidden="true"></span>
-  </a>
-
-  <div class="index">
-    <section class="featured">
-      <h2><span lang="it" hidden>In evidenza</span><span lang="en">Featured</span></h2>
-      <ul>
-        <li class="on" data-for="scontrino-stipendio" data-img="img/scontrino-stipendio"
-          data-alt-en="Three screens of Scontrino dello Stipendio: choosing a job, where the money goes each month, and the payslip printed as a receipt."
-          data-alt-it="Tre schermate di Scontrino dello Stipendio: la scelta del lavoro, dove vanno i soldi ogni mese e la busta paga stampata come uno scontrino."><a href="progetto.html#scontrino-stipendio">
-          <span class="name">Scontrino dello Stipendio</span>
-          <span class="desc"><span lang="it" hidden>La busta paga raccontata a storie: dove va ogni euro e cosa pagano le tasse.</span><span lang="en">The payslip told as stories: where every euro goes and what taxes pay for.</span></span>
-        </a></li>
-        <li data-for="firenze-in-movimento" data-img="img/firenze-in-movimento"
-          data-alt-en="Three screens of Firenze in movimento: the next buses at a stop, a train’s stops towards Pisa, and the map with routes, trains and bike lanes."
-          data-alt-it="Tre schermate di Firenze in movimento: i prossimi bus a una fermata, le fermate di un treno verso Pisa e la mappa con percorsi, treni e ciclabili."><a href="progetto.html#firenze-in-movimento">
-          <span class="name">Firenze in movimento</span>
-          <span class="desc"><span lang="it" hidden>Bus in tempo reale, treni, ciclabili e percorsi di Firenze su un’unica mappa.</span><span lang="en">Live buses, trains, bike lanes and routes around Florence on a single map.</span></span>
-        </a></li>
-        <li data-for="bustachiara" data-img="img/bustachiara"
-          data-alt-en="Three screens of BustaChiara: the month’s net pay explained in three sentences, the payslip lines one by one, and the check of the figures read from the file."
-          data-alt-it="Tre schermate di BustaChiara: il netto del mese spiegato in tre frasi, le voci della busta una per una e il controllo dei dati letti dal file."><a href="progetto.html#bustachiara">
-          <span class="name">BustaChiara</span>
-          <span class="desc"><span lang="it" hidden>Legge la tua busta paga e la spiega voce per voce. Il file resta sul dispositivo.</span><span lang="en">Reads your payslip and explains it line by line. The file stays on your device.</span></span>
-        </a></li>
-      </ul>
-    </section>
-    <section class="others">
-      <h2><span lang="it" hidden>Altri progetti</span><span lang="en">Other projects</span></h2>
-      <ul>
-        <li data-for="scontrino-stato" data-img="img/scontrino-stato"
-          data-alt-en="Three screens of Scontrino dello Stato: where the money comes from, the chart of the years since 2001, and the State’s spending printed as a receipt."
-          data-alt-it="Tre schermate di Scontrino dello Stato: da dove arrivano i soldi, il grafico degli anni dal 2001 e la spesa dello Stato stampata come uno scontrino."><a href="progetto.html#scontrino-stato">
-          <span class="name">Scontrino dello Stato</span>
-          <span class="desc"><span lang="it" hidden>La spesa pubblica italiana in un minuto, anno per anno dal 2001.</span><span lang="en">Italian public spending in one minute, year by year since 2001.</span></span>
-        </a></li>
-        <li data-for="garmin-dashboard" data-img="img/garmin-dashboard"
-          data-alt-en="Three screens of the Garmin Personal Dashboard with made-up data: fitness, sleep and HRV rings, night-time HRV and heart rate charts, and training load."
-          data-alt-it="Tre schermate della Garmin Personal Dashboard con dati inventati: gli anelli di forma, sonno e HRV, i grafici di HRV notturna e battito, e il carico di allenamento."><a href="progetto.html#garmin-dashboard">
-          <span class="name">Garmin Personal Dashboard</span>
-          <span class="desc"><span lang="it" hidden>I dati del tuo orologio Garmin in una pagina, spiegati a parole semplici.</span><span lang="en">Your Garmin watch’s data on one page, explained in plain words.</span></span>
-        </a></li>
-        <li data-for="budjet" data-img="img/budjet"
-          data-alt-en="Three screens of BudJet with made-up expenses: the year’s overview, a month’s balance with a doughnut chart, and the list of expenses."
-          data-alt-it="Tre schermate di BudJet con spese inventate: il riepilogo dell’anno, il saldo di un mese con il grafico ad anello e l’elenco delle spese."><a href="progetto.html#budjet">
-          <span class="name">BudJet</span>
-          <span class="desc"><span lang="it" hidden>Un budget in tre gruppi: essenziali, extra, risparmio. Senza account né pubblicità.</span><span lang="en">A budget in three groups: essentials, extras, savings. No account, no ads.</span></span>
-        </a></li>
-        <li data-for="loya" data-img="img/loya"
-          data-alt-en="Three screens of Loya: the wallet with cards and tickets, a loyalty card’s barcode, and the form to add a new card."
-          data-alt-it="Tre schermate di Loya: il portafoglio con carte e biglietti, il codice a barre di una carta fedeltà e il modulo per aggiungere una carta."><a href="progetto.html#loya">
-          <span class="name">Loya</span>
-          <span class="desc"><span lang="it" hidden>Carte fedeltà, biglietti e codici in un unico portafoglio sul telefono.</span><span lang="en">Loyalty cards, tickets and codes in a single wallet on your phone.</span></span>
-        </a></li>
-        <li data-for="gelatonutriente" data-img="img/gelatonutriente"
-          data-alt-en="Three screens of GelatoNutriente: a day’s meal plan with calories and macronutrients, the panel to swap a food, and the meals of the day."
-          data-alt-it="Tre schermate di GelatoNutriente: il piano di una giornata con calorie e macronutrienti, il pannello per sostituire un alimento e i pasti del giorno."><a href="progetto.html#gelatonutriente">
-          <span class="name">GelatoNutriente</span>
-          <span class="desc"><span lang="it" hidden>Per nutrizionisti: prepara i piani alimentari e mostra come calcola il fabbisogno.</span><span lang="en">For nutritionists: it builds meal plans and shows how it works out energy needs.</span></span>
-        </a></li>
-      </ul>
-    </section>
-    <section class="notes">
-      <h2><span lang="it" hidden>Appunti di studio</span><span lang="en">Study notes</span></h2>
-      <ul>
-        <li data-for="happiness-in-leadership" data-img="img/happiness-in-leadership-{lang}"
-          data-alt-en="Opening screen of the Happiness in Leadership summary: the title, Managing Happiness, and a course by Arthur C. Brooks, HarvardX."
-          data-alt-it="Schermata d’apertura del riassunto Happiness in Leadership: il titolo, Managing Happiness e il corso di Arthur C. Brooks, HarvardX." data-kind="study"><a href="https://marvinbonazzo.github.io/happiness-in-leadership/#en" data-it-href="https://marvinbonazzo.github.io/happiness-in-leadership/#it" data-en-href="https://marvinbonazzo.github.io/happiness-in-leadership/#en">
-          <span class="name">Happiness in Leadership</span>
-          <span class="desc"><span lang="it" hidden>Il corso HarvardX di Arthur C. Brooks, riassunto in una pagina interattiva con fumetto.</span><span lang="en">Arthur C. Brooks’s HarvardX course, summarized in an interactive page with a comic.</span></span>
-        </a></li>
-        <li data-for="lean-six-sigma-black-belt" data-img="img/lean-six-sigma-black-belt-{lang}"
-          data-alt-en="Opening screen of the Lean Six Sigma Black Belt summary: the title and a line on processes and people in hospitality."
-          data-alt-it="Schermata d’apertura del riassunto Lean Six Sigma Black Belt: il titolo e il sottotitolo Processi e persone, visti dall’hospitality." data-kind="study"><a href="https://marvinbonazzo.github.io/lean-six-sigma-black-belt/#en" data-it-href="https://marvinbonazzo.github.io/lean-six-sigma-black-belt/#it" data-en-href="https://marvinbonazzo.github.io/lean-six-sigma-black-belt/#en">
-          <span class="name">Lean Six Sigma Black Belt</span>
-          <span class="desc"><span lang="it" hidden>Il metodo spiegato con esempi presi dall’hospitality, in una pagina interattiva con fumetto.</span><span lang="en">The method explained with examples from hospitality, in an interactive page with a comic.</span></span>
-        </a></li>
-      </ul>
-    </section>
+<nav class="dial" aria-label="Projects" data-en-aria-label="Projects" data-it-aria-label="Progetti">
+  <div class="wheel">
+    <ul class="real">
+      <li data-for="scontrino-stipendio" data-img="img/scontrino-stipendio"
+        data-alt-en="Three screens of Scontrino dello Stipendio: choosing a job, where the money goes each month, and the payslip printed as a receipt."
+        data-alt-it="Tre schermate di Scontrino dello Stipendio: la scelta del lavoro, dove vanno i soldi ogni mese e la busta paga stampata come uno scontrino."><a href="progetto.html#scontrino-stipendio">
+        <span class="cat">Civic tech</span>
+        <span class="name">Scontrino dello Stipendio</span>
+        <span class="desc"><span lang="it" hidden>La busta paga raccontata a storie: dove va ogni euro e cosa pagano le tasse.</span><span lang="en">The payslip told as stories: where every euro goes and what taxes pay for.</span></span>
+      </a></li>
+      <li data-for="firenze-in-movimento" data-img="img/firenze-in-movimento"
+        data-alt-en="Three screens of Firenze in movimento: the next buses at a stop, a train’s stops towards Pisa, and the map with routes, trains and bike lanes."
+        data-alt-it="Tre schermate di Firenze in movimento: i prossimi bus a una fermata, le fermate di un treno verso Pisa e la mappa con percorsi, treni e ciclabili."><a href="progetto.html#firenze-in-movimento">
+        <span class="cat"><span lang="it" hidden>Utility personali</span><span lang="en">Personal utilities</span></span>
+        <span class="name">Firenze in movimento</span>
+        <span class="desc"><span lang="it" hidden>Bus in tempo reale, treni, ciclabili e percorsi di Firenze su un’unica mappa.</span><span lang="en">Live buses, trains, bike lanes and routes around Florence on a single map.</span></span>
+      </a></li>
+      <li data-for="bustachiara" data-img="img/bustachiara"
+        data-alt-en="Three screens of BustaChiara: the month’s net pay explained in three sentences, the payslip lines one by one, and the check of the figures read from the file."
+        data-alt-it="Tre schermate di BustaChiara: il netto del mese spiegato in tre frasi, le voci della busta una per una e il controllo dei dati letti dal file."><a href="progetto.html#bustachiara">
+        <span class="cat">Civic tech</span>
+        <span class="name">BustaChiara</span>
+        <span class="desc"><span lang="it" hidden>Legge la tua busta paga e la spiega voce per voce. Il file resta sul dispositivo.</span><span lang="en">Reads your payslip and explains it line by line. The file stays on your device.</span></span>
+      </a></li>
+      <li data-for="scontrino-stato" data-img="img/scontrino-stato"
+        data-alt-en="Three screens of Scontrino dello Stato: where the money comes from, the chart of the years since 2001, and the State’s spending printed as a receipt."
+        data-alt-it="Tre schermate di Scontrino dello Stato: da dove arrivano i soldi, il grafico degli anni dal 2001 e la spesa dello Stato stampata come uno scontrino."><a href="progetto.html#scontrino-stato">
+        <span class="cat">Civic tech</span>
+        <span class="name">Scontrino dello Stato</span>
+        <span class="desc"><span lang="it" hidden>La spesa pubblica italiana in un minuto, anno per anno dal 2001.</span><span lang="en">Italian public spending in one minute, year by year since 2001.</span></span>
+      </a></li>
+      <li data-for="garmin-dashboard" data-img="img/garmin-dashboard"
+        data-alt-en="Three screens of the Garmin Personal Dashboard with made-up data: fitness, sleep and HRV rings, night-time HRV and heart rate charts, and training load."
+        data-alt-it="Tre schermate della Garmin Personal Dashboard con dati inventati: gli anelli di forma, sonno e HRV, i grafici di HRV notturna e battito, e il carico di allenamento."><a href="progetto.html#garmin-dashboard">
+        <span class="cat"><span lang="it" hidden>Utility personali</span><span lang="en">Personal utilities</span></span>
+        <span class="name">Garmin Personal Dashboard</span>
+        <span class="desc"><span lang="it" hidden>I dati del tuo orologio Garmin in una pagina, spiegati a parole semplici.</span><span lang="en">Your Garmin watch’s data on one page, explained in plain words.</span></span>
+      </a></li>
+      <li data-for="budjet" data-img="img/budjet"
+        data-alt-en="Three screens of BudJet with made-up expenses: the year’s overview, a month’s balance with a doughnut chart, and the list of expenses."
+        data-alt-it="Tre schermate di BudJet con spese inventate: il riepilogo dell’anno, il saldo di un mese con il grafico ad anello e l’elenco delle spese."><a href="progetto.html#budjet">
+        <span class="cat"><span lang="it" hidden>Utility personali</span><span lang="en">Personal utilities</span></span>
+        <span class="name">BudJet</span>
+        <span class="desc"><span lang="it" hidden>Un budget in tre gruppi: essenziali, extra, risparmio. Senza account né pubblicità.</span><span lang="en">A budget in three groups: essentials, extras, savings. No account, no ads.</span></span>
+      </a></li>
+      <li data-for="loya" data-img="img/loya"
+        data-alt-en="Three screens of Loya: the wallet with cards and tickets, a loyalty card’s barcode, and the form to add a new card."
+        data-alt-it="Tre schermate di Loya: il portafoglio con carte e biglietti, il codice a barre di una carta fedeltà e il modulo per aggiungere una carta."><a href="progetto.html#loya">
+        <span class="cat"><span lang="it" hidden>Utility personali</span><span lang="en">Personal utilities</span></span>
+        <span class="name">Loya</span>
+        <span class="desc"><span lang="it" hidden>Carte fedeltà, biglietti e codici in un unico portafoglio sul telefono.</span><span lang="en">Loyalty cards, tickets and codes in a single wallet on your phone.</span></span>
+      </a></li>
+      <li data-for="gelatonutriente" data-img="img/gelatonutriente"
+        data-alt-en="Three screens of GelatoNutriente: a day’s meal plan with calories and macronutrients, the panel to swap a food, and the meals of the day."
+        data-alt-it="Tre schermate di GelatoNutriente: il piano di una giornata con calorie e macronutrienti, il pannello per sostituire un alimento e i pasti del giorno."><a href="progetto.html#gelatonutriente">
+        <span class="cat"><span lang="it" hidden>Software verticale</span><span lang="en">Vertical software</span></span>
+        <span class="name">GelatoNutriente</span>
+        <span class="desc"><span lang="it" hidden>Per nutrizionisti: prepara i piani alimentari e mostra come calcola il fabbisogno.</span><span lang="en">For nutritionists: it builds meal plans and shows how it works out energy needs.</span></span>
+      </a></li>
+      <li class="note-first" data-for="happiness-in-leadership" data-img="img/happiness-in-leadership-{lang}" data-kind="study"
+        data-alt-en="Opening screen of the Happiness in Leadership summary: the title, Managing Happiness, and a course by Arthur C. Brooks, HarvardX."
+        data-alt-it="Schermata d’apertura del riassunto Happiness in Leadership: il titolo, Managing Happiness e il corso di Arthur C. Brooks, HarvardX."><a href="https://marvinbonazzo.github.io/happiness-in-leadership/#en" data-it-href="https://marvinbonazzo.github.io/happiness-in-leadership/#it" data-en-href="https://marvinbonazzo.github.io/happiness-in-leadership/#en">
+        <span class="cat"><span lang="it" hidden>Appunti di studio</span><span lang="en">Study notes</span></span>
+        <span class="name">Happiness in Leadership</span>
+        <span class="desc"><span lang="it" hidden>Il corso HarvardX di Arthur C. Brooks, riassunto in una pagina interattiva con fumetto.</span><span lang="en">Arthur C. Brooks’s HarvardX course, summarized in an interactive page with a comic.</span></span>
+      </a></li>
+      <li data-for="lean-six-sigma-black-belt" data-img="img/lean-six-sigma-black-belt-{lang}" data-kind="study"
+        data-alt-en="Opening screen of the Lean Six Sigma Black Belt summary: the title and a line on processes and people in hospitality."
+        data-alt-it="Schermata d’apertura del riassunto Lean Six Sigma Black Belt: il titolo e il sottotitolo Processi e persone, visti dall’hospitality."><a href="https://marvinbonazzo.github.io/lean-six-sigma-black-belt/#en" data-it-href="https://marvinbonazzo.github.io/lean-six-sigma-black-belt/#it" data-en-href="https://marvinbonazzo.github.io/lean-six-sigma-black-belt/#en">
+        <span class="cat"><span lang="it" hidden>Appunti di studio</span><span lang="en">Study notes</span></span>
+        <span class="name">Lean Six Sigma Black Belt</span>
+        <span class="desc"><span lang="it" hidden>Il metodo spiegato con esempi presi dall’hospitality, in una pagina interattiva con fumetto.</span><span lang="en">The method explained with examples from hospitality, in an interactive page with a comic.</span></span>
+      </a></li>
+    </ul>
   </div>
-  <div class="tail"></div>
-  <section class="invite">
-    <p><span lang="it" hidden>Collaboro con associazioni e realtà non profit che vogliono rendere più chiare le proprie informazioni. Scrivimi.</span><span lang="en">I work with associations and non-profits that want to make their information clearer. Write to me.</span></p>
-    <a class="js-mail" href="#contact" data-u="nivramyaraloirra" data-d="moc.liamg"><span lang="it" hidden>Attiva JavaScript per vedere l’email</span><span lang="en">Turn on JavaScript to see the email</span></a>
-  </section>
-</main>
+</nav>
 
-<footer class="wrap"><div class="foot" id="contact">
-  <a class="js-mail" href="#contact" data-u="nivramyaraloirra" data-d="moc.liamg"><span lang="it" hidden>Attiva JavaScript per vedere l’email</span><span lang="en">Turn on JavaScript to see the email</span></a>
-  <a href="https://github.com/MarvinBonazzo">GitHub</a>
-</div></footer>
+<!-- The project at the centre of the list. Everything in it comes from that project's row
+     (see the script), so picture, caption, button and address always change together. The first
+     project is written here too, so its picture starts loading at once. -->
+<div class="screen">
+  <a class="frame" href="progetto.html#scontrino-stipendio" tabindex="-1"><span class="shot">
+    <img class="layer on" src="img/scontrino-stipendio.webp" srcset="img/scontrino-stipendio-640.webp 640w, img/scontrino-stipendio-960.webp 960w, img/scontrino-stipendio.webp 1280w"
+      sizes="(min-width: 900px) min(calc((min(100vw, 1480px) - 80px) * .58), calc((100vh - 414px) * 1.6)), min(calc(100vw - 40px), calc((42vh - 132px) * 1.6))" width="1280" height="800" fetchpriority="high" decoding="async" alt="Three screens of Scontrino dello Stipendio: choosing a job, where the money goes each month, and the payslip printed as a receipt.">
+    <img class="layer" decoding="async" sizes="(min-width: 900px) min(calc((min(100vw, 1480px) - 80px) * .58), calc((100vh - 414px) * 1.6)), min(calc(100vw - 40px), calc((42vh - 132px) * 1.6))" width="1280" height="800" alt="">
+  </span></a>
+  <p class="blurb" aria-hidden="true"><span lang="it" hidden>La busta paga raccontata a storie: dove va ogni euro e cosa pagano le tasse.</span><span lang="en">The payslip told as stories: where every euro goes and what taxes pay for.</span></p>
+  <p class="sr-only" aria-live="polite"></p>
+  <a class="open" href="progetto.html#scontrino-stipendio"><span class="go"><span lang="it" hidden>Apri il progetto</span><span lang="en">Open the project</span></span><span class="sr-only who">: Scontrino dello Stipendio</span></a>
+</div>
+
+<footer class="strip" id="contact">
+  <p class="say"><span lang="it" hidden>Collaboro con associazioni e realtà non profit che vogliono rendere più chiare le proprie informazioni. Scrivimi.</span><span lang="en">I work with associations and non-profits that want to make their information clearer. Write to me.</span></p>
+  <a class="js-mail mail" href="#contact" data-u="nivramyaraloirra" data-d="moc.liamg"><span lang="it" hidden>Attiva JavaScript per vedere l’email</span><span lang="en">Turn on JavaScript to see the email</span></a>
+  <a class="js-mail mail-short" href="#contact" data-keep data-u="nivramyaraloirra" data-d="moc.liamg"><span lang="it" hidden>Lavori in una non profit? Scrivimi</span><span lang="en">Work at a non-profit? Write to me</span></a>
+  <a class="gh" href="https://github.com/MarvinBonazzo">GitHub</a>
+</footer>
+</div>
 
 <script>
-// Which project the panel shows.
-// - Pointing at a name (mouse) picks it, after a short wait so crossing other names on the way
-//   doesn't flicker. While the pointer is on the list, pointing wins over scrolling.
-// - Tab picks the project that gets the focus, until you scroll by yourself.
-// - Otherwise scrolling picks it: the project under a line.
-//   Tablet and computer: at the top of the page the line sits on the first project; as you scroll it
-//   slides down to the middle of the screen, so every project gets its turn, the first one included.
-//   Phone: the line is the middle of the part of the list you can see above the panel, and an
-//   IntersectionObserver tells which project crosses it. Before any crosses it, the first one shows.
-//   Empty space under the list (.tail) lets the last one get there.
+// The wheel: the project at its centre is the active one, and the screen shows it.
+// - Scrolling chooses it (the list snaps one project at a time); so do a click on another
+//   project (it glides to the centre), the up and down arrows, and an address ending in #<project>.
+//   Enter opens the active project.
+// - The list goes round. The HTML holds it once: the real list, for screen readers and the Tab
+//   key. The script adds copies above and below it (aria-hidden, out of the Tab order); when the
+//   wheel stops on a copy it moves back to the same project in the real list, a whole number of
+//   lists away, which looks exactly the same.
+// - The fading and shrinking away from the centre is a scroll-driven CSS animation where the
+//   browser has them; elsewhere paint() sets the same values.
 (() => {
-  const rows = [...document.querySelectorAll('.index li')];
-  const index = document.querySelector('.index');
-  const tail = document.querySelector('.tail');
-  // the end of the list: the contact invitation, then the footer; on a phone the panel leaves for them
-  const foot = document.querySelector('.invite');
-  const peek = document.querySelector('.peek');
-  const layers = [...peek.querySelectorAll('.shot img')];
-  const blurb = peek.querySelector('.blurb');
-  const go = peek.querySelector('.go');
-  const phone = matchMedia('(max-width: 767px)');
-  const words = { project: { it: 'Vedi il progetto', en: 'View the project' }, summary: { it: 'Apri il riassunto', en: 'Open the summary' } };
+  const wheel = document.querySelector('.wheel');
+  const real = wheel.querySelector('.real');
+  const rows = [...real.children];
+  const N = rows.length, BLOCKS = 7, MID = 3;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  for (let b = 0; b < BLOCKS; b++) {
+    if (b === MID) continue;
+    const copy = real.cloneNode(true);
+    copy.className = 'copy';
+    copy.setAttribute('aria-hidden', 'true');
+    for (const a of copy.querySelectorAll('a')) a.tabIndex = -1;
+    if (b < MID) wheel.insertBefore(copy, real); else wheel.append(copy);
+  }
+  const items = [...wheel.querySelectorAll('li')];
+  const index = k => ((k % N) + N) % N;   // the project at position k
 
-  // Everything about a project, read from its row: the one source for the panel.
+  let H = 0, P = 0, tops = [];
+  const measure = () => { H = items[0].offsetHeight; P = wheel.clientHeight; tops = items.map(li => li.offsetTop); };
+  const posOf = k => tops[k] + H / 2 - P / 2;   // the scroll that puts position k at the centre
+  const centre = () => (wheel.scrollTop + P / 2 - tops[0] - H / 2) / H;
+  const at = () => Math.max(0, Math.min(items.length - 1, Math.round(centre())));
+  const lang = () => (document.documentElement.lang === 'it' ? 'it' : 'en');
+
+  const scrollFx = CSS.supports('animation-timeline: --a') && CSS.supports('view-timeline-name: --a');
+  if (!scrollFx) wheel.classList.add('js-fx');
+  const fade = [1, .7, .38, .16, 0], size = [1, .9, .82, .76, .72];
+  const lerp = (t, d) => { const i = Math.min(3, Math.floor(d)); return t[i] + (t[i + 1] - t[i]) * Math.min(1, d - i); };
+  const paint = () => {
+    if (scrollFx) return;
+    const c = centre();
+    for (let k = Math.max(0, Math.floor(c) - 8); k <= Math.min(items.length - 1, Math.ceil(c) + 8); k++) {
+      const d = Math.min(4, Math.abs(k - c)), a = items[k].firstElementChild;
+      a.style.opacity = lerp(fade, d);
+      a.style.transform = still.matches ? '' : `scale(${lerp(size, d)})`;
+    }
+  };
+  // move by whole lists: the same picture, other copies
+  const shift = lists => { if (lists) { wheel.scrollTop += lists * N * H; paint(); } };
+
+  // Everything about a project, read from its row: the one source for the screen.
   // Pictures come in three widths: <name>-640.webp, <name>-960.webp and <name>.webp (1280).
-  const sizes = layers[0].sizes;
-  const read = li => {
-    const lang = document.documentElement.lang === 'it' ? 'it' : 'en';
-    const a = li.querySelector('a'), pic = li.dataset.img.replace('{lang}', lang);
+  const words = { en: { project: 'Open the project', summary: 'Open the summary' }, it: { project: 'Apri il progetto', summary: 'Apri il riassunto' } };
+  const read = i => {
+    const li = rows[i], l = lang(), a = li.querySelector('a'), pic = li.dataset.img.replace('{lang}', l);
     return {
-      href: a.getAttribute('href'),
+      href: a.getAttribute(`data-${l}-href`) || a.getAttribute('href'),
       src: pic + '.webp',
       srcset: `${pic}-640.webp 640w, ${pic}-960.webp 960w, ${pic}.webp 1280w`,
-      alt: li.getAttribute('data-alt-' + lang),
-      caption: li.querySelector(`.desc [lang="${lang}"]`).textContent,
-      go: words[li.dataset.kind === 'study' ? 'summary' : 'project'][lang]
+      alt: li.getAttribute(`data-alt-${l}`),
+      name: li.querySelector('.name').textContent,
+      caption: li.querySelector(`.desc [lang="${l}"]`).textContent.trim(),
+      go: words[l][li.dataset.kind === 'study' ? 'summary' : 'project']
     };
   };
 
-  // Draws the panel for a row. The new picture loads in the hidden layer; once it can be shown,
-  // picture, caption, link text and address all change in the same frame.
-  let active = null, drawn = 0;
-  const draw = li => {
-    const d = read(li), n = ++drawn;
-    const [front, back] = layers[0].classList.contains('on') ? layers : [layers[1], layers[0]];
-    const swap = picture => {
-      if (n !== drawn) return; // a newer project was asked for meanwhile
-      if (picture) {
-        back.classList.add('on'); back.removeAttribute('aria-hidden');
-        front.classList.remove('on'); front.setAttribute('aria-hidden', 'true');
-      }
-      (picture ? back : front).alt = d.alt;
-      blurb.textContent = d.caption;
-      go.textContent = d.go;
-      peek.href = d.href;
-    };
-    if (front.getAttribute('src') === d.src) return swap(false); // same picture: only the words change
-    back.alt = '';
-    back.srcset = d.srcset;
-    back.src = d.src;
-    (back.decode ? back.decode() : Promise.resolve()).then(() => swap(true), () => swap(true));
+  // Two picture layers: the new picture loads and decodes in the back one, then it fades in
+  // (200 ms) and the caption, button, address and alt text change in the same moment. When the
+  // wheel has stopped, the project is also announced to screen readers (aria-live).
+  const screen = document.querySelector('.screen');
+  const layers = [...screen.querySelectorAll('.shot img')];
+  const frame = screen.querySelector('.frame'), open = screen.querySelector('.open');
+  const blurb = screen.querySelector('.blurb'), go = screen.querySelector('.go'), who = screen.querySelector('.who');
+  const live = screen.querySelector('[aria-live]');
+  let front = 0, drawn = 0, shown = '', said = '';
+  const text = (d, say) => {
+    frame.href = open.href = d.href;
+    blurb.textContent = d.caption;
+    go.textContent = d.go;
+    who.textContent = ': ' + d.name;
+    layers[front].alt = d.alt;
+    if (say && said !== d.name + d.caption) { said = d.name + d.caption; live.textContent = `${d.name}. ${d.caption}`; }
   };
-  // Only the first picture loads with the page. The others load when needed; to make the switch
-  // instant anyway, the pictures next to the active project are fetched ahead, and all of them
-  // once the pointer reaches the list.
-  const fetched = new Set([layers[0].getAttribute('src')]);
-  const prefetch = li => {
-    if (!li) return;
-    const d = read(li);
+  // Pictures: the active one loads with the page and the ones just before and after it straight
+  // away (low priority), so a step either way is instant; the others only when they're needed.
+  const sizes = layers[0].sizes, fetched = new Set();
+  const prefetch = i => {
+    const d = read(i);
     if (fetched.has(d.src)) return;
     fetched.add(d.src);
     const im = new Image();
     im.decoding = 'async';
+    im.fetchPriority = 'low';
     im.sizes = sizes;
     im.srcset = d.srcset;
     im.src = d.src;
   };
-  const neighbours = li => { const i = rows.indexOf(li); prefetch(rows[i + 1]); prefetch(rows[i - 1]); };
-  let loaded = document.readyState === 'complete';
-  addEventListener('load', () => { loaded = true; if (active) neighbours(active); });
+  const near = i => { fetched.add(read(i).src); prefetch((i + 1) % N); prefetch((i + N - 1) % N); };
 
-  const show = li => {
-    if (!li || li === active) return;
-    active = li;
-    for (const x of rows) x.classList.toggle('on', x === li);
-    draw(li);
-    if (loaded) neighbours(li);
+  // at the start the picture goes straight into the front layer: no fade, never an empty frame
+  const put = i => {
+    const d = read(i), now = layers[front];
+    shown = d.src + '|' + d.caption + '|' + d.href;
+    said = d.name + d.caption;
+    if (now.getAttribute('src') !== d.src) { now.srcset = d.srcset; now.src = d.src; }
+    text(d);
+    near(i);
   };
-  // a new language changes the words, and the picture of the study notes
-  addEventListener('langchange', () => { if (active) draw(active); });
-  // site.js sets the study links for the language once the page is parsed
-  document.addEventListener('DOMContentLoaded', () => { if (active) draw(active); });
-
-  // where things are, in page coordinates; measured again whenever the layout changes
-  let tops = [], start = 0, slope = 0;
-  const line = () => phone.matches ? (innerHeight - peek.offsetHeight) / 2 : innerHeight / 2;
-  const measure = () => {
-    const y = scrollY, h = innerHeight;
-    const box = rows.map(li => li.getBoundingClientRect());
-    tops = box.map(r => r.top + y);
-    const first = box[0], last = box[box.length - 1];
-    start = first.top + y + first.height / 2;
-    const lastMid = last.top + y + last.height / 2;
-    const end = line();
-    const travel = Math.max(1, lastMid - end);
-    slope = Math.max(0, (end - start) / travel);
-    const old = tail.offsetHeight;
-    if (phone.matches) {
-      // the panel leaves when the footer comes into view: the last project must reach the line
-      // (and stay a moment) before that happens
-      const footTop = foot.getBoundingClientRect().top + y - old;
-      tail.style.height = Math.max(0, Math.ceil(travel + 40 - (footTop - h))) + 'px';
-    } else {
-      const room = document.documentElement.scrollHeight - old - h;
-      tail.style.height = Math.max(0, Math.ceil(travel - room)) + 'px';
-    }
-  };
-  // the project whose top is the last one above a point of the page (the first one if none is)
-  const above = at => {
-    let i = 0;
-    for (let j = 0; j < tops.length; j++) if (tops[j] <= at) i = j;
-    return rows[i];
-  };
-  const underLine = () => above(scrollY + Math.min(line(), start + slope * scrollY));
-
-  let onList = false, focusLock = false, wait = 0, frame = 0, centred = null;
-  const update = () => {
-    frame = 0;
-    if (onList || focusLock) return;
-    if (!phone.matches) { show(underLine()); return; }
-    // The observer marks each project as it crosses the line. After a jump (back from a project,
-    // where the browser restores the scroll, or a link) the line can land between two groups,
-    // where nothing crosses it, or above the first project: the project last above the line is
-    // then the right one. While scrolling the two agree.
-    const here = above(scrollY + line());
-    if (centred !== here) centred = here;
-    show(centred);
-  };
-
-  // phone: which project crosses the middle of the visible list, and whether the footer is up
-  let centreWatch = null, endWatch = null;
-  const watch = () => {
-    if (centreWatch) centreWatch.disconnect();
-    if (endWatch) endWatch.disconnect();
-    centreWatch = endWatch = null;
-    if (!phone.matches) { peek.classList.remove('away'); return; }
-    const h = innerHeight, p = peek.offsetHeight, mid = Math.round((h - p) / 2);
-    centreWatch = new IntersectionObserver(entries => {
-      for (const e of entries) if (e.isIntersecting) centred = e.target;
-      later();
-    }, { rootMargin: `-${mid}px 0px -${h - mid - 1}px 0px` });
-    for (const li of rows) centreWatch.observe(li);
-    endWatch = new IntersectionObserver(([e]) => peek.classList.toggle('away', e.isIntersecting));
-    endWatch.observe(foot);
-  };
-  const later = () => { if (!frame) frame = requestAnimationFrame(update); };
-
-  // the whole list counts, gaps between groups included; the empty space under it doesn't
-  index.addEventListener('pointerenter', e => {
-    if (e.pointerType === 'touch') return;
-    onList = true;
-    rows.forEach(prefetch);
-  });
-  index.addEventListener('pointerleave', () => { onList = false; });
-  for (const li of rows) {
-    li.addEventListener('pointerenter', e => {
-      if (e.pointerType === 'touch') return;
-      clearTimeout(wait);
-      wait = setTimeout(() => { focusLock = false; show(li); }, 70);
+  const draw = (i, say) => {
+    const d = read(i), key = d.src + '|' + d.caption + '|' + d.href;
+    if (key === shown) { if (say) text(d, true); return; }
+    shown = key;
+    near(i);
+    const n = ++drawn, now = layers[front];
+    if (now.getAttribute('src') === d.src) { text(d, say); return; }
+    const back = layers[1 - front];
+    back.classList.remove('ready');
+    back.alt = '';
+    back.sizes = sizes;
+    back.srcset = d.srcset;
+    back.src = d.src;
+    const swap = () => {
+      if (n !== drawn) return;
+      back.classList.add('on');
+      now.classList.remove('on');
+      now.alt = '';
+      front = 1 - front;
+      text(d, say);
+    };
+    (back.decode ? back.decode() : Promise.reject()).then(swap, () => {
+      if (back.complete) swap(); else back.addEventListener('load', swap, { once: true });
     });
-    li.addEventListener('pointerleave', () => clearTimeout(wait));
-    li.addEventListener('focusin', e => {
-      if (!e.target.matches(':focus-visible')) return;
-      focusLock = true;
-      show(li);
-    });
-  }
-  // scrolling by yourself hands the choice back to the line
-  const unlock = () => { focusLock = false; };
-  addEventListener('wheel', unlock, { passive: true });
-  addEventListener('touchstart', unlock, { passive: true });
-  addEventListener('pointerdown', unlock);
-  addEventListener('keydown', e => {
-    if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) unlock();
-  });
-
-  addEventListener('scroll', later, { passive: true });
-  const relayout = () => { measure(); later(); };
-  addEventListener('resize', () => { watch(); relayout(); });
-  phone.addEventListener('change', () => { centred = null; watch(); relayout(); });
-  // the list and the invitation under it decide how much room the last project needs
-  const resized = new ResizeObserver(relayout);
-  resized.observe(index);
-  resized.observe(foot);
-  watch();
-  measure();
-  show(rows[0]);
-  update();
-
-  // a picture layer gets its backdrop once something has loaded in it
+  };
   for (const im of layers) {
     const ready = () => im.classList.add('ready');
-    if (im.complete && im.naturalWidth) ready(); else im.addEventListener('load', ready, { once: true });
+    if (im.complete && im.naturalWidth) ready();
+    im.addEventListener('load', ready);
   }
+
+  // The active project: the real link gets the Tab stop and aria-current. The screen follows after
+  // a short pause, so a fast spin doesn't load every picture on the way.
+  let active = -1, cur = 0, aim = null, moved = false, touching = false, timer = 0, frameReq = 0, endTimer = 0;
+  const choose = (i, now) => {
+    if (i !== active) {
+      active = i;
+      rows.forEach((li, j) => {
+        const a = li.firstElementChild;
+        a.tabIndex = j === i ? 0 : -1;
+        if (j === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+      });
+    }
+    clearTimeout(timer);
+    if (now) draw(i, true); else timer = setTimeout(() => draw(active), 120);
+  };
+
+  // The wheel has stopped: back to the real list, and the screen catches up at once.
+  const settle = () => {
+    clearTimeout(endTimer);
+    if (touching) return;
+    // still gliding to a project (this was the end of a move by whole lists): wait for it
+    if (aim !== null && Math.abs(wheel.scrollTop - posOf(aim)) > 1) return;
+    aim = null;
+    const k = at();
+    if (index(k) !== index(cur)) moved = true;
+    shift(MID - Math.floor(k / N));
+    cur = MID * N + index(k);
+    choose(index(k), true);
+    if (wheel.contains(document.activeElement)) rows[active].firstElementChild.focus({ preventScroll: true });
+    if (moved) { moved = false; history.replaceState(null, '', '#' + rows[active].dataset.for); }
+  };
+  const glide = k => {
+    k = Math.max(0, Math.min(items.length - 1, k));
+    if (Math.abs(posOf(k) - wheel.scrollTop) < 1) { settle(); return; }
+    aim = k;
+    moved = true;
+    wheel.scrollTo({ top: posOf(k), behavior: still.matches ? 'instant' : 'smooth' });
+  };
+
+  const hasEnd = 'onscrollend' in wheel;
+  wheel.addEventListener('scroll', () => {
+    if (!frameReq) frameReq = requestAnimationFrame(() => {
+      frameReq = 0;
+      paint();
+      const k = at();
+      if (k !== cur) { cur = k; moved = true; choose(index(k)); }
+    });
+    clearTimeout(endTimer);
+    if (!hasEnd) endTimer = setTimeout(settle, 160);
+  }, { passive: true });
+  if (hasEnd) wheel.addEventListener('scrollend', settle);
+  // never move the list under a finger; a touch that didn't scroll still settles
+  wheel.addEventListener('touchstart', () => { touching = true; aim = null; }, { passive: true });
+  wheel.addEventListener('wheel', () => { aim = null; }, { passive: true });
+  const lift = () => { touching = false; clearTimeout(endTimer); endTimer = setTimeout(settle, 160); };
+  addEventListener('touchend', lift, { passive: true });
+  addEventListener('touchcancel', lift, { passive: true });
+
+  // a click on another project brings it to the centre; the one at the centre opens
+  wheel.addEventListener('click', e => {
+    const li = e.target.closest('li');
+    if (!li) return;
+    const k = items.indexOf(li);
+    if (k === at() && aim === null) return;
+    e.preventDefault();
+    glide(k);
+  });
+
+  // Up and down move by one project, Enter opens the active one (from the list or the page).
+  const step = dir => {
+    let k = aim ?? at();
+    if (aim === null) {
+      shift(MID - Math.floor(k / N));
+      k = MID * N + index(k);
+      const out = Math.floor((k + dir) / N) - MID;   // the next one would be a copy: go round
+      shift(-out);
+      k -= out * N;
+    }
+    glide(k + dir);
+    return index(k + dir);
+  };
+  addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const el = document.activeElement, inside = wheel.contains(el);
+    if (!inside && el && el !== document.body) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const i = step(e.key === 'ArrowDown' ? 1 : -1);
+      if (inside) rows[i].firstElementChild.focus({ preventScroll: true });
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      location.href = rows[active].firstElementChild.href;
+    }
+  });
+
+  const fromHash = () => rows.findIndex(li => '#' + li.dataset.for === decodeURIComponent(location.hash));
+  addEventListener('hashchange', () => {
+    const i = fromHash();
+    if (i < 0 || i === active) return;
+    cur = MID * N + i;
+    wheel.scrollTop = posOf(cur);
+    paint();
+    choose(i, true);
+  });
+  addEventListener('langchange', () => { shown = ''; draw(active); });
+  new ResizeObserver(() => { measure(); wheel.scrollTop = posOf(cur); paint(); }).observe(wheel);
+
+  // Start: the project named in the address, otherwise the first, already at the centre.
+  measure();
+  const first = Math.max(0, fromHash());
+  cur = MID * N + first;
+  wheel.scrollTop = posOf(cur);
+  paint();
+  choose(first);
+  clearTimeout(timer);
+  put(first);
 })();
 </script>
 </body>
