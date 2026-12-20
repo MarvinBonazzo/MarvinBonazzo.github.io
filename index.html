@@ -4,310 +4,197 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Portfolio</title>
-<script>
-  // Before the first paint: language (?lang=, then the saved choice, then the browser) and a saved theme.
-  (() => {
-    const root = document.documentElement;
-    const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-    const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
-    let lang = new URLSearchParams(location.search).get('lang');
-    if (lang === 'it' || lang === 'en') set('lang', lang); else lang = get('lang');
-    if (lang !== 'it' && lang !== 'en') lang = 'en';   // English unless the visitor picked Italian
-    root.lang = lang;
-    const theme = get('theme');
-    if (theme === 'light' || theme === 'dark') root.dataset.theme = theme;
-  })();
-</script>
+<meta name="description" content="Web apps that make complicated things easy to read: payslips, public spending, train times, health data.">
+<meta property="og:title" content="Portfolio">
+<meta property="og:description" content="Web apps that make complicated things easy to read.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231F1C18'/%3E%3Cpath d='M8 23V9h3l5 8 5-8h3v14h-3v-9l-5 8-5-8v9z' fill='%23F4EDE1'/%3E%3C/svg%3E">
+<script src="assets/site.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
 <style>
-  :root {
-    --bg: #F4EDE1;
-    --text: #1F1C18;
-    --text-2: #4A443B;
-    --label: #686055;
-    --line-strong: #1F1C18;
-    --line: #DCD2C2;
-    --accent: #FF4F00;
-    --accent-hover: #B03500;
-    --on-accent: #111111;
-    --sans: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-    --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
-    color-scheme: light;
+  .home { position: relative; padding-top: 32px; }
+  .intro { font-size: 28px; line-height: 1.28; letter-spacing: -.012em; }
+  .index { margin-top: 44px; }
+  .index h2 { font-size: 15px; font-weight: 400; color: var(--soft); }
+  .index a { text-decoration: none; }
+  .index .name { font-size: 20px; line-height: 1.3; letter-spacing: -.005em; }
+  .shot { display: block; background: var(--panel); overflow: hidden; }
+  .shot img { width: 100%; }
+
+  /* mouse and room for it: names on the left, the one you point at shows on the right */
+  @media (min-width: 900px) and (hover: hover) {
+    .intro, .index { width: 39%; }
+    .home { min-height: 560px; }
+    .foot { margin-top: 44px; padding-block: 12px 16px; }
+    .index section { display: grid; grid-template-columns: 148px minmax(0, 1fr); }
+    .index section + section { margin-top: 20px; }
+    .index h2 { line-height: 40px; }
+    .index .name { display: flex; align-items: center; min-height: 40px; color: var(--soft); transition: color .12s; }
+    .index .on .name { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .28em; }
+    .peek { position: absolute; top: 38px; right: 40px; width: calc(56% - 45px); opacity: 0; visibility: hidden; transition: opacity .16s, visibility 0s .16s; }
+    .on .peek { opacity: 1; visibility: visible; transition: opacity .16s; }
+    .desc { display: block; margin-top: 20px; max-width: 60ch; text-wrap: pretty; }
+    .go { display: inline-block; margin-top: 8px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
   }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #232323; --text: #F4EDE1; --text-2: #C2BCB1; --label: #A09A90;
-      --line-strong: #F4EDE1; --line: #3C3C3C; --accent: #FF5A1F; --accent-hover: #FF8A5C; --on-accent: #0E0E0E;
-      color-scheme: dark;
-    }
+  @media (min-width: 900px) and (max-width: 1180px) and (hover: hover) {
+    .index section { display: block; }
+    .intro { font-size: 24px; }
   }
-  :root[data-theme="dark"] {
-    --bg: #232323; --text: #F4EDE1; --text-2: #C2BCB1; --label: #A09A90;
-    --line-strong: #F4EDE1; --line: #3C3C3C; --accent: #FF5A1F; --accent-hover: #FF8A5C; --on-accent: #0E0E0E;
-    color-scheme: dark;
-  }
+  @media (prefers-reduced-motion: reduce) { .index .name, .peek, .on .peek { transition: none; } }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: var(--bg); color: var(--text); font-family: var(--sans); font-weight: 400; font-size: 17px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
-  body, header, .row, .rule, a, button { transition: background-color .2s, color .2s, border-color .2s; }
-  @media (prefers-reduced-motion: reduce) { body, header, .row, .rule, a, button { transition: none; } }
-  a { color: inherit; }
-  a:focus-visible, button:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
-
-  /* both languages sit in the markup; the one not in use is hidden */
-  html[lang="it"] [lang="en"], html[lang="en"] [lang="it"] { display: none !important; }
-
-  .mono { font-family: var(--mono); font-size: 12px; font-weight: 400; text-transform: uppercase; letter-spacing: .06em; color: var(--label); }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 48px; }
-  .sq { display: inline-block; width: 10px; height: 10px; background: var(--accent); flex: none; }
-
-  /* header */
-  .site-head { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line-strong);
-    transition: transform .35s cubic-bezier(.2, .7, .2, 1), background-color 200ms, border-color 200ms; }
-  .site-head.is-hidden { transform: translateY(-100%); }
-  @media (prefers-reduced-motion: reduce) { .site-head { transition: none; } }
-  .site-head .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px; min-height: 64px; }
-  .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); }
-  .site-head nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; }
-  .site-head a, .site-head button {
-    font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--text); background: none; border: 0; cursor: pointer;
-    text-decoration: none; display: inline-flex; align-items: center; min-height: 44px;
-  }
-  @media (hover: hover) { .site-head a:hover { color: var(--accent-hover); } }
-  .pair { display: inline-flex; align-items: center; gap: 6px; color: var(--label); }
-  .pair button { color: var(--label); min-width: 24px; justify-content: center; }
-  .pair button[aria-pressed="true"] { color: var(--text); }
-  .theme-btn .opt { color: var(--label); }
-  html:not([data-shown-theme="dark"]) .theme-btn .opt-light, html[data-shown-theme="dark"] .theme-btn .opt-dark { color: var(--text); }
-  .theme-btn .sep { color: var(--label); margin: 0 6px; }
-
-  /* featured project */
-  .featured { padding-top: 48px; padding-bottom: 96px; }
-  .shot { aspect-ratio: 16 / 8; background: var(--accent); overflow: hidden; }
-  .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .feat-row { display: grid; grid-template-columns: 96px minmax(0, 1fr) minmax(240px, 300px); gap: 32px 48px; padding-top: 28px; }
-  .feat-row .num { padding-top: 14px; }
-  .feat-row h1 { font-size: 44px; font-weight: 500; letter-spacing: -.025em; line-height: 1.08; }
-  .feat-row .desc { margin-top: 14px; font-size: 17px; color: var(--text-2); max-width: 52ch; }
-  .feat-row .cs { display: inline-flex; align-items: center; min-height: 44px; margin-top: 12px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
-  @media (hover: hover) { .feat-row .cs:hover { color: var(--accent-hover); } }
-  .meta { border-top: 1px solid var(--line-strong); }
-  .meta div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-  .meta dd { font-size: 15px; text-align: right; }
-
-  /* indexes */
-  .index { padding-bottom: 96px; }
-  .index-head, .row { display: grid; grid-template-columns: 96px minmax(0, 1.1fr) minmax(0, 1.6fr) 200px; gap: 8px 32px; align-items: baseline; }
-  .index-head { padding: 0 0 12px; border-bottom: 1px solid var(--line-strong); }
-  .rows { list-style: none; }
-  .row { padding: 24px 0; border-bottom: 1px solid var(--line); text-decoration: none; }
-  .row .name { font-size: 28px; font-weight: 500; letter-spacing: -.02em; line-height: 1.15; }
-  .row .desc { font-size: 15px; color: var(--text-2); }
-  .row .cat { text-align: right; }
-  @media (hover: hover) { .row:hover .name { color: var(--accent-hover); } }
-  .index.small .row .name { font-size: 20px; letter-spacing: -.01em; }
-  .index-title { margin-bottom: 20px; color: var(--text); }
-
-  /* footer */
-  .site-foot { border-top: 1px solid var(--line-strong); }
-  .site-foot .wrap { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; padding-top: 32px; padding-bottom: 64px; }
-  .contacts { display: grid; gap: 4px; }
-  .contacts .mono { margin-bottom: 12px; }
-  .contacts a { font-size: 28px; font-weight: 500; letter-spacing: -.02em; line-height: 1.3; text-decoration: none; overflow-wrap: anywhere; }
-  @media (hover: hover) { .contacts a:hover { color: var(--accent-hover); } }
-
-  /* phones: every column wraps onto its own line */
-  @media (max-width: 760px) {
-    .wrap { padding-left: 20px; padding-right: 20px; }
-    .site-head .wrap { padding-top: 10px; padding-bottom: 10px; row-gap: 0; }
-    .featured { padding-top: 24px; padding-bottom: 64px; }
-    .feat-row { display: flex; flex-wrap: wrap; gap: 16px; }
-    .feat-row > * { flex: 1 1 100%; }
-    .feat-row .num { padding-top: 0; }
-    .feat-row h1 { font-size: 34px; }
-    .index { padding-bottom: 64px; }
-    .index-head { display: none; }
-    .row { display: flex; flex-wrap: wrap; gap: 6px; padding: 20px 0; }
-    .row > * { flex: 1 1 100%; }
-    .row .cat { text-align: left; }
-    .row .name { font-size: 24px; }
-    .index.small .row .name { font-size: 20px; }
-    .contacts a { font-size: 22px; }
+  /* touch or narrow: a plain list with a small picture */
+  @media (max-width: 899px), (hover: none) {
+    .home { padding-top: 20px; }
+    .intro { font-size: 25px; max-width: 30ch; }
+    .index section + section { margin-top: 40px; }
+    .index h2 { padding-bottom: 8px; }
+    .index li { border-top: 1px solid var(--line); }
+    .index a { display: grid; grid-template-columns: minmax(0, 1fr) 116px; gap: 4px 20px; padding: 18px 0; }
+    .index .name { grid-column: 1; align-self: end; }
+    .peek { display: contents; }
+    .shot { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+    .desc { grid-column: 1; align-self: start; font-size: 15px; line-height: 1.45; color: var(--soft); }
+    .go { display: none; }
   }
 </style>
-<script src="assets/header.js" defer></script>
 </head>
 <body>
 
-<header class="site-head">
-  <div class="wrap mono">
-    <span class="brand"><span class="sq" aria-hidden="true"></span><span lang="it">Portfolio di Marvin</span><span lang="en">Marvin’s portfolio</span></span>
-    <nav aria-label="Menu">
-      <a href="#indice"><span lang="it">Indice</span><span lang="en">Index</span></a>
-      <a href="#contatti"><span lang="it">Contatti</span><span lang="en">Contact</span></a>
-      <span class="pair" role="group" aria-label="Lingua / Language">
-        <button type="button" data-set-lang="en" aria-pressed="true">EN</button>/<button type="button" data-set-lang="it" aria-pressed="false">IT</button>
-      </span>
-      <button type="button" class="theme-btn" aria-label="Passa al tema scuro"><span class="opt opt-light"><span lang="it">Chiaro</span><span lang="en">Light</span></span><span class="sep">/</span><span class="opt opt-dark"><span lang="it">Scuro</span><span lang="en">Dark</span></span></button>
-    </nav>
-  </div>
+<header class="wrap top">
+  <a class="brand" href="./"><span lang="it">Portfolio di Marvin</span><span lang="en">Marvin’s portfolio</span></a>
+  <nav aria-label="Menu">
+    <a class="wide js-mail" data-keep href="#contact" data-u="nivramyaraloirra" data-d="moc.liamg">Email</a>
+    <a class="wide" href="https://github.com/MarvinBonazzo">GitHub</a>
+    <button type="button" class="lang-btn">Italiano</button>
+    <button type="button" class="theme-btn">Dark</button>
+  </nav>
 </header>
 
-<main>
-  <!-- Featured project -->
-  <section class="featured wrap" aria-labelledby="feat-title">
-    <div class="shot">
-      <img src="img/scontrino-stipendio.png" alt="Tre schermate di Scontrino dello Stipendio: la scelta di un lavoro con il suo stipendio, le barre di dove vanno i soldi ogni mese e la busta paga stampata come uno scontrino." data-en-alt="Three screens from Scontrino dello Stipendio: choosing a job and its salary, bars showing where the money goes each month, and the payslip printed like a shop receipt.">
-    </div>
-    <div class="feat-row">
-      <p class="mono num">01</p>
-      <div>
-        <h1 id="feat-title">Scontrino dello Stipendio</h1>
-        <p class="desc" lang="it">La busta paga spiegata in storie da sfogliare. Le parole difficili si toccano e mostrano una spiegazione breve.</p>
-        <p class="desc" lang="en">The payslip explained in stories you swipe through. Tap a tricky word and a short explanation appears.</p>
-        <a class="cs" href="progetto.html#scontrino-stipendio">Case study</a>
-      </div>
-      <dl class="meta">
-        <div><dt class="mono"><span lang="it">Categoria</span><span lang="en">Category</span></dt><dd>Civic tech</dd></div>
-        <div><dt class="mono"><span lang="it">Ruolo</span><span lang="en">Role</span></dt><dd><span lang="it">Ricerca, UX, UI</span><span lang="en">Research, UX, UI</span></dd></div>
-        <div><dt class="mono"><span lang="it">Pubblico</span><span lang="en">Audience</span></dt><dd><span lang="it">Studenti di medie e superiori</span><span lang="en">Middle and high school students</span></dd></div>
-        <div><dt class="mono"><span lang="it">Formato</span><span lang="en">Format</span></dt><dd>Web stories</dd></div>
-      </dl>
-    </div>
-  </section>
-
-  <!-- Project index -->
-  <section class="index wrap" id="indice" aria-labelledby="index-title">
-    <h2 class="mono index-title" id="index-title"><span lang="it">Indice dei progetti</span><span lang="en">Project index</span></h2>
-    <div class="index-head mono" aria-hidden="true">
-      <span>N°</span><span><span lang="it">Progetto</span><span lang="en">Project</span></span><span><span lang="it">Descrizione</span><span lang="en">Description</span></span><span style="text-align: right;"><span lang="it">Categoria</span><span lang="en">Category</span></span>
-    </div>
-    <ul class="rows">
-      <li><a class="row" href="progetto.html#scontrino-stato">
-        <span class="mono">02</span>
-        <span class="name">Scontrino dello Stato</span>
-        <span class="desc"><span lang="it">La spesa pubblica in un minuto, anno per anno dal 2001.</span><span lang="en">Public spending in one minute, year by year since 2001.</span></span>
-        <span class="mono cat">Civic tech</span>
-      </a></li>
-      <li><a class="row" href="progetto.html#bustachiara">
-        <span class="mono">03</span>
-        <span class="name">BustaChiara</span>
-        <span class="desc"><span lang="it">Legge la busta paga riga per riga. Il file resta sul dispositivo.</span><span lang="en">Reads your payslip line by line. The file stays on your device.</span></span>
-        <span class="mono cat">Civic tech</span>
-      </a></li>
-      <li><a class="row" href="progetto.html#firenze-in-movimento">
-        <span class="mono">04</span>
-        <span class="name">Firenze in movimento</span>
-        <span class="desc"><span lang="it">Bus in tempo reale, treni, ciclabili e percorsi in un'unica mappa.</span><span lang="en">Live buses, trains, bike lanes and routes on a single map.</span></span>
-        <span class="mono cat">Utility</span>
-      </a></li>
-      <li><a class="row" href="progetto.html#garmin-dashboard">
-        <span class="mono">05</span>
-        <span class="name">Garmin Personal Dashboard</span>
-        <span class="desc"><span lang="it">I dati del tuo orologio in una pagina, spiegati a parole semplici.</span><span lang="en">Your watch's data on one page, explained in plain words.</span></span>
-        <span class="mono cat">Utility</span>
-      </a></li>
-      <li><a class="row" href="progetto.html#budjet">
-        <span class="mono">06</span>
-        <span class="name">BudJet</span>
-        <span class="desc"><span lang="it">Budget in tre gruppi: essenziali, extra, risparmi. Niente account né pubblicità.</span><span lang="en">A budget in three groups: essentials, extras, savings. No account, no ads.</span></span>
-        <span class="mono cat">Utility</span>
-      </a></li>
-      <li><a class="row" href="progetto.html#loya">
-        <span class="mono">07</span>
-        <span class="name">Loya</span>
-        <span class="desc"><span lang="it">Carte fedeltà, biglietti e codici in un unico portafoglio sul telefono.</span><span lang="en">Loyalty cards, tickets and codes in a single wallet on your phone.</span></span>
-        <span class="mono cat">Utility</span>
-      </a></li>
-      <li><a class="row" href="progetto.html#gelatonutriente">
-        <span class="mono">08</span>
-        <span class="name">GelatoNutriente</span>
-        <span class="desc"><span lang="it">Web app per nutrizionisti: crea piani alimentari e mostra come calcola il fabbisogno.</span><span lang="en">A web app for nutritionists: it builds meal plans and shows how it works out energy needs.</span></span>
-        <span class="mono cat"><span lang="it">Software verticale</span><span lang="en">Vertical software</span></span>
-      </a></li>
-    </ul>
-  </section>
-
-  <!-- Study notes -->
-  <section class="index small wrap" aria-labelledby="notes-title">
-    <h2 class="mono index-title" id="notes-title"><span lang="it">Appunti di studio</span><span lang="en">Study notes</span></h2>
-    <div class="index-head mono" aria-hidden="true">
-      <span>N°</span><span><span lang="it">Corso</span><span lang="en">Course</span></span><span><span lang="it">Descrizione</span><span lang="en">Description</span></span><span style="text-align: right;"><span lang="it">Formato</span><span lang="en">Format</span></span>
-    </div>
-    <ul class="rows">
-      <li><a class="row" href="https://marvinbonazzo.github.io/happiness-in-leadership/#it" data-en-href="https://marvinbonazzo.github.io/happiness-in-leadership/#en">
-        <span class="mono">A</span>
-        <span class="name">Happiness in Leadership</span>
-        <span class="desc"><span lang="it">Riassunto del corso HarvardX di Arthur C. Brooks.</span><span lang="en">A summary of Arthur C. Brooks's HarvardX course.</span></span>
-        <span class="mono cat"><span lang="it">Pagina interattiva</span><span lang="en">Interactive page</span></span>
-      </a></li>
-      <li><a class="row" href="https://marvinbonazzo.github.io/lean-six-sigma-black-belt/#it" data-en-href="https://marvinbonazzo.github.io/lean-six-sigma-black-belt/#en">
-        <span class="mono">B</span>
-        <span class="name">Lean Six Sigma Black Belt</span>
-        <span class="desc"><span lang="it">Il metodo con esempi presi dall'hospitality.</span><span lang="en">The method, with examples taken from hospitality.</span></span>
-        <span class="mono cat"><span lang="it">Pagina interattiva</span><span lang="en">Interactive page</span></span>
-      </a></li>
-    </ul>
-  </section>
+<main class="wrap home">
+  <h1 class="intro"><span lang="it">Progetto e realizzo app che rendono facili da leggere le cose complicate: buste paga, spesa pubblica, orari dei treni, dati di salute.</span><span lang="en">I design and build apps that make complicated things easy to read: payslips, public spending, train times, health data.</span></h1>
+  <div class="index">
+    <section>
+      <h2><span lang="it">Civic tech</span><span lang="en">Civic tech</span></h2>
+      <ul>
+        <li class="on"><a href="progetto.html#scontrino-stipendio">
+          <span class="name">Scontrino dello Stipendio</span>
+          <span class="peek">
+            <span class="shot"><img src="img/scontrino-stipendio.webp" width="1280" height="800" alt=""></span>
+            <span class="desc"><span lang="it">La busta paga raccontata a storie: dove va ogni euro e cosa pagano le tasse.</span><span lang="en">The payslip told as stories: where every euro goes and what taxes pay for.</span></span>
+            <span class="go" aria-hidden="true"><span lang="it">Vedi il progetto</span><span lang="en">View the project</span></span>
+          </span>
+        </a></li>
+        <li><a href="progetto.html#scontrino-stato">
+          <span class="name">Scontrino dello Stato</span>
+          <span class="peek">
+            <span class="shot"><img src="img/scontrino-stato.webp" width="1280" height="800" alt="" loading="lazy"></span>
+            <span class="desc"><span lang="it">La spesa pubblica italiana in un minuto, anno per anno dal 2001.</span><span lang="en">Italian public spending in one minute, year by year since 2001.</span></span>
+            <span class="go" aria-hidden="true"><span lang="it">Vedi il progetto</span><span lang="en">View the project</span></span>
+          </span>
+        </a></li>
+        <li><a href="progetto.html#bustachiara">
+          <span class="name">BustaChiara</span>
+          <span class="peek">
+            <span class="shot"><img src="img/bustachiara.webp" width="1280" height="800" alt="" loading="lazy"></span>
+            <span class="desc"><span lang="it">Legge la tua busta paga e la spiega voce per voce. Il file resta sul dispositivo.</span><span lang="en">Reads your payslip and explains it line by line. The file stays on your device.</span></span>
+            <span class="go" aria-hidden="true"><span lang="it">Vedi il progetto</span><span lang="en">View the project</span></span>
+          </span>
+        </a></li>
+      </ul>
+    </section>
+    <section>
+      <h2><span lang="it">Utility personali</span><span lang="en">Personal utilities</span></h2>
+      <ul>
+        <li><a href="progetto.html#firenze-in-movimento">
+          <span class="name">Firenze in movimento</span>
+          <span class="peek">
+            <span class="shot"><img src="img/firenze-in-movimento.webp" width="1280" height="800" alt="" loading="lazy"></span>
+            <span class="desc"><span lang="it">Bus in tempo reale, treni, ciclabili e percorsi di Firenze su un’unica mappa.</span><span lang="en">Live buses, trains, bike lanes and routes around Florence on a single map.</span></span>
+            <span class="go" aria-hidden="true"><span lang="it">Vedi il progetto</span><span lang="en">View the project</span></span>
+          </span>
+        </a></li>
+        <li><a href="progetto.html#garmin-dashboard">
+          <span class="name">Garmin Personal Dashboard</span>
+          <span class="peek">
+            <span class="shot"><img src="img/garmin-dashboard.webp" width="1280" height="800" alt="" loading="lazy"></span>
+            <span class="desc"><span lang="it">I dati del tuo orologio Garmin in una pagina, spiegati a parole semplici.</span><span lang="en">Your Garmin watch’s data on one page, explained in plain words.</span></span>
+            <span class="go" aria-hidden="true"><span lang="it">Vedi il progetto</span><span lang="en">View the project</span></span>
+          </span>
+        </a></li>
+        <li><a href="progetto.html#budjet">
+          <span class="name">BudJet</span>
+          <span class="peek">
+            <span class="shot"><img src="img/budjet.webp" width="1280" height="800" alt="" loading="lazy"></span>
+            <span class="desc"><span lang="it">Un budget in tre gruppi: essenziali, extra, risparmio. Senza account né pubblicità.</span><span lang="en">A budget in three groups: essentials, extras, savings. No account, no ads.</span></span>
+            <span class="go" aria-hidden="true"><span lang="it">Vedi il progetto</span><span lang="en">View the project</span></span>
+          </span>
+        </a></li>
+        <li><a href="progetto.html#loya">
+          <span class="name">Loya</span>
+          <span class="peek">
+            <span class="shot"><img src="img/loya.webp" width="1280" height="800" alt="" loading="lazy"></span>
+            <span class="desc"><span lang="it">Carte fedeltà, biglietti e codici in un unico portafoglio sul telefono.</span><span lang="en">Loyalty cards, tickets and codes in a single wallet on your phone.</span></span>
+            <span class="go" aria-hidden="true"><span lang="it">Vedi il progetto</span><span lang="en">View the project</span></span>
+          </span>
+        </a></li>
+      </ul>
+    </section>
+    <section>
+      <h2><span lang="it">Software verticale</span><span lang="en">Vertical software</span></h2>
+      <ul>
+        <li><a href="progetto.html#gelatonutriente">
+          <span class="name">GelatoNutriente</span>
+          <span class="peek">
+            <span class="shot"><img src="img/gelatonutriente.webp" width="1280" height="800" alt="" loading="lazy"></span>
+            <span class="desc"><span lang="it">Per nutrizionisti: prepara i piani alimentari e mostra come calcola il fabbisogno.</span><span lang="en">For nutritionists: it builds meal plans and shows how it works out energy needs.</span></span>
+            <span class="go" aria-hidden="true"><span lang="it">Vedi il progetto</span><span lang="en">View the project</span></span>
+          </span>
+        </a></li>
+      </ul>
+    </section>
+    <section>
+      <h2><span lang="it">Appunti di studio</span><span lang="en">Study notes</span></h2>
+      <ul>
+        <li><a href="https://marvinbonazzo.github.io/happiness-in-leadership/#en" data-it-href="https://marvinbonazzo.github.io/happiness-in-leadership/#it" data-en-href="https://marvinbonazzo.github.io/happiness-in-leadership/#en">
+          <span class="name">Happiness in Leadership</span>
+          <span class="peek">
+            <span class="shot"><img src="img/happiness-in-leadership.webp" width="1280" height="800" alt="" loading="lazy"></span>
+            <span class="desc"><span lang="it">Il corso HarvardX di Arthur C. Brooks, riassunto in una pagina interattiva con fumetto.</span><span lang="en">Arthur C. Brooks’s HarvardX course, summarized in an interactive page with a comic.</span></span>
+            <span class="go" aria-hidden="true"><span lang="it">Apri il riassunto</span><span lang="en">Open the summary</span></span>
+          </span>
+        </a></li>
+        <li><a href="https://marvinbonazzo.github.io/lean-six-sigma-black-belt/#en" data-it-href="https://marvinbonazzo.github.io/lean-six-sigma-black-belt/#it" data-en-href="https://marvinbonazzo.github.io/lean-six-sigma-black-belt/#en">
+          <span class="name">Lean Six Sigma Black Belt</span>
+          <span class="peek">
+            <span class="shot"><img src="img/lean-six-sigma-black-belt.webp" width="1280" height="800" alt="" loading="lazy"></span>
+            <span class="desc"><span lang="it">Il metodo spiegato con esempi presi dall’hospitality, in una pagina interattiva con fumetto.</span><span lang="en">The method explained with examples from hospitality, in an interactive page with a comic.</span></span>
+            <span class="go" aria-hidden="true"><span lang="it">Apri il riassunto</span><span lang="en">Open the summary</span></span>
+          </span>
+        </a></li>
+      </ul>
+    </section>
+  </div>
 </main>
 
-<footer class="site-foot" id="contatti">
-  <div class="wrap">
-    <div class="contacts">
-      <p class="mono"><span lang="it">Contatti</span><span lang="en">Contact</span></p>
-      <a class="js-mail" href="#" data-u="nivramyaraloirra" data-d="moc.liamg"><span lang="it">[attiva JavaScript per vedere l'email]</span><span lang="en">[turn on JavaScript to see the email]</span></a>
-      <a href="https://github.com/MarvinBonazzo">github.com/MarvinBonazzo</a>
-    </div>
-    <span class="sq" aria-hidden="true"></span>
-  </div>
-</footer>
+<footer class="wrap"><div class="foot" id="contact">
+  <a class="js-mail" href="#contact" data-u="nivramyaraloirra" data-d="moc.liamg"><span lang="it">Attiva JavaScript per vedere l’email</span><span lang="en">Turn on JavaScript to see the email</span></a>
+  <a href="https://github.com/MarvinBonazzo">github.com/MarvinBonazzo</a>
+</div></footer>
 
 <script>
+// The project you point at (or reach with Tab) shows its preview. The short wait keeps the
+// preview still while the pointer crosses other names on its way to it.
 (() => {
-  const root = document.documentElement;
-  const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
-
-  // email assembled in the browser, so it is not in the page source as plain text
-  document.querySelectorAll('.js-mail').forEach(a => {
-    const r = s => s.split('').reverse().join('');
-    const m = r(a.dataset.u) + '@' + r(a.dataset.d);
-    a.href = 'mailto:' + m; a.textContent = m;
+  const items = [...document.querySelectorAll('.index li')];
+  let wait;
+  const show = li => items.forEach(x => x.classList.toggle('on', x === li));
+  items.forEach(li => {
+    li.addEventListener('pointerenter', () => { clearTimeout(wait); wait = setTimeout(show, 70, li); });
+    li.addEventListener('pointerleave', () => clearTimeout(wait));
+    li.addEventListener('focusin', () => show(li));
   });
-
-  // IT / EN, without reloading: swap the visible text and the attributes that carry words
-  const langButtons = [...document.querySelectorAll('[data-set-lang]')];
-  const applyLang = () => {
-    const l = root.lang;
-    langButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.setLang === l)));
-    for (const a of ['alt', 'href']) document.querySelectorAll(`[data-en-${a}]`).forEach(el => {
-      if (!el.hasAttribute(`data-it-${a}`)) el.setAttribute(`data-it-${a}`, el.getAttribute(a));
-      el.setAttribute(a, el.getAttribute(`data-${l}-${a}`));
-    });
-    updateThemeLabel();
-  };
-  langButtons.forEach(b => b.addEventListener('click', () => { root.lang = b.dataset.setLang; set('lang', root.lang); applyLang(); }));
-
-  // Light / Dark: follows the system until chosen by hand, then the choice is kept
-  const btn = document.querySelector('.theme-btn');
-  const dark = matchMedia('(prefers-color-scheme: dark)');
-  const shown = () => root.dataset.theme || (dark.matches ? 'dark' : 'light');
-  function updateThemeLabel() {
-    root.dataset.shownTheme = shown();
-    const toDark = shown() === 'light';
-    btn.setAttribute('aria-label', root.lang === 'en'
-      ? (toDark ? 'Switch to dark theme' : 'Switch to light theme')
-      : (toDark ? 'Passa al tema scuro' : 'Passa al tema chiaro'));
-  }
-  btn.addEventListener('click', () => {
-    root.dataset.theme = shown() === 'dark' ? 'light' : 'dark';
-    set('theme', root.dataset.theme);
-    updateThemeLabel();
-  });
-  dark.addEventListener('change', updateThemeLabel);
-
-  applyLang();
 })();
 </script>
 </body>

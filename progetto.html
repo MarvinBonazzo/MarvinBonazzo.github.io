@@ -3,159 +3,139 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Caso studio</title>
-<script src="assets/i18n.js"></script>
-<script src="assets/theme.js"></script>
+<title>Project</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231F1C18'/%3E%3Cpath d='M8 23V9h3l5 8 5-8h3v14h-3v-9l-5 8-5-8v9z' fill='%23F4EDE1'/%3E%3C/svg%3E">
+<script src="assets/site.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
-<script>history.scrollRestoration = 'manual';</script>
 <style>
-  /* one narrow column in the middle; section labels on its left */
-  .col { max-width: 860px; margin: 0 auto; }
-  .cover { width: min(560px, 100%); margin: 0 auto; }
-  .cover img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
-  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 24px; margin: 16px 0 56px; }
-  .actions a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text); text-underline-offset: 4px; }
-  @media (hover: hover) { .actions a:hover { color: var(--accent-hover); } }
+  .head { display: grid; grid-template-columns: 39% 56%; justify-content: space-between; align-items: start; padding-top: 38px; }
+  .back { display: inline-flex; align-items: center; min-height: 44px; margin-top: -12px; color: var(--soft); text-decoration: none; }
+  h1 { margin-top: 20px; font-size: 44px; line-height: 1.08; letter-spacing: -.022em; }
+  .tagline { margin-top: 14px; font-size: 20px; line-height: 1.4; max-width: 30ch; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 28px; }
+  .actions a { display: inline-flex; align-items: center; min-height: 46px; }
+  .actions .main { padding: 0 20px; background: var(--ink); color: var(--bg); text-decoration: none; font-weight: 500; }
+  .actions p { color: var(--soft); }
+  .shot { background: var(--panel); }
+  .shot img { width: 100%; }
+  .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 32px; margin-top: 56px; padding-block: 20px; border-block: 1px solid var(--line); }
+  .facts dt { font-size: 15px; color: var(--soft); }
 
-  .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 24px; border-top: 1px solid var(--line-strong); margin-bottom: 56px; }
-  .facts div { padding: 14px 0; border-bottom: 1px solid var(--line); }
-  .facts dd { margin-top: 6px; font-size: 15px; line-height: 1.4; }
+  .part { display: grid; grid-template-columns: 39% 56%; justify-content: space-between; margin-top: 72px; }
+  .part h2 { font-size: 22px; line-height: 1.3; letter-spacing: -.01em; }
+  .part > div { max-width: 62ch; }
+  .part p + ul, .part p + ol { margin-top: 24px; }
+  .part li + li { margin-top: 22px; }
+  .part ul.plain { padding-left: 1.1em; list-style: disc; color: var(--soft); }
+  .part ul.plain li + li { margin-top: 6px; }
+  .part h3 { font-size: 17px; }
+  .part li p { color: var(--soft); }
+  .part li p.so { margin-top: 4px; color: var(--ink); }
+  .part .full { max-width: none; }
 
-  .block { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 12px 40px; padding: 32px 0; border-top: 1px solid var(--line); }
-  .block > h2 { padding-top: 4px; }
-  .block p { font-size: 17px; line-height: 1.6; color: var(--text-2); }
-  .block p.lead { font-size: 20px; line-height: 1.5; color: var(--text); }
+  .screens { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; margin-top: 72px; }
+  .screens img { width: 100%; aspect-ratio: 390 / 844; object-fit: cover; object-position: top; border-radius: 14px; background: var(--panel); }
 
-  .lines { list-style: none; }
-  .lines li { padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 17px; color: var(--text-2); }
-  .lines li:first-child { padding-top: 0; }
+  .next { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; margin-top: 88px; padding-top: 28px; border-top: 1px solid var(--line); }
+  .next span { display: block; color: var(--soft); font-size: 15px; }
+  .next .to { font-size: 28px; line-height: 1.25; letter-spacing: -.012em; text-decoration: none; }
+  .next .all { color: var(--soft); }
+  .foot { margin-top: 64px; }
+  @media (hover: hover) { .back:hover, .next .to:hover { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; } }
 
-  .principles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 40px; }
-  .principles h3, .steps h3 { font-size: 17px; font-weight: 500; color: var(--text); }
-  .principles p { margin-top: 4px; font-size: 15px; }
-
-  .steps { list-style: none; }
-  .steps li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 4px 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
-  .steps li:first-child { padding-top: 0; }
-  .steps .n { padding-top: 3px; }
-  .steps p { margin-top: 2px; font-size: 15px; }
-  .steps .decision { margin-top: 10px; color: var(--text); }
-  .steps .decision .mono { display: block; margin-bottom: 2px; }
-  .research-intro { margin-bottom: 24px; }
-
-  .gallery { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 8px; }
-  .gallery img { height: min(44vh, 380px); width: auto; aspect-ratio: 390 / 844; object-fit: cover; flex: none; }
-
-  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; border-top: 1px solid var(--line-strong); margin: 32px 0 96px; }
-  .pager a { display: block; padding: 20px 0; text-decoration: none; }
-  .pager .t { margin-top: 6px; font-size: 28px; font-weight: 500; letter-spacing: -.02em; line-height: 1.15; }
-  .pager .next { text-align: right; }
-  .pager.single { grid-template-columns: 1fr; }
-  @media (hover: hover) { .pager a:hover .t { color: var(--accent-hover); } }
-
-  @media (max-width: 760px) {
-    .facts { grid-template-columns: 1fr 1fr; }
-    .block { grid-template-columns: 1fr; }
-    .principles { grid-template-columns: 1fr; }
-    .pager { grid-template-columns: 1fr; }
-    .pager .next { text-align: left; border-top: 1px solid var(--line); }
-    .pager .t { font-size: 24px; }
+  @media (max-width: 899px) {
+    .head, .part { display: block; }
+    .head { padding-top: 8px; }
+    h1 { margin-top: 8px; font-size: 36px; }
+    .head .shot { margin-top: 32px; }
+    .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 32px; }
+    .part { margin-top: 52px; }
+    .part h2 { margin-bottom: 12px; }
+    .screens { display: flex; gap: 14px; margin: 52px -20px 0; padding: 0 20px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-left: 20px; }
+    .screens img { width: 62vw; max-width: 260px; flex: none; scroll-snap-align: start; }
+    .next { margin-top: 64px; }
   }
 </style>
-<script src="assets/header.js" defer></script>
 </head>
 <body>
 
-<header class="site-head">
-  <div class="wrap mono">
-    <a class="brand" href="./"><span class="sq" aria-hidden="true"></span><span lang="it">Portfolio di Marvin</span><span lang="en">Marvin’s portfolio</span></a>
-    <nav aria-label="Menu">
-      <a href="./#indice"><span lang="it">Indice</span><span lang="en">Index</span></a>
-      <a href="./#contatti"><span lang="it">Contatti</span><span lang="en">Contact</span></a>
-      <span class="pair" role="group" aria-label="Lingua / Language">
-        <button type="button" data-set-lang="en" aria-pressed="true">EN</button>/<button type="button" data-set-lang="it" aria-pressed="false">IT</button>
-      </span>
-      <button type="button" class="theme-btn" aria-label="Passa al tema scuro"><span class="opt opt-light"><span lang="it">Chiaro</span><span lang="en">Light</span></span><span class="sep">/</span><span class="opt opt-dark"><span lang="it">Scuro</span><span lang="en">Dark</span></span></button>
-    </nav>
-  </div>
+<header class="wrap top">
+  <a class="brand" href="./"><span lang="it">Portfolio di Marvin</span><span lang="en">Marvin’s portfolio</span></a>
+  <nav aria-label="Menu">
+    <a class="wide js-mail" data-keep href="#contact" data-u="nivramyaraloirra" data-d="moc.liamg">Email</a>
+    <a class="wide" href="https://github.com/MarvinBonazzo">GitHub</a>
+    <button type="button" class="lang-btn">Italiano</button>
+    <button type="button" class="theme-btn">Dark</button>
+  </nav>
 </header>
 
-<div class="wrap"><div class="col crumbs mono">
-  <a id="back" href="./#indice">← <span lang="it">Indice</span><span lang="en">Index</span></a>
-  <a href="progetti.html"><span lang="it">Tutti i progetti</span><span lang="en">All projects</span> →</a>
-</div></div>
+<main class="wrap" id="project"></main>
 
-<main class="wrap"><div class="col" id="cs"></div></main>
+<footer class="wrap"><div class="foot" id="contact">
+  <a class="js-mail" href="#contact" data-u="nivramyaraloirra" data-d="moc.liamg"><span lang="it">Attiva JavaScript per vedere l’email</span><span lang="en">Turn on JavaScript to see the email</span></a>
+  <a href="https://github.com/MarvinBonazzo">github.com/MarvinBonazzo</a>
+</div></footer>
 
 <script src="assets/projects.js"></script>
 <script>
 (() => {
-  scrollTo(0, 0);
+  const { t, pick } = I18N;
   const list = window.PROJECTS;
   const slug = decodeURIComponent(location.hash.slice(1)) || new URLSearchParams(location.search).get('p');
-  const p = list[Math.max(0, list.findIndex(q => q.slug === slug))];
-  const { t, pick } = I18N;
+  const p = list.find(q => q.slug === slug);
+  if (!p) { location.replace('./'); return; }
   if (p.url) { location.replace(t(p.url)); return; }
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const folder = list.filter(q => q.category === p.category);
-  const fi = folder.indexOf(p);
-  const prev = folder[(fi - 1 + folder.length) % folder.length];
-  const next = folder[(fi + 1) % folder.length];
-  const pad = n => String(n).padStart(2, '0');
+  const studies = list.filter(q => !q.url);
+  const next = studies[(studies.indexOf(p) + 1) % studies.length];
   document.title = p.name;
 
-  const block = (title, body) => `<section class="block"><h2 class="mono">${title}</h2><div>${body}</div></section>`;
-  const steps = (items, withDecision) => `<ol class="steps">${items.map(([h, tx, dec], i) => `
-    <li><span class="mono n">${pad(i + 1)}</span><div><h3>${esc(h)}</h3><p>${esc(tx)}</p>${withDecision ? `<p class="decision"><span class="mono">${pick('Scelta', 'Decision')}</span>${esc(dec)}</p>` : ''}</div></li>`).join('')}</ol>`;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const part = (title, body, full) => `<section class="part"><h2>${title}</h2><div${full ? ' class="full"' : ''}>${body}</div></section>`;
+  const items = (rows, tag) => `<${tag}>${rows.map(([h, tx, so]) => `<li><h3>${esc(h)}</h3><p>${esc(tx)}</p>${so ? `<p class="so">${pick('Scelta', 'Decision')}: ${esc(so)}</p>` : ''}</li>`).join('')}</${tag}>`;
 
   // drawn again, in place, when the language changes
   const render = () => {
-    const d = t(p);
-    const cat = t(window.CATEGORIES[p.category]) || { name: 'Case study' };
-    const shot = esc(pick(`Schermata di ${p.name}`, `Screenshot of ${p.name}`));
-    const back = document.getElementById('back');
-    back.href = `cartella.html#${p.category}`; back.textContent = `← ${cat.name}`;
-
-    document.getElementById('cs').innerHTML = `
-      <div class="page-head">
-        <p class="eyebrow">${esc(cat.name)} · ${pad(fi + 1)} / ${pad(folder.length)}</p>
-        <h1>${esc(p.name)}</h1>
-        <p class="lead">${esc(d.tagline)}</p>
+    const d = t(p), shot = esc(pick(`Schermata di ${p.name}`, `Screenshot of ${p.name}`));
+    document.getElementById('project').innerHTML = `
+      <div class="head">
+        <div>
+          <a class="back" href="./"><span aria-hidden="true">←&nbsp;</span>${pick('Tutti i progetti', 'All projects')}</a>
+          <h1>${esc(p.name)}</h1>
+          <p class="tagline">${esc(d.tagline)}</p>
+          <div class="actions">
+            ${p.links.live ? `<a class="main" href="${p.links.live}" target="_blank" rel="noopener">${pick('Apri il progetto', 'Open the project')}</a>` : ''}
+            ${p.links.code ? `<a href="${p.links.code}" target="_blank" rel="noopener">${pick('Codice su GitHub', 'Code on GitHub')}</a>` : ''}
+            ${!p.links.live && !p.links.code ? `<p>${pick('Progetto privato, senza link pubblico', 'Private project, no public link')}</p>` : ''}
+          </div>
+        </div>
+        <div class="shot"><img src="img/${p.slug}.webp" width="1280" height="800" alt="${esc(pick(`Tre schermate di ${p.name}`, `Three screens from ${p.name}`))}"></div>
       </div>
 
-      <div class="cover"><img src="${p.cover}" alt="${shot}"></div>
-      <div class="actions mono">
-        ${p.links.live ? `<a href="${p.links.live}" target="_blank" rel="noopener">${pick('Apri il progetto', 'Open the project')} ↗</a>` : ''}
-        ${p.links.code ? `<a href="${p.links.code}" target="_blank" rel="noopener">${pick('Codice su GitHub', 'Code on GitHub')} ↗</a>` : ''}
-        ${!p.links.live && !p.links.code ? `<span>${pick('Progetto privato, senza link pubblico', 'Private project, no public link')}</span>` : ''}
-      </div>
+      <dl class="facts">${Object.entries(d.facts).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
 
-      <dl class="facts">
-        ${Object.entries(d.facts).map(([k, v]) => `<div><dt class="mono">${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}
-      </dl>
+      ${part(pick('Il problema', 'The problem'), `<p>${esc(d.problem)}</p>`)}
+      ${part(pick('Per chi è', 'Who it’s for'), `<ul class="plain">${d.audience.map(a => `<li>${esc(a)}</li>`).join('')}</ul>`)}
+      ${part(pick('Come funziona', 'How it works'), items(d.how, 'ol'))}
+      <div class="screens">${[1, 2, 3, 4].map(n => `<img src="img/${p.slug}-${n}.webp" alt="${shot}" loading="lazy">`).join('')}</div>
+      ${part(pick('Le scelte', 'Choices'), items(d.principles, 'ul'))}
+      ${d.research ? part(pick('La ricerca', 'Research'), `<p>${esc(d.research.intro)}</p>${items(d.research.steps, 'ol')}`) : ''}
+      ${p.wide ? part(pick('Sul computer', 'On a computer'), `<img src="img/${p.slug}-wide.webp" width="1600" height="1000" alt="${shot}" loading="lazy">`, true) : ''}
+      ${part(pick('Com’è fatto', 'How it’s built'), `<p>${esc(d.tech)}</p>`)}
+      ${part(pick('Com’è nato', 'How it started'), `<p>${esc(d.story)}</p>`)}
+      ${d.next ? part(pick('Prossimi passi', 'What’s next'), `<p>${esc(d.next)}</p>`) : ''}
 
-      ${block(pick('Il problema', 'The problem'), `<p class="lead">${esc(d.problem)}</p>`)}
-      ${block(pick('Per chi è', 'Who it\'s for'), `<ul class="lines">${d.audience.map(a => `<li>${esc(a)}</li>`).join('')}</ul>`)}
-      ${d.research ? block(pick('Ricerca', 'Research'), `<p class="lead research-intro">${esc(d.research.intro)}</p>${steps(d.research.steps, true)}`) : ''}
-      ${block(pick('Principi', 'Principles'), `<div class="principles">${d.principles.map(([h, tx]) => `<div><h3>${esc(h)}</h3><p>${esc(tx)}</p></div>`).join('')}</div>`)}
-      ${block(pick('Come funziona', 'How it works'), steps(d.how, false))}
-      ${block(pick('Schermate', 'Screens'), `<div class="gallery">${p.gallery.map(g => `<img src="${g}" alt="${shot}" loading="lazy">`).join('')}</div>`)}
-      ${block(pick('Com\'è fatto', 'How it\'s built'), `<p>${esc(d.tech)}</p>`)}
-      ${block(pick('Com\'è nato', 'How it started'), `<p>${esc(d.story)}</p>`)}
-      ${d.next ? block(pick('Prossimi passi', 'What\'s next'), `<p>${esc(d.next)}</p>`) : ''}
-
-      ${folder.length > 1 ? `<nav class="pager" aria-label="${pick('Altri progetti', 'Other projects')}">
-        <a href="progetto.html#${prev.slug}"><span class="mono">← ${pick('Precedente', 'Previous')}</span><div class="t">${esc(prev.name)}</div></a>
-        <a class="next" href="progetto.html#${next.slug}"><span class="mono">${pick('Successivo', 'Next')} →</span><div class="t">${esc(next.name)}</div></a>
-      </nav>` : `<nav class="pager single"><a href="cartella.html#${p.category}"><span class="mono">← ${pick('Torna alla cartella', 'Back to the folder')}</span><div class="t">${esc(cat.name)}</div></a></nav>`}`;
+      <nav class="next" aria-label="${pick('Altri progetti', 'Other projects')}">
+        <a class="to" href="#${next.slug}"><span>${pick('Prossimo progetto', 'Next project')}</span>${esc(next.name)}</a>
+        <a class="all" href="./">${pick('Tutti i progetti', 'All projects')}</a>
+      </nav>`;
   };
   render();
   addEventListener('langchange', render);
+  addEventListener('hashchange', () => { scrollTo(0, 0); location.reload(); });
 })();
-addEventListener('hashchange', () => location.reload());
 </script>
 </body>
 </html>

@@ -1,35 +1,13 @@
-// Project content, used by progetto.html (case study), progetti.html and cartella.html (lists).
-// Every text comes in two languages: Italian in `it`, English in `en` (see assets/i18n.js).
-// Names, pictures and links are shared.
-window.CATEGORIES = {
-  civic: {
-    it: { name: 'Civic tech', text: 'Strumenti per capire i soldi che passano tra noi e lo Stato: la busta paga, le tasse, la spesa pubblica.' },
-    en: { name: 'Civic tech', text: 'Tools for understanding the money that flows between people and the state: payslips, taxes and public spending.' }
-  },
-  utility: {
-    it: { name: 'Utility personali', text: 'App nate per risolvere un mio problema di tutti i giorni, e che uso davvero ogni giorno.' },
-    en: { name: 'Personal utilities', text: 'Apps I built to solve an everyday problem of my own, and that I really do use every day.' }
-  },
-  vertical: {
-    it: { name: 'Vertical software', text: 'Software cucito addosso a una professione precisa.' },
-    en: { name: 'Vertical software', text: 'Software tailored to one specific profession.' }
-  },
-  studi: {
-    it: { name: 'Studi e riassunti', text: 'Quello che imparo dai corsi, riassunto in pagine interattive che si aprono con un breve fumetto.' },
-    en: { name: 'Study notes', text: 'What I learn from courses, summarized in interactive pages that open with a short comic.' }
-  }
-};
-
+// The case studies, used by progetto.html. The home (index.html) lists the projects by hand.
+// Every text comes in two languages: Italian in `it`, English in `en`.
+// Pictures go by name: img/<slug>.webp is the preview, img/<slug>-1..4.webp the phone screens,
+// img/<slug>-wide.webp the desktop one (only with `wide: true`).
 window.PROJECTS = [
   {
     slug: 'scontrino-stipendio',
-    category: 'civic',
     name: 'Scontrino dello Stipendio',
-    cover: 'img/scontrino-stipendio.png',
-    gallery: ['img/scontrino-stipendio-m1.png', 'img/scontrino-stipendio-m2.png', 'img/scontrino-stipendio-m3.png'],
     links: { live: 'https://marvinbonazzo.github.io/scontrino-stipendio/', code: 'https://github.com/MarvinBonazzo/scontrino-stipendio' },
     it: {
-      short: 'Il tuo stipendio raccontato a storie: dove va a finire ogni euro e cosa paghi davvero con le tasse.',
       tagline: 'Le tasse spiegate senza giri di parole, una storia alla volta.',
       facts: { Anno: '2026', Tipo: 'Storie web per ragazzi', Stack: 'Un solo file HTML', Regole: 'IRPEF e INPS 2026' },
       problem: 'A scuola nessuno ti spiega che fine fanno i soldi di uno stipendio. Le parole sono complicate (lordo, IRPEF, detrazioni), i numeri sembrano lontani e così le tasse restano una noia da grandi. Volevo renderle pop senza addolcirle: storie brevi e colorate da sfogliare con il dito, come quelle di Instagram, che parlano a chi legge dandogli del tu.',
@@ -55,7 +33,6 @@ window.PROJECTS = [
       next: 'Voglio aggiungere un pulsante per condividere lo scontrino finale come immagine.'
     },
     en: {
-      short: 'Your paycheck told as stories: where every euro ends up and what your taxes actually pay for.',
       tagline: 'Taxes explained plainly, one story at a time.',
       facts: { Year: '2026', Type: 'Web stories for teens', Stack: 'A single HTML file', Rules: 'Italian IRPEF & INPS, 2026' },
       problem: 'Nobody at school tells you what happens to the money in a paycheck. The words are intimidating (gross pay, income tax, deductions), the numbers feel distant, and taxes end up as a boring grown-up thing. I wanted to make them pop without sugar-coating them: short, colorful stories you swipe through like Instagram, talking straight to the reader.',
@@ -83,13 +60,9 @@ window.PROJECTS = [
   },
   {
     slug: 'scontrino-stato',
-    category: 'civic',
     name: 'Scontrino dello Stato',
-    cover: 'img/scontrino-stato.png',
-    gallery: ['img/scontrino-stato-m1.png', 'img/scontrino-stato-m2.png', 'img/scontrino-stato-m3.png', 'img/scontrino-stato-m4.jpg'],
     links: { live: 'https://marvinbonazzo.github.io/scontrino-pubblico/', code: 'https://github.com/MarvinBonazzo/scontrino-pubblico' },
     it: {
-      short: 'Un anno di spesa pubblica in un minuto: quanto spende lo Stato per ognuno di noi, dove trova i soldi e perché alla fine non bastano.',
       tagline: 'La spesa pubblica italiana, raccontata a storie.',
       facts: { Anno: '2026', Tipo: 'Storie web per ragazzi', Fonti: 'Eurostat · ISTAT · Banca d\'Italia', Dati: 'Italia, dal 2001 al 2025' },
       problem: 'Quando si parla di spesa pubblica si sentono cifre in miliardi che non dicono niente a nessuno, figuriamoci a un ragazzo. Mancava un modo per capire in un minuto quanto si spende per ognuno di noi e per cosa, da dove arrivano i soldi e perché lo Stato continua a indebitarsi.',
@@ -116,7 +89,6 @@ window.PROJECTS = [
       next: 'Una versione per il proprio Comune, costruita sui dati SIOPE dei pagamenti comunali.'
     },
     en: {
-      short: 'A year of public spending in one minute: how much the Italian state spends on each of us, where the money comes from and why it still falls short.',
       tagline: 'Italian public spending, told as stories.',
       facts: { Year: '2026', Type: 'Web stories for teens', Sources: 'Eurostat · ISTAT · Bank of Italy', Data: 'Italy, 2001 to 2025' },
       problem: 'Public spending is usually discussed in billions, figures that mean nothing to anyone, let alone a teenager. There was no way to grasp in a minute how much is spent on each of us and on what, where the money comes from and why the state keeps borrowing.',
@@ -145,13 +117,9 @@ window.PROJECTS = [
   },
   {
     slug: 'bustachiara',
-    category: 'civic',
     name: 'BustaChiara',
-    cover: 'img/bustachiara.jpg',
-    gallery: ['img/bustachiara-01-home.jpg', 'img/bustachiara-04-controlla.jpg', 'img/bustachiara-02-riassunto.jpg', 'img/bustachiara-03-voci.jpg'],
     links: { live: 'https://marvinbonazzo.github.io/bustachiara/', code: 'https://github.com/MarvinBonazzo/bustachiara' },
     it: {
-      short: 'Legge la tua busta paga e te la spiega riga per riga, conti compresi. E il documento non esce mai dal tuo dispositivo.',
       tagline: 'La busta paga parla dei nostri soldi: dovrebbe essere facile da leggere.',
       facts: { Anno: '2026', Tipo: 'PWA, open source', Stack: 'JavaScript · pdf.js · Tesseract · ONNX', Stato: 'Alpha' },
       problem: 'Il cedolino italiano è pieno di sigle, codici e numeri che quasi nessuno sa leggere. Chi prova a capirlo spesso finisce per caricarlo su ChatGPT o su un altro servizio online, e così un documento con nome, codice fiscale e stipendio finisce sui server di qualcun altro.',
@@ -177,7 +145,6 @@ window.PROJECTS = [
       next: 'Rendere la lettura affidabile su più modelli di cedolino e pubblicare l\'APK per Android.'
     },
     en: {
-      short: 'Reads your payslip and explains it line by line, math included. The file never leaves your device.',
       tagline: 'Your payslip is about your money. It should be easy to read.',
       facts: { Year: '2026', Type: 'PWA, open source', Stack: 'JavaScript · pdf.js · Tesseract · ONNX', Status: 'Alpha' },
       problem: 'Italian payslips are full of acronyms, codes and numbers that hardly anyone can read. People who want to make sense of them often end up uploading them to ChatGPT or another online service, which means a document with their name, tax code and salary lands on someone else\'s servers.',
@@ -206,13 +173,10 @@ window.PROJECTS = [
   {
     // Private repository and private server: no live or code link on purpose.
     slug: 'firenze-in-movimento',
-    category: 'utility',
+    wide: true,
     name: 'Firenze in movimento',
-    cover: 'img/firenze-in-movimento.jpg',
-    gallery: ['img/firenze-m1.jpg', 'img/firenze-m2.jpg', 'img/firenze-m3.jpg'],
     links: {},
     it: {
-      short: 'Bus in tempo reale, tramvia, treni, ciclabili e percorsi a Firenze in un\'unica app, solo con dati ufficiali e aperti.',
       tagline: 'Muoversi a Firenze con una sola app.',
       facts: { Anno: '2026', Tipo: 'PWA per telefono e computer', Stack: 'Svelte · MapLibre · FastAPI · OpenTripPlanner', Stato: 'In uso, accesso privato' },
       problem: 'Per attraversare Firenze servono troppe app: una per i bus, una per i treni, una per la bici. E spesso non è chiaro se l\'orario che stai leggendo è reale o soltanto programmato, né dove finisce la tua posizione. Volevo una mappa sola, che dicesse sempre da dove arriva ogni dato.',
@@ -246,7 +210,6 @@ window.PROJECTS = [
       story: 'È nata a dicembre 2026, una fase alla volta: prima la verifica delle fonti, poi la mappa, il tempo reale e infine i percorsi. Doveva stare su un server cloud gratuito, ma non c\'era mai posto, così con Claude l\'ho portata su un vecchio portatile che avevo in casa. Per ora la uso solo io.'
     },
     en: {
-      short: 'Live buses, trams, trains, bike lanes and routes around Florence in a single app, using only official open data.',
       tagline: 'Getting around Florence with a single app.',
       facts: { Year: '2026', Type: 'PWA for phone and computer', Stack: 'Svelte · MapLibre · FastAPI · OpenTripPlanner', Status: 'In use, private access' },
       problem: 'Crossing Florence takes too many apps: one for buses, one for trains, one for cycling. And it\'s often unclear whether the time you\'re reading is live or just scheduled, or where your location ends up. I wanted a single map that always says where each piece of data comes from.',
@@ -283,13 +246,10 @@ window.PROJECTS = [
   {
     // The screenshots show an invented archive, never real health data.
     slug: 'garmin-dashboard',
-    category: 'utility',
+    wide: true,
     name: 'Garmin Personal Dashboard',
-    cover: 'img/garmin-dashboard.jpg',
-    gallery: ['img/garmin-m1.jpg', 'img/garmin-m2.jpg', 'img/garmin-m3.jpg'],
     links: { live: 'https://garmin-personal-dashboard.streamlit.app', code: 'https://github.com/MarvinBonazzo/garmin-personal-dashboard' },
     it: {
-      short: 'Sonno, battito, HRV e allenamenti del tuo orologio Garmin in un\'unica pagina, con ogni grafico spiegato a parole semplici.',
       tagline: 'I dati del tuo orologio, finalmente spiegati.',
       facts: { Anno: '2026', Tipo: 'Sito web e programma per computer', Stack: 'Python · Streamlit · Plotly · SQLite', Licenza: 'MIT, open source' },
       problem: 'Un orologio Garmin misura decine di cose ogni giorno, ma i dati sono sparsi tra tante schermate e pieni di sigle: HRV, ACWR, VO2 max. Volevo vederli tutti insieme, capire cosa significano e confrontarli nel tempo, usando solo il canale ufficiale che Garmin mette a disposizione.',
@@ -314,7 +274,6 @@ window.PROJECTS = [
       story: 'È nata a fine novembre 2026 per leggere i dati del mio orologio. Con Claude è diventata in pochi giorni un programma che si apre con un doppio clic e poi un sito in cui ognuno usa la propria chiave. Da lì ho lavorato sulla chiarezza: riquadri a cerchio, riassunti più utili, date per esteso e il tutorial a fumetto per trovare la chiave.'
     },
     en: {
-      short: 'Sleep, heart rate, HRV and workouts from your Garmin watch on a single page, with every chart explained in plain words.',
       tagline: 'Your watch\'s data, finally explained.',
       facts: { Year: '2026', Type: 'Website and desktop program', Stack: 'Python · Streamlit · Plotly · SQLite', License: 'MIT, open source' },
       problem: 'A Garmin watch measures dozens of things every day, but the data is scattered across many screens and full of acronyms: HRV, ACWR, VO2 max. I wanted to see it all together, understand what it means and compare it over time, using only the official channel Garmin provides.',
@@ -341,13 +300,9 @@ window.PROJECTS = [
   },
   {
     slug: 'budjet',
-    category: 'utility',
     name: 'BudJet',
-    cover: 'img/budjet.png',
-    gallery: ['img/budjet-m1.png'],
     links: { live: 'https://marvinbonazzo.github.io/budjet/' },
     it: {
-      short: 'Un budget ridotto all\'osso, con tre soli gruppi: spese essenziali, extra e risparmio. Senza account e senza pubblicità.',
       tagline: 'Dove vanno i tuoi soldi ogni mese, in un colpo d\'occhio.',
       facts: { Anno: '2026', Tipo: 'App per Mac e web app', Stack: 'TypeScript · Deno', Uso: 'Personale, ogni giorno' },
       problem: 'Le app di budget sono piene di funzioni, categorie e grafici, e prima o poi si smette di aprirle. Io tenevo i conti in un foglio di calcolo e volevo qualcosa di altrettanto veloce da compilare, ma che mi facesse vedere subito dove finivano i soldi.',
@@ -368,11 +323,10 @@ window.PROJECTS = [
         ['Tocca una fetta', 'Si apre il catalogo delle spese di quel gruppo, diviso per categoria.'],
         ['Chiedi all\'AI', 'BudJet prepara un riassunto da incollare in un\'AI se vuoi un commento, ma non lo invia da nessuna parte.']
       ],
-      tech: 'È nata come app desktop con il nuovo "deno desktop" (una webview nativa) e poi è diventata una web app installabile, così la uso anche dal telefono. I dati stanno in un file locale sul Mac o nel browser. Le spese si classificano da sole in costi fissi, imprevisti, sfizi e spese variabili ricorrenti, ma se scelgo il tipo a mano vince sempre la mia scelta.',
+      tech: 'È nata come app desktop con il nuovo "deno desktop" (una webview nativa) e poi è diventata una web app installabile, così la uso anche dal telefono. Le schermate qui sopra usano spese inventate. I dati stanno in un file locale sul Mac o nel browser. Le spese si classificano da sole in costi fissi, imprevisti, sfizi e spese variabili ricorrenti, ma se scelgo il tipo a mano vince sempre la mia scelta.',
       story: 'Tutto è partito a giugno 2026 dal foglio di calcolo in cui tenevo il budget. Con Claude l\'ho rifatta più volte, ogni volta un po\' più semplice: ho tolto il giorno della spesa, ridotto le categorie, portato tutto l\'inserimento sulla tastiera, lasciato solo tre fette nelle torte e chiuso i riquadri di default. A novembre è arrivato il "quanto ti rimane" del mese.'
     },
     en: {
-      short: 'A no-frills budget with just three groups: essentials, extras and savings. No account, no ads.',
       tagline: 'Where your money goes each month, at a glance.',
       facts: { Year: '2026', Type: 'Mac app and web app', Stack: 'TypeScript · Deno', Use: 'Personal, every day' },
       problem: 'Budgeting apps are packed with features, categories and charts, and sooner or later you stop opening them. I kept my accounts in a spreadsheet and wanted something just as quick to fill in, but that showed me straight away where the money was going.',
@@ -393,19 +347,15 @@ window.PROJECTS = [
         ['Tap a slice', 'It opens every expense in that group, sorted by category.'],
         ['Ask an AI', 'BudJet prepares a summary you can paste into an AI for feedback, but it never sends it anywhere itself.']
       ],
-      tech: 'It started as a desktop app built with the new "deno desktop" (a native webview) and later became an installable web app, so I can use it on my phone too. Data lives in a local file on the Mac or in the browser. Expenses sort themselves into fixed costs, unexpected costs, treats and recurring variable spending, but a type picked by hand always wins.',
+      tech: 'It started as a desktop app built with the new "deno desktop" (a native webview) and later became an installable web app, so I can use it on my phone too. The screens above use made-up expenses. Data lives in a local file on the Mac or in the browser. Expenses sort themselves into fixed costs, unexpected costs, treats and recurring variable spending, but a type picked by hand always wins.',
       story: 'It all began in June 2026 with the spreadsheet I kept my budget in. With Claude I rebuilt it several times, each time a little simpler: I dropped the date of each expense, cut down the categories, moved all input to the keyboard, left just three slices in the pies and collapsed the panels by default. In November the month\'s "what you have left" arrived.'
     }
   },
   {
     slug: 'loya',
-    category: 'utility',
     name: 'Loya',
-    cover: 'img/loya.png',
-    gallery: ['img/loya-wallet.png', 'img/loya-add-item.png', 'img/loya-card-detail.png', 'img/loya-backup.png'],
     links: { live: 'https://marvinbonazzo.github.io/Loya/', code: 'https://github.com/MarvinBonazzo/Loya' },
     it: {
-      short: 'Un portafoglio digitale per carte fedeltà, biglietti e codici, che tiene tutto sul telefono e non passa da nessun cloud.',
       tagline: 'Il portafoglio digitale dove ci sta tutto.',
       facts: { Anno: '2026', Tipo: 'App Android e PWA', Stack: 'Kotlin · ZXing · OpenCV · ML Kit', Versione: '3.2' },
       problem: 'Il portafoglio si riempie di carte fedeltà, e le app che dovrebbero raccoglierle ti chiedono un account, ti mostrano pubblicità e salvano tutto su un cloud. Su un telefono senza servizi Google, come uno con GrapheneOS, spesso non funzionano nemmeno.',
@@ -430,7 +380,6 @@ window.PROJECTS = [
       story: 'È nata a giugno 2026 con il nome "Carta Wallet", come app per il mio telefono con GrapheneOS. Con Claude l\'ho portata avanti un bug alla volta: la fotocamera che si bloccava, le carte che non si salvavano, l\'avvio lento. Poi sono arrivati il riconoscimento automatico del formato, i biglietti, i QR code e una versione per tutti. A dicembre lo scanner ha iniziato a funzionare anche su iPhone, e le carte della PWA sono passate a un archivio più capiente che non perde più le foto.'
     },
     en: {
-      short: 'A digital wallet for loyalty cards, tickets and codes. Everything stays on your phone, with no cloud involved.',
       tagline: 'The digital wallet that holds everything.',
       facts: { Year: '2026', Type: 'Android app and PWA', Stack: 'Kotlin · ZXing · OpenCV · ML Kit', Version: '3.2' },
       problem: 'Wallets fill up with loyalty cards, and the apps meant to collect them want an account, show ads and store everything in the cloud. On a phone without Google services, such as one running GrapheneOS, they often don\'t work at all.',
@@ -457,13 +406,10 @@ window.PROJECTS = [
   },
   {
     slug: 'gelatonutriente',
-    category: 'vertical',
+    wide: true,
     name: 'GelatoNutriente',
-    cover: 'img/gelatonutriente.jpg',
-    gallery: ['img/gelato-m1.jpg', 'img/gelato-m2.jpg'],
     links: { live: 'https://marvinbonazzo.github.io/GelatoNutriente/', code: 'https://github.com/MarvinBonazzo/GelatoNutriente' },
     it: {
-      short: 'Una web app per nutrizionisti che prepara i piani alimentari e mostra passo per passo come calcola il fabbisogno.',
       tagline: 'Pazienti, fabbisogno e piani alimentari, tutto in un\'unica web app.',
       facts: { Anno: '2026', Tipo: 'Web app statica', Stack: 'React 19 · TypeScript · Vite · Dexie', Versione: '0.7' },
       problem: 'Chi segue i propri pazienti con un piano alimentare spesso si divide tra fogli di calcolo, documenti Word e calcolatrici online. Il calcolo del fabbisogno resta una scatola nera e i dati dei pazienti finiscono sparsi tra mille servizi diversi.',
@@ -500,7 +446,6 @@ window.PROJECTS = [
       story: 'È un progetto cresciuto una versione alla volta: prima l\'editor della settimana, poi la gestione dei pazienti, i metodi energetici, il questionario, i PDF e l\'esportazione cifrata. Ogni funzione nasce con lo stesso obiettivo, far vedere al professionista il perché di ogni numero. A dicembre 2026 ho riscritto il generatore della settimana intorno al ruolo di ogni alimento e reso l\'editor più rapido: sostituzioni, confronto delle varianti e scorciatoie da tastiera.'
     },
     en: {
-      short: 'A web app for nutritionists that builds meal plans and shows, step by step, how it works out each patient\'s energy needs.',
       tagline: 'Patients, energy needs and meal plans, all in one web app.',
       facts: { Year: '2026', Type: 'Static web app', Stack: 'React 19 · TypeScript · Vite · Dexie', Version: '0.7' },
       problem: 'Professionals who guide patients through a meal plan often juggle spreadsheets, Word documents and online calculators. The energy-needs calculation stays a black box, and patient data ends up scattered across countless services.',
@@ -537,26 +482,13 @@ window.PROJECTS = [
       story: 'The project grew one version at a time: first the week editor, then patient management, the energy methods, the questionnaire, PDFs and encrypted export. Every feature was built with the same goal: showing the professional the reason behind every number. In December 2026 I rewrote the week generator around the role of each food and made the editor faster: swaps, variant comparison and keyboard shortcuts.'
     }
   },
+  // Study notes: the home links straight to these pages; here only so that old case-study links still work.
   {
-    // External interactive page: the lists link straight to it, with no case study.
-    // The summaries keep their own Italian text; `url` opens the page in the visitor's language.
     slug: 'happiness-in-leadership',
-    category: 'studi',
-    name: 'Happiness in Leadership',
-    cover: 'img/happiness-in-leadership.png',
-    url: { it: 'https://marvinbonazzo.github.io/happiness-in-leadership/#it', en: 'https://marvinbonazzo.github.io/happiness-in-leadership/#en' },
-    links: { live: 'https://marvinbonazzo.github.io/happiness-in-leadership/#it', code: 'https://github.com/MarvinBonazzo/happiness-in-leadership' },
-    it: { short: 'Cosa ho imparato da Managing Happiness di Arthur C. Brooks (HarvardX): si apre con un fumetto, poi sei moduli con schemi, esempi e cursori interattivi, in inglese e italiano.' },
-    en: { short: 'What I learned from Arthur C. Brooks\'s Managing Happiness (HarvardX): it opens with a comic, then six modules with diagrams, examples and interactive sliders, in English and Italian.' }
+    url: { it: 'https://marvinbonazzo.github.io/happiness-in-leadership/#it', en: 'https://marvinbonazzo.github.io/happiness-in-leadership/#en' }
   },
   {
     slug: 'lean-six-sigma-black-belt',
-    category: 'studi',
-    name: 'Lean Six Sigma Black Belt',
-    cover: 'img/lean-six-sigma-black-belt.png',
-    url: { it: 'https://marvinbonazzo.github.io/lean-six-sigma-black-belt/#it', en: 'https://marvinbonazzo.github.io/lean-six-sigma-black-belt/#en' },
-    links: { live: 'https://marvinbonazzo.github.io/lean-six-sigma-black-belt/#it', code: 'https://github.com/MarvinBonazzo/lean-six-sigma-black-belt' },
-    it: { short: 'Processi e persone visti dall\'hospitality: si apre con un fumetto, poi sette moduli dove ogni strumento è applicato due volte, con esempi e parti interattive, in inglese e italiano.' },
-    en: { short: 'Processes and people seen through hospitality: it opens with a comic, then seven modules where each tool is applied twice, with examples and interactive parts, in English and Italian.' }
+    url: { it: 'https://marvinbonazzo.github.io/lean-six-sigma-black-belt/#it', en: 'https://marvinbonazzo.github.io/lean-six-sigma-black-belt/#en' }
   }
 ];
