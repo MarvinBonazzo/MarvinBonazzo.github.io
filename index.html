@@ -23,14 +23,14 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #FFFFFF;
-    --text: #111111;
-    --text-2: #4A4A4A;
-    --label: #6B6B6B;
-    --line-strong: #111111;
-    --line: #E3E3E3;
+    --bg: #F4EDE1;
+    --text: #1F1C18;
+    --text-2: #4A443B;
+    --label: #686055;
+    --line-strong: #1F1C18;
+    --line: #DCD2C2;
     --accent: #FF4F00;
-    --accent-hover: #C23A00;
+    --accent-hover: #B03500;
     --on-accent: #111111;
     --sans: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
     --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
@@ -38,14 +38,14 @@
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #0E0E0E; --text: #F2F2F0; --text-2: #B5B5B2; --label: #8E8E8A;
-      --line-strong: #F2F2F0; --line: #2A2A2A; --accent: #FF5A1F; --accent-hover: #FF8A5C; --on-accent: #0E0E0E;
+      --bg: #232323; --text: #F4EDE1; --text-2: #C2BCB1; --label: #A09A90;
+      --line-strong: #F4EDE1; --line: #3C3C3C; --accent: #FF5A1F; --accent-hover: #FF8A5C; --on-accent: #0E0E0E;
       color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
-    --bg: #0E0E0E; --text: #F2F2F0; --text-2: #B5B5B2; --label: #8E8E8A;
-    --line-strong: #F2F2F0; --line: #2A2A2A; --accent: #FF5A1F; --accent-hover: #FF8A5C; --on-accent: #0E0E0E;
+    --bg: #232323; --text: #F4EDE1; --text-2: #C2BCB1; --label: #A09A90;
+    --line-strong: #F4EDE1; --line: #3C3C3C; --accent: #FF5A1F; --accent-hover: #FF8A5C; --on-accent: #0E0E0E;
     color-scheme: dark;
   }
 
@@ -120,12 +120,14 @@
 
   /* phones: every column wraps onto its own line */
   @media (max-width: 760px) {
-    .wrap { padding: 0 20px; }
+    .wrap { padding-left: 20px; padding-right: 20px; }
+    .site-head .wrap { padding-top: 10px; padding-bottom: 10px; row-gap: 0; }
     .featured { padding-top: 24px; padding-bottom: 64px; }
     .feat-row { display: flex; flex-wrap: wrap; gap: 16px; }
     .feat-row > * { flex: 1 1 100%; }
     .feat-row .num { padding-top: 0; }
     .feat-row h1 { font-size: 34px; }
+    .index { padding-bottom: 64px; }
     .index-head { display: none; }
     .row { display: flex; flex-wrap: wrap; gap: 6px; padding: 20px 0; }
     .row > * { flex: 1 1 100%; }
@@ -186,7 +188,7 @@
       <li><a class="row" href="progetto.html#scontrino-stato">
         <span class="mono">02</span>
         <span class="name">Scontrino dello Stato</span>
-        <span class="desc"><span lang="it">La spesa pubblica in un minuto.</span><span lang="en">Public spending in one minute.</span></span>
+        <span class="desc"><span lang="it">La spesa pubblica in un minuto, anno per anno dal 2001.</span><span lang="en">Public spending in one minute, year by year since 2001.</span></span>
         <span class="mono cat">Civic tech</span>
       </a></li>
       <li><a class="row" href="progetto.html#bustachiara">
@@ -195,20 +197,32 @@
         <span class="desc"><span lang="it">Legge la busta paga riga per riga. Il file resta sul dispositivo.</span><span lang="en">Reads your payslip line by line. The file stays on your device.</span></span>
         <span class="mono cat">Civic tech</span>
       </a></li>
-      <li><a class="row" href="progetto.html#budjet">
+      <li><a class="row" href="progetto.html#firenze-in-movimento">
         <span class="mono">04</span>
+        <span class="name">Firenze in movimento</span>
+        <span class="desc"><span lang="it">Bus in tempo reale, treni, ciclabili e percorsi in un'unica mappa.</span><span lang="en">Live buses, trains, bike lanes and routes on a single map.</span></span>
+        <span class="mono cat">Utility</span>
+      </a></li>
+      <li><a class="row" href="progetto.html#garmin-dashboard">
+        <span class="mono">05</span>
+        <span class="name">Garmin Personal Dashboard</span>
+        <span class="desc"><span lang="it">I dati del tuo orologio in una pagina, spiegati a parole semplici.</span><span lang="en">Your watch's data on one page, explained in plain words.</span></span>
+        <span class="mono cat">Utility</span>
+      </a></li>
+      <li><a class="row" href="progetto.html#budjet">
+        <span class="mono">06</span>
         <span class="name">BudJet</span>
         <span class="desc"><span lang="it">Budget in tre gruppi: essenziali, extra, risparmi. Niente account né pubblicità.</span><span lang="en">A budget in three groups: essentials, extras, savings. No account, no ads.</span></span>
         <span class="mono cat">Utility</span>
       </a></li>
       <li><a class="row" href="progetto.html#loya">
-        <span class="mono">05</span>
+        <span class="mono">07</span>
         <span class="name">Loya</span>
         <span class="desc"><span lang="it">Carte fedeltà, biglietti e codici in un unico portafoglio sul telefono.</span><span lang="en">Loyalty cards, tickets and codes in a single wallet on your phone.</span></span>
         <span class="mono cat">Utility</span>
       </a></li>
       <li><a class="row" href="progetto.html#gelatonutriente">
-        <span class="mono">06</span>
+        <span class="mono">08</span>
         <span class="name">GelatoNutriente</span>
         <span class="desc"><span lang="it">Web app per nutrizionisti: crea piani alimentari e mostra come calcola il fabbisogno.</span><span lang="en">A web app for nutritionists: it builds meal plans and shows how it works out energy needs.</span></span>
         <span class="mono cat"><span lang="it">Software verticale</span><span lang="en">Vertical software</span></span>

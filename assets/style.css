@@ -3,14 +3,14 @@
    for numbers, labels and metadata. Light and dark themes; lines instead of boxes; orange only
    as the small square in the header. */
 :root {
-  --bg: #FFFFFF;
-  --text: #111111;
-  --text-2: #4A4A4A;
-  --label: #6B6B6B;
-  --line-strong: #111111;
-  --line: #E3E3E3;
+  --bg: #F4EDE1;
+  --text: #1F1C18;
+  --text-2: #4A443B;
+  --label: #686055;
+  --line-strong: #1F1C18;
+  --line: #DCD2C2;
   --accent: #FF4F00;
-  --accent-hover: #C23A00;
+  --accent-hover: #B03500;
   --on-accent: #111111;
   --sans: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
@@ -18,14 +18,14 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0E0E0E; --text: #F2F2F0; --text-2: #B5B5B2; --label: #8E8E8A;
-    --line-strong: #F2F2F0; --line: #2A2A2A; --accent: #FF5A1F; --accent-hover: #FF8A5C; --on-accent: #0E0E0E;
+    --bg: #232323; --text: #F4EDE1; --text-2: #C2BCB1; --label: #A09A90;
+    --line-strong: #F4EDE1; --line: #3C3C3C; --accent: #FF5A1F; --accent-hover: #FF8A5C; --on-accent: #0E0E0E;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0E0E0E; --text: #F2F2F0; --text-2: #B5B5B2; --label: #8E8E8A;
-  --line-strong: #F2F2F0; --line: #2A2A2A; --accent: #FF5A1F; --accent-hover: #FF8A5C; --on-accent: #0E0E0E;
+  --bg: #232323; --text: #F4EDE1; --text-2: #C2BCB1; --label: #A09A90;
+  --line-strong: #F4EDE1; --line: #3C3C3C; --accent: #FF5A1F; --accent-hover: #FF8A5C; --on-accent: #0E0E0E;
   color-scheme: dark;
 }
 
@@ -66,7 +66,7 @@ html:not([data-shown-theme="dark"]) .theme-btn .opt-light, html[data-shown-theme
 
 /* the way back, under the header */
 .crumbs { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-top: 16px; }
-.crumbs a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text); text-decoration: none; }
+.crumbs a { display: inline-flex; align-items: center; gap: .5em; min-height: 44px; color: var(--text); text-decoration: none; }
 @media (hover: hover) { .crumbs a:hover { color: var(--accent-hover); } }
 
 /* page opening: label, title, one line */
@@ -88,7 +88,8 @@ html:not([data-shown-theme="dark"]) .theme-btn .opt-light, html[data-shown-theme
 .blob, .hint { display: none; }
 
 @media (max-width: 760px) {
-  .wrap { padding: 0 20px; }
+  .wrap { padding-left: 20px; padding-right: 20px; }
+  .site-head .wrap { row-gap: 0; }
   .page-head { padding: 24px 0 32px; }
   .page-head h1 { font-size: 34px; }
   .index-head { display: none; }

@@ -130,6 +130,7 @@
       <div class="actions mono">
         ${p.links.live ? `<a href="${p.links.live}" target="_blank" rel="noopener">${pick('Apri il progetto', 'Open the project')} ↗</a>` : ''}
         ${p.links.code ? `<a href="${p.links.code}" target="_blank" rel="noopener">${pick('Codice su GitHub', 'Code on GitHub')} ↗</a>` : ''}
+        ${!p.links.live && !p.links.code ? `<span>${pick('Progetto privato, senza link pubblico', 'Private project, no public link')}</span>` : ''}
       </div>
 
       <dl class="facts">
