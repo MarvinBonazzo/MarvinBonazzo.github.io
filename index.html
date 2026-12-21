@@ -1244,7 +1244,7 @@
     const end = at + gap / 2 + view;
     return { P, view, u, bare, sides, here, end, time: end / (innerWidth > innerHeight ? 18 : 24.5) * 1000 };
   };
-  // drawn in advance, as soon as the pointer or a finger is on the button
+  // drawn in advance, as soon as the mouse is on the button; with a finger, right after the tap
   const warm = () => {
     if (still.matches || root.classList.contains('turning')) return;
     const { u, bare } = round();
@@ -1311,7 +1311,10 @@
     if (facing) { e.preventDefault(); backToTv(); } else sound.click();
   });
   aboutWall.querySelector('.back-tv').addEventListener('click', backToTv);
-  for (const el of [turnLink, aboutWall.querySelector('.back-tv')]) for (const ev of ['pointerenter', 'pointerdown']) el.addEventListener(ev, warm);
+  // Only with a mouse: Safari on an iPhone drops the tap if something hidden becomes visible between
+  // the finger touching and the click (it takes it for a menu that opens as the mouse passes over).
+  for (const el of [turnLink, aboutWall.querySelector('.back-tv')]) for (const ev of ['pointerenter', 'pointerdown'])
+    el.addEventListener(ev, e => { if (e.pointerType === 'mouse') warm(); });
 
   // Poke him. Each part of him answers in its own way: a face, a tickle, a jolt. MOVES are the poses
   // each limb goes through, from where it is now back to rest; DRAW the little drawings, with (0, 0)
