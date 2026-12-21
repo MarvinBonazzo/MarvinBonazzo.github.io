@@ -1,20 +1,20 @@
-/* One typeface, two weights, a light theme only. Warm browns from Italian tailoring: cashmere cream,
-   vicuña beige, dark walnut ink, leather for buttons, links and the active item, brass for details.
-   Contrast (WCAG AA is 4.5:1): --ink 13.8:1 on --bg, 12.2:1 on --panel; --soft 5.4:1 on --bg,
-   4.8:1 on --panel; --accent 6.8:1 on --bg, 6.0:1 on --panel, and --bg on --accent 6.8:1.
-   --soft is a little darker than the first proposal (#7A6A5C), which was 4.5:1 short on the cream. */
+/* Two typefaces: Schibsted Grotesk for everything, Bodoni Moda for project names. One theme: a deep
+   tobacco brown from Italian tailoring, with cream text, camel for secondary text, cognac for
+   buttons, links and the active item, brass for details. Contrast (WCAG AA is 4.5:1):
+   --ink 11.2:1 on --bg, 9.6:1 on --panel; --soft 6.7:1 on --bg, 5.7:1 on --panel;
+   --accent 6.8:1 on --bg, 5.8:1 on --panel, and --bg on --accent 6.8:1. */
 :root {
-  --bg: #F3EDE3;
-  --panel: #E8DFD2;
-  --ink: #2A1F17;
-  --soft: #6C5D51;
-  --accent: #6B4A33;
-  --brass: #94723C;
-  --line: #D6CABB;
+  --bg: #3D2B1F;
+  --panel: #4A3528;
+  --ink: #F3EAD9;
+  --soft: #C9B49A;
+  --accent: #E0B072;
+  --brass: #C9A45C;
+  --line: #5E4636;
   /* Project names only: Bodoni Moda, the Parma typeface, with optical sizes (its thin strokes get
      thicker at small sizes). Everything else stays in Schibsted Grotesk. */
   --serif: "Bodoni Moda", "Bodoni 72", Didot, Georgia, serif;
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -23,7 +23,7 @@ body { background: var(--bg); color: var(--ink); font: 400 17px/1.55 "Schibsted 
 img { display: block; max-width: 100%; height: auto; }
 /* A thin line round the preview pictures, drawn over their edge, so light ones don't fade into the
    page and dark ones (Lean Six Sigma) get a clean edge too. It fades in and out with its picture. */
-.shot img, .part img { outline: 1px solid rgb(42 31 23 / .16); outline-offset: -1px; }
+.shot img, .part img { outline: 1px solid rgb(243 234 217 / .14); outline-offset: -1px; }
 ul, ol { list-style: none; }
 h1, h2, h3 { font-weight: 500; text-wrap: balance; }
 p { text-wrap: pretty; }
@@ -44,9 +44,9 @@ html[lang="it"] [lang="it"][hidden] { display: inline; }
 .top .brand { font-weight: 500; }
 html:not(.js) .top button { display: none; }
 
-/* Contacts strip: Marvin · email · GitHub, on a beige band as wide as the window (the shadow
-   carries the colour out to the edges without making the page wider). Name in ink, links in
-   leather and underlined: 12.2:1 and 6.0:1 on the beige. */
+/* Contacts strip: Marvin · email · GitHub, on a lighter brown band as wide as the window (the shadow
+   carries the colour out to the edges without making the page wider). Name in cream, links in
+   cognac and underlined: 9.6:1 and 5.8:1 on the band. */
 .strip { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; min-height: 56px; background: var(--panel); box-shadow: 0 0 0 100vmax var(--panel); clip-path: inset(0 -100vmax); font-size: 15px; line-height: 1.35; }
 .strip .me { font-weight: 500; }
 .strip .dot { color: var(--soft); }
