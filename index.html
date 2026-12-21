@@ -1208,21 +1208,22 @@
 
   // "About me": you turn round, 180 degrees. In front there is the television, behind you the sofa,
   // and in between a wall with a window on Florence; each swings past as a flat plane at a distance
-  // P from the eye, all three on the same clock (5 s there, 4 s back). The speed never jumps: a soft
-  // start and stop, and a little slower in front of the window, so there is time to look out. Nothing may pass behind the eye, so P is more than the window's
-  // width and the wall is only as wide as that allows. Pressed again halfway, it turns back from
+  // P from the eye, all on the same clock (8 s there, 6.5 s back) and always at the same speed: any
+  // change of pace on the way looks like a stutter. Nothing may pass behind the eye, so P is more
+  // than the window's width and the wall is only as wide as that allows. Pressed again halfway, it turns back from
   // there. The address says which way you look (#about), so the browser's back button turns you to
   // the television too, and a project page can link straight here. Reduced motion: no turn.
   const frontWall = document.querySelector('.front'), aboutWall = document.querySelector('.about'), sideWall = document.querySelector('.wall'), nooks = [...document.querySelectorAll('.nook')];
   const turnLink = document.querySelector('.turn');
   let facing = root.classList.contains('at-about'), swing = [], came = false, cold = 0;
-  // how far you have turned, from 0 to 180 degrees, at each hundredth of the time
+  // How far you have turned, from 0 to 180 degrees, every 50 ms: always at the same speed, except
+  // for a soft start and a soft stop.
   const TURNED = (() => {
     const soft = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
-    const speed = t => soft(t / .22) * soft((1 - t) / .22) * (1 - .35 * Math.exp(-(((t - .5) / .17) ** 2)));
+    const speed = t => soft(t / .15) * soft((1 - t) / .15);
     const way = [0];
-    for (let i = 1; i <= 1000; i++) way.push(way[i - 1] + speed((i - .5) / 1000));
-    return Array.from({ length: 101 }, (_, i) => 180 * way[i * 10] / way[1000]);
+    for (let i = 1; i <= 1600; i++) way.push(way[i - 1] + speed((i - .5) / 1600));
+    return Array.from({ length: 161 }, (_, i) => 180 * way[i * 10] / way[1600]);
   })();
   const eye = () => {
     const P = Math.max(innerWidth * 1.15, innerHeight * .9), deg = Math.PI / 180;
@@ -1262,6 +1263,7 @@
     if (swing.length) { swing.forEach(z => z.reverse()); swing[0].onfinish = arrived; return; }
     if (root.classList.contains('turning')) return;   // still getting ready, see below
     warm();
+    clearTimeout(cold);   // nothing else may happen while you turn
     const c = centre();
     items.forEach((li, k) => {
       const d = Math.abs(k - c);
@@ -1275,7 +1277,7 @@
     const pass = (el, here, out) => el.animate(TURNED.map(turned => {
       const a = here - turned, seen = Math.max(-out, Math.min(out, a));
       return { transform: `perspective(${P}px) translateZ(${P}px) rotateY(${(-seen).toFixed(3)}deg) translateZ(${-P}px)`, opacity: Math.abs(a) < out + 4 ? 1 : 0 };
-    }), { duration: to ? 5000 : 4000, fill: 'both', direction: to ? 'normal' : 'reverse' });
+    }), { duration: to ? 8000 : 6500, fill: 'both', direction: to ? 'normal' : 'reverse' });
     // two frames later everything is drawn, and it starts
     requestAnimationFrame(() => requestAnimationFrame(() => {
       if (facing !== to) { arrived(); return; }   // pressed again in the meantime
