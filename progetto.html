@@ -25,31 +25,61 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Schibsted+Grotesk:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
+<!-- arriving from the television on the home (see index.html): the page starts on static -->
+<script>try { if (sessionStorage.getItem('tv-in')) { sessionStorage.removeItem('tv-in'); document.documentElement.classList.add('tv-in'); } } catch (e) {}</script>
 <style>
-  .head { display: grid; grid-template-columns: 39% 56%; justify-content: space-between; align-items: start; padding-top: 38px; }
-  .back { display: inline-flex; align-items: center; min-height: 44px; margin-top: -12px; color: var(--accent); text-decoration: none; }
-  h1 { margin-top: 20px; font-family: var(--serif); font-optical-sizing: auto; font-size: 44px; line-height: 1.08; letter-spacing: -.01em; }
-  .tagline { margin-top: 14px; font-size: 20px; line-height: 1.4; max-width: 30ch; }
-  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 28px; }
+  /* A case study, laid out like an editorial site: on the left, fixed, the site's name, the index
+     of this project's sections (the one you're reading is lit up; a click scrolls to it) and the
+     language; on the right a breadcrumb bar and the content, each section with its number, its
+     title on the left and the text on the right. On phones the index opens from a button. */
+  :root { --sw: 264px; --bar: 64px; }
+  .side-col { position: fixed; top: 0; bottom: 0; left: 0; z-index: 20; display: flex; flex-direction: column; width: var(--sw); border-right: 1px solid var(--line); background: var(--bg); }
+  .side-col .brand { display: flex; align-items: center; flex: none; height: var(--bar); padding: 0 28px; border-bottom: 1px solid var(--line); font-weight: 500; text-decoration: none; }
+  .menu { display: none; }
+  .panel { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  .index { flex: 1; min-height: 0; overflow-y: auto; padding: 26px 28px 24px; overscroll-behavior: contain; }
+  .index .up { display: inline-flex; align-items: center; min-height: 36px; color: var(--accent); text-decoration: none; }
+  .index ol { margin: 4px 0 0 1px; padding-left: 14px; border-left: 1px solid var(--line); }
+  .index li a { display: flex; align-items: center; min-height: 34px; color: var(--soft); font-size: 15px; line-height: 1.3; text-decoration: none; }
+  .index li a.on { color: var(--accent); }
+  .index .contact { display: inline-flex; align-items: center; min-height: 36px; margin-top: 10px; color: var(--soft); text-decoration: none; }
+  .panel .foot { flex: none; padding: 16px 28px 22px; }
+  .panel .lang-btn { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; }
+  @media (hover: hover) { .index a:hover, .index .contact:hover { color: var(--ink); } .index li a.on:hover { color: var(--accent); } .panel .lang-btn:hover, .crumbs a:hover { text-decoration: underline; } }
+
+  .page { margin-left: var(--sw); }
+  .bar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; height: var(--bar); padding: 0 40px; border-bottom: 1px solid var(--line); background: var(--bg); }
+  .crumbs { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; font-size: 15px; color: var(--soft); }
+  .crumbs a { display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); text-decoration: none; }
+  .crumbs [aria-current] { color: var(--accent); }
+  main, .page > footer { max-width: 1240px; padding: 0 40px; }
+
+  .part { padding-top: 30px; margin-top: 104px; border-top: 1px solid var(--line); }
+  .part.intro { margin-top: 0; padding-top: 44px; border-top: 0; }
+  .num { margin-bottom: 18px; font-size: 14px; letter-spacing: .04em; font-variant-numeric: tabular-nums; color: var(--accent); }
+  .cols { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 56px; align-items: start; }
+  h1 { font-family: var(--serif); font-optical-sizing: auto; font-size: 56px; line-height: 1.05; letter-spacing: -.01em; }
+  .tagline { max-width: 34ch; padding-top: 8px; font-size: 21px; line-height: 1.4; }
+  .part h2 { font-size: 30px; line-height: 1.2; letter-spacing: -.015em; }
+  .part h2:focus { outline: 0; }
+  .body { max-width: 62ch; }
+  .media { margin-top: 48px; background: var(--panel); }
+  .media img { width: 100%; }
+  .meta { margin-top: 28px; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
   .actions a { display: inline-flex; align-items: center; min-height: 46px; color: var(--accent); }
   .actions .main { padding: 0 20px; background: var(--accent); color: var(--bg); text-decoration: none; font-weight: 500; }
   .actions p { color: var(--soft); }
-  .shot { background: var(--panel); }
-  .shot img { width: 100%; }
-  .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 32px; margin-top: 56px; padding-block: 20px; border-block: 1px solid var(--line); }
-  .facts dt { font-size: 15px; color: var(--soft); }
+  .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 32px; }
+  .facts dt { font-size: 14px; color: var(--soft); }
 
-  .part { display: grid; grid-template-columns: 39% 56%; justify-content: space-between; margin-top: 72px; }
-  .part h2 { font-size: 22px; line-height: 1.3; letter-spacing: -.01em; }
-  .part > div { max-width: 62ch; }
-  .part p + ul, .part p + ol { margin-top: 24px; }
-  .part li + li { margin-top: 22px; }
-  .part ul.plain { padding-left: 1.1em; list-style: disc; color: var(--soft); }
-  .part ul.plain li + li { margin-top: 6px; }
-  .part h3 { font-size: 17px; }
-  .part li p { color: var(--soft); }
-  .part li p.so { margin-top: 4px; color: var(--ink); }
-  .part .full { max-width: none; }
+  .body p + ul, .body p + ol { margin-top: 24px; }
+  .body li + li { margin-top: 22px; }
+  .body ul.plain { padding-left: 1.1em; list-style: disc; color: var(--soft); }
+  .body ul.plain li + li { margin-top: 8px; }
+  .body h3 { font-size: 17px; }
+  .body li p { color: var(--soft); }
+  .body li p.so { margin-top: 4px; color: var(--ink); }
 
   /* Process: placeholders (dashed, "DA COMPLETARE") only show in drafts */
   .process h3 + p, .process h3 + .todo, .process h3 + .pair { margin-top: 6px; }
@@ -62,25 +92,49 @@
   .pair .todo { min-height: 240px; align-content: center; text-align: center; }
   .pair img { width: 100%; background: var(--panel); }
 
-  .screens { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; margin-top: 72px; }
+  .screens { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; margin-top: 48px; }
   .screens img { width: 100%; aspect-ratio: 390 / 844; object-fit: cover; object-position: top; border-radius: 14px; background: var(--panel); }
 
-  .next { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; margin-top: 88px; padding-top: 28px; border-top: 1px solid var(--line); }
+  .next { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; margin-top: 104px; padding-top: 28px; border-top: 1px solid var(--line); }
   .next span { display: block; color: var(--soft); font-size: 15px; }
   .next .to { font-family: var(--serif); font-optical-sizing: auto; font-size: 28px; line-height: 1.25; letter-spacing: 0; text-decoration: none; }
   .next .all { color: var(--accent); white-space: nowrap; }
-  footer .strip { margin-top: 88px; padding-bottom: env(safe-area-inset-bottom); }
-  @media (hover: hover) { .back:hover, .next .to:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; } }
+  .page > footer .strip { margin-top: 88px; padding-bottom: env(safe-area-inset-bottom); }
+  @media (hover: hover) { .next .to:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; } }
 
+  /* arriving through the television: static that clears in half a second */
+  .tv-in body::after { content: ''; position: fixed; inset: 0; z-index: 100; pointer-events: none;
+    background: repeating-linear-gradient(180deg, rgb(0 0 0 / .4) 0 1px, transparent 1px 3px), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"), #2A221C;
+    animation: tv-in .5s ease-out forwards; }
+  @keyframes tv-in { 0% { opacity: 1; } 35% { opacity: .8; } 100% { opacity: 0; visibility: hidden; } }
+  @media (prefers-reduced-motion: reduce) { .tv-in body::after { animation-duration: .2s; } }
+
+  @media (min-width: 900px) and (max-width: 1199px) { :root { --sw: 220px; } .side-col .brand, .index, .panel .foot { padding-inline: 22px; } h1 { font-size: 46px; } }
   @media (max-width: 899px) {
-    .head, .part { display: block; }
-    .head { padding-top: 8px; }
-    h1 { margin-top: 8px; font-size: 36px; }
-    .head .shot { margin-top: 32px; }
-    .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 32px; }
-    .part { margin-top: 52px; }
-    .part h2 { margin-bottom: 12px; }
-    .screens { display: flex; gap: 14px; margin: 52px -20px 0; padding: 0 20px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-left: 20px; }
+    :root { --bar: 56px; }
+    .side-col { position: sticky; bottom: auto; flex-direction: row; justify-content: space-between; align-items: center; width: auto; height: var(--bar);
+      padding: 0 max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left)); border-right: 0; border-bottom: 1px solid var(--line); }
+    .side-col .brand { height: auto; min-height: 44px; padding: 0; border: 0; }
+    .menu { display: inline-flex; align-items: center; min-height: 44px; padding-left: 16px; }
+    .panel { display: none; position: fixed; top: var(--bar); left: 0; right: 0; bottom: 0; z-index: 30; overflow-y: auto; background: var(--bg); padding: 12px max(20px, env(safe-area-inset-left)) 24px; }
+    .menu-open .panel { display: block; }
+    .menu-open { overflow: hidden; }
+    .index { overflow: visible; padding: 0; }
+    .index li a { min-height: 44px; font-size: 18px; }
+    .index .up, .index .contact { min-height: 44px; font-size: 18px; }
+    .panel .foot { padding: 20px 0 0; }
+    .page { margin-left: 0; }
+    .bar { position: static; height: 48px; padding: 0 20px; }
+    main, .page > footer { padding: 0 max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left)); }
+    .cols { display: block; }
+    .part { margin-top: 64px; padding-top: 22px; }
+    .part.intro { padding-top: 26px; }
+    h1 { font-size: 40px; }
+    .tagline { margin-top: 12px; padding-top: 0; font-size: 19px; }
+    .media { margin-top: 28px; }
+    .meta .facts { margin-top: 24px; }
+    .part h2 { margin-bottom: 14px; font-size: 26px; }
+    .screens { display: flex; gap: 14px; margin: 36px -20px 0; padding: 0 20px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-left: 20px; }
     .screens img { width: 62vw; max-width: 260px; flex: none; scroll-snap-align: start; }
     .next { margin-top: 64px; }
   }
@@ -88,31 +142,41 @@
 </head>
 <body>
 
-<header class="wrap top">
+<div class="side-col">
   <a class="brand" href="./"><span lang="it" hidden>Portfolio di Marvin</span><span lang="en">Marvin’s portfolio</span></a>
-  <button type="button" class="lang-btn">Italiano</button>
-</header>
+  <button type="button" class="menu" aria-expanded="false" aria-controls="panel"><span lang="it" hidden>Indice</span><span lang="en">Index</span></button>
+  <div class="panel" id="panel">
+    <nav class="index"></nav>
+    <div class="foot"><button type="button" class="lang-btn">Italiano</button></div>
+  </div>
+</div>
 
-<main class="wrap" id="project"></main>
-
-<!-- the same contacts strip as the home, here at the end of the page -->
-<footer class="wrap"><div class="strip" id="contact">
-  <span class="me">Marvin</span><span class="dot" aria-hidden="true">·</span>
-  <a class="js-mail mail" href="#contact" data-u="nivramyaraloirra" data-d="moc.liamg"><span lang="it" hidden>Attiva JavaScript per vedere l’email</span><span lang="en">Turn on JavaScript to see the email</span></a><span class="dot" aria-hidden="true">·</span>
-  <a class="gh" href="https://github.com/MarvinBonazzo">GitHub</a>
-</div></footer>
+<div class="page">
+  <div class="bar"><nav class="crumbs"></nav></div>
+  <main id="project"></main>
+  <!-- the same contacts strip as the home, here at the end of the page -->
+  <footer><div class="strip" id="contact">
+    <span class="me">Marvin</span><span class="dot" aria-hidden="true">·</span>
+    <a class="js-mail mail" href="#contact" data-u="nivramyaraloirra" data-d="moc.liamg"><span lang="it" hidden>Attiva JavaScript per vedere l’email</span><span lang="en">Turn on JavaScript to see the email</span></a><span class="dot" aria-hidden="true">·</span>
+    <a class="gh" href="https://github.com/MarvinBonazzo">GitHub</a>
+  </div></footer>
+</div>
 
 <script src="assets/projects.js"></script>
 <script>
 (() => {
   const { t, pick } = I18N;
   const list = window.PROJECTS;
-  const slug = decodeURIComponent(location.hash.slice(1)) || new URLSearchParams(location.search).get('p');
+  // the address: progetto.html#<project>, or #<project>/<section> to open at a section
+  const parse = () => { const [slug, sec] = decodeURIComponent(location.hash.slice(1)).split('/'); return { slug, sec }; };
+  const at0 = parse();
+  const slug = at0.slug || new URLSearchParams(location.search).get('p');
   const p = list.find(q => q.slug === slug);
   if (!p) { location.replace('./'); return; }
   if (p.url) { location.replace(t(p.url)); return; }
   const studies = list.filter(q => !q.url);
   const next = studies[(studies.indexOf(p) + 1) % studies.length];
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
   // the project's own title and preview tags (seen by browsers; social sites see the generic ones)
   const meta = (key, value) => {
     const el = document.querySelector(`meta[name="${key}"], meta[property="${key}"]`);
@@ -131,10 +195,18 @@
   };
 
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const part = (title, body, full, cls) => `<section class="part${cls ? ` ${cls}` : ''}"><h2>${title}</h2><div${full ? ' class="full"' : ''}>${body}</div></section>`;
   const items = (rows, tag) => `<${tag}>${rows.map(([h, tx, so]) => `<li><h3>${esc(h)}</h3><p>${esc(tx)}</p>${so ? `<p class="so">${pick('Scelta', 'Decision')}: ${esc(so)}</p>` : ''}</li>`).join('')}</${tag}>`;
+  const wide = '(min-width: 1200px) min(1160px, calc(100vw - 344px)), (min-width: 900px) calc(100vw - 300px), calc(100vw - 40px)';
 
-  // drawn again, in place, when the language changes
+  // The sections, numbered in order; the index on the left is made from the same list.
+  let secs = [];
+  const part = (id, title, body, after = '', cls = '') => {
+    secs.push({ id, title });
+    return `<section class="part${cls ? ` ${cls}` : ''}" id="${id}" aria-labelledby="t-${id}">
+      <p class="num" aria-hidden="true">${String(secs.length - 1).padStart(2, '0')}</p>
+      <div class="cols"><h2 id="t-${id}" tabindex="-1">${title}</h2><div class="body">${body}</div></div>${after}</section>`;
+  };
+
   // "Process": hidden on the public site until it's filled in (process.ready in projects.js);
   // locally, or with ?bozza in the address, the missing pieces show as placeholders.
   const draft = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) || new URLSearchParams(location.search).has('bozza');
@@ -152,54 +224,137 @@
     };
     const pics = pic(pr.before, pick('Prima', 'Before'), pick(`${p.name}, prima versione`, `${p.name}, first version`), pick('Screenshot della prima versione', 'Screenshot of the first version'))
       + pic(pr.after, pick('Dopo', 'After'), pick(`${p.name}, versione attuale`, `${p.name}, current version`), pick('La stessa schermata nella versione attuale', 'The same screen in the current version'));
-    return part(pick('Processo', 'Process'), `
+    return part('process', pick('Processo', 'Process'), `
       ${pr.ready ? '' : `<p class="draft">${pick('Bozza: questa parte si vede solo in locale o con ?bozza nell’indirizzo.', 'Draft: this part only shows locally or with ?bozza in the address.')}</p>`}
       ${text(pick('Prima versione', 'First version'), pr.first, pick('Com’era la prima versione: cosa faceva, per chi, com’era fatta.', 'What the first version was like: what it did, who it was for, how it was made.'))}
       ${text(pick('Cosa non funzionava', 'What didn’t work'), pr.problems, pick('Cosa non funzionava: cosa hai notato tu o chi l’ha usata.', 'What didn’t work: what you or the people using it noticed.'))}
       ${text(pick('Cosa ho cambiato e perché', 'What I changed and why'), pr.changes, pick('Cosa hai cambiato e perché, una scelta alla volta.', 'What you changed and why, one decision at a time.'))}
-      ${pics ? `<h3>${pick('Prima e dopo', 'Before and after')}</h3><div class="pair">${pics}</div>` : ''}`, false, 'process');
+      ${pics ? `<h3>${pick('Prima e dopo', 'Before and after')}</h3><div class="pair">${pics}</div>` : ''}`, '', 'process');
   };
 
+  const main = document.getElementById('project'), index = document.querySelector('.index'), crumbs = document.querySelector('.crumbs');
   const render = () => {
     const d = t(p), shot = esc(pick(`Schermata di ${p.name}`, `Screenshot of ${p.name}`));
-    document.getElementById('project').innerHTML = `
-      <div class="head">
-        <div>
-          <a class="back" href="./#${p.slug}"><span aria-hidden="true">←&nbsp;</span>${pick('Tutti i progetti', 'All projects')}</a>
-          <h1>${esc(p.name)}</h1>
-          <p class="tagline">${esc(d.tagline)}</p>
+    secs = [{ id: 'overview', title: pick('Panoramica', 'Overview') }];
+    const body = `
+      <section class="part intro" id="overview" aria-labelledby="t-overview">
+        <div class="cols"><h1 id="t-overview" tabindex="-1">${esc(p.name)}</h1><p class="tagline">${esc(d.tagline)}</p></div>
+        <figure class="media"><img src="img/${p.slug}.webp" srcset="img/${p.slug}-640.webp 640w, img/${p.slug}-960.webp 960w, img/${p.slug}.webp 1280w" sizes="${wide}" width="1280" height="800" fetchpriority="high" decoding="async" alt="${esc(pick(`Tre schermate di ${p.name}`, `Three screens from ${p.name}`))}"></figure>
+        <div class="cols meta">
           <div class="actions">
             ${p.links.live ? `<a class="main" href="${p.links.live}" target="_blank" rel="noopener">${pick('Apri il progetto', 'Open the project')}</a>` : ''}
             ${p.links.code ? `<a href="${p.links.code}" target="_blank" rel="noopener">${pick('Codice su GitHub', 'Code on GitHub')}</a>` : ''}
             ${!p.links.live && !p.links.code ? `<p>${pick('Progetto privato, senza link pubblico', 'Private project, no public link')}</p>` : ''}
           </div>
+          <dl class="facts">${Object.entries(d.facts).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
         </div>
-        <div class="shot"><img src="img/${p.slug}.webp" srcset="img/${p.slug}-640.webp 640w, img/${p.slug}-960.webp 960w, img/${p.slug}.webp 1280w" sizes="(min-width: 1240px) 650px, (min-width: 900px) calc((100vw - 80px) * .56), calc(100vw - 40px)" width="1280" height="800" fetchpriority="high" decoding="async" alt="${esc(pick(`Tre schermate di ${p.name}`, `Three screens from ${p.name}`))}"></div>
-      </div>
-
-      <dl class="facts">${Object.entries(d.facts).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-
-      ${part(pick('Il problema', 'The problem'), `<p>${esc(d.problem)}</p>`)}
-      ${part(pick('Per chi è', 'Who it’s for'), `<ul class="plain">${d.audience.map(a => `<li>${esc(a)}</li>`).join('')}</ul>`)}
-      ${part(pick('Come funziona', 'How it works'), items(d.how, 'ol'))}
-      <div class="screens">${[1, 2, 3, 4].map(n => `<img src="img/${p.slug}-${n}.webp" width="640" height="1385" alt="${shot}" loading="lazy" decoding="async">`).join('')}</div>
+      </section>
+      ${part('problem', pick('Il problema', 'The problem'), `<p>${esc(d.problem)}</p>`)}
+      ${part('audience', pick('Per chi è', 'Who it’s for'), `<ul class="plain">${d.audience.map(a => `<li>${esc(a)}</li>`).join('')}</ul>`)}
+      ${part('how', pick('Come funziona', 'How it works'), items(d.how, 'ol'),
+        `<div class="screens">${[1, 2, 3, 4].map(n => `<img src="img/${p.slug}-${n}.webp" width="640" height="1385" alt="${shot}" loading="lazy" decoding="async">`).join('')}</div>`)}
       ${process()}
-      ${part(pick('Le scelte', 'Choices'), items(d.principles, 'ul'))}
-      ${d.research ? part(pick('La ricerca', 'Research'), `<p>${esc(d.research.intro)}</p>${items(d.research.steps, 'ol')}`) : ''}
-      ${p.wide ? part(pick('Sul computer', 'On a computer'), `<img src="img/${p.slug}-wide.webp" srcset="img/${p.slug}-wide-960.webp 960w, img/${p.slug}-wide.webp 1600w" sizes="(min-width: 1240px) 650px, (min-width: 900px) calc((100vw - 80px) * .56), calc(100vw - 40px)" width="1600" height="1000" alt="${shot}" loading="lazy" decoding="async">`, true) : ''}
-      ${part(pick('Com’è fatto', 'How it’s built'), `<p>${esc(d.tech)}</p>`)}
-      ${part(pick('Com’è nato', 'How it started'), `<p>${esc(d.story)}</p>`)}
-      ${d.next ? part(pick('Prossimi passi', 'What’s next'), `<p>${esc(d.next)}</p>`) : ''}
+      ${part('choices', pick('Le scelte', 'Choices'), items(d.principles, 'ul'))}
+      ${d.research ? part('research', pick('La ricerca', 'Research'), `<p>${esc(d.research.intro)}</p>${items(d.research.steps, 'ol')}`) : ''}
+      ${p.wide ? part('computer', pick('Sul computer', 'On a computer'), '',
+        `<figure class="media"><img src="img/${p.slug}-wide.webp" srcset="img/${p.slug}-wide-960.webp 960w, img/${p.slug}-wide.webp 1600w" sizes="${wide}" width="1600" height="1000" alt="${shot}" loading="lazy" decoding="async"></figure>`) : ''}
+      ${part('built', pick('Com’è fatto', 'How it’s built'), `<p>${esc(d.tech)}</p>`)}
+      ${part('story', pick('Com’è nato', 'How it started'), `<p>${esc(d.story)}</p>`)}
+      ${d.next ? part('whats-next', pick('Prossimi passi', 'What’s next'), `<p>${esc(d.next)}</p>`) : ''}
 
       <nav class="next" aria-label="${pick('Altri progetti', 'Other projects')}">
         <a class="to" href="#${next.slug}"><span>${pick('Prossimo progetto', 'Next project')}</span>${esc(next.name)}</a>
         <a class="all" href="./#${p.slug}">${pick('Tutti i progetti', 'All projects')}</a>
       </nav>`;
+    main.innerHTML = body;
+    index.setAttribute('aria-label', pick(`Sezioni di ${p.name}`, `Sections of ${p.name}`));
+    index.innerHTML = `<a class="up" href="./#${p.slug}">${pick('Progetti', 'Projects')}</a>
+      <ol>${secs.map(x => `<li><a href="#${p.slug}/${x.id}" data-to="${x.id}">${x.title}</a></li>`).join('')}</ol>
+      <a class="contact" href="#${p.slug}/contact" data-to="contact">${pick('Contatti', 'Contact')}</a>`;
+    crumbs.setAttribute('aria-label', pick('Percorso', 'Breadcrumb'));
+    crumbs.innerHTML = `<a class="back" href="./#${p.slug}">${pick('Progetti', 'Projects')}</a><span aria-hidden="true">/</span><span aria-current="page">${esc(p.name)}</span>`;
+    spy();
   };
+
+  // The index lights up the section you're reading: the last one whose top has passed a third
+  // of the window (the last one of all at the very end of the page).
+  // After a click in the index that section stays lit, even when it's too near the end to reach
+  // the top, until you scroll yourself.
+  let lit = '', req = 0, pin = '';
+  for (const ev of ['wheel', 'touchstart', 'keydown']) addEventListener(ev, e => { if (pin && !(ev === 'keydown' && e.target.closest && e.target.closest('.index'))) { pin = ''; spy(); } }, { passive: true });
+  const light = id => {
+    if (id === lit) return;
+    lit = id;
+    for (const a of index.querySelectorAll('[data-to]')) {
+      const on = a.dataset.to === id;
+      a.classList.toggle('on', on);
+      if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+    }
+  };
+  function spy() {
+    const line = innerHeight / 3;
+    let id = 'overview';
+    for (const x of secs) { const el = document.getElementById(x.id); if (el && el.getBoundingClientRect().top <= line) id = x.id; }
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) id = 'contact';
+    lit = ''; light(pin || id);
+  }
+  addEventListener('scroll', () => { if (!req) req = requestAnimationFrame(() => { req = 0; spy(); }); }, { passive: true });
+
+  // Going to a section: it scrolls there (under the bar), the address remembers it, and the focus
+  // moves to its title for keyboard and screen reader users. On phones the index closes first.
+  const side = document.querySelector('.side-col'), menu = side.querySelector('.menu'), root = document.documentElement;
+  const offset = () => (matchMedia('(max-width: 899px)').matches ? document.querySelector('.side-col').offsetHeight : document.querySelector('.bar').offsetHeight) + 20;
+  const goTo = (id, smooth) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const top = id === 'overview' ? 0 : el.getBoundingClientRect().top + scrollY - offset();
+    scrollTo({ top, behavior: smooth && !still.matches ? 'smooth' : 'instant' });
+    const h = id === 'contact' ? el.querySelector('a') : el.querySelector('h1, h2');
+    if (h) h.focus({ preventScroll: true });
+  };
+  const close = back => {
+    if (!root.classList.contains('menu-open')) return;
+    root.classList.remove('menu-open');
+    menu.setAttribute('aria-expanded', 'false');
+    if (back) menu.focus();
+  };
+  menu.addEventListener('click', () => {
+    const open = !root.classList.contains('menu-open');
+    if (!open) { close(true); return; }
+    root.classList.add('menu-open');
+    menu.setAttribute('aria-expanded', 'true');
+    const first = index.querySelector('a.on') || index.querySelector('a');
+    if (first) first.focus();
+  });
+  addEventListener('keydown', e => { if (e.key === 'Escape') close(true); });
+  index.addEventListener('click', e => {
+    const a = e.target.closest('[data-to]');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    close(false);
+    history.replaceState(null, '', `#${p.slug}/${a.dataset.to}`);
+    pin = a.dataset.to;
+    light(pin);
+    goTo(a.dataset.to, true);
+  });
+
   render();
   tags();
-  addEventListener('langchange', () => { render(); tags(); });
-  addEventListener('hashchange', () => { scrollTo(0, 0); location.reload(); });
+  // opened at a section: go there, and again once everything has loaded (the browser would
+  // otherwise put back the old scroll position)
+  if (at0.sec) {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    requestAnimationFrame(() => goTo(at0.sec, false));
+    addEventListener('load', () => goTo(at0.sec, false), { once: true });
+  }
+  addEventListener('langchange', () => { const y = scrollY; render(); tags(); scrollTo(0, y); spy(); });
+  // another project (the "next project" link): a fresh page; the same project, another section: go there
+  addEventListener('hashchange', () => {
+    const now = parse();
+    if (now.slug === p.slug) { if (now.sec) goTo(now.sec, true); return; }
+    scrollTo(0, 0);
+    location.reload();
+  });
 })();
 </script>
 </body>
