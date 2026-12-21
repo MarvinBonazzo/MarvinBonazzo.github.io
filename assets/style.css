@@ -1,11 +1,16 @@
-/* One typeface, two weights, ink on cream: a light theme only. The only colour comes from the projects.
-   Contrast on --bg: --ink 14.6:1, --soft 6.1:1 (5.4:1 on --panel), both above WCAG AA (4.5:1). */
+/* One typeface, two weights, a light theme only. Warm browns from Italian tailoring: cashmere cream,
+   vicuña beige, dark walnut ink, leather for buttons, links and the active item, brass for details.
+   Contrast (WCAG AA is 4.5:1): --ink 13.8:1 on --bg, 12.2:1 on --panel; --soft 5.4:1 on --bg,
+   4.8:1 on --panel; --accent 6.8:1 on --bg, 6.0:1 on --panel, and --bg on --accent 6.8:1.
+   --soft is a little darker than the first proposal (#7A6A5C), which was 4.5:1 short on the cream. */
 :root {
-  --bg: #F4EDE1;
-  --panel: #E9DFCE;
-  --ink: #1F1C18;
-  --soft: #5F574C;
-  --line: #D8CDBB;
+  --bg: #F3EDE3;
+  --panel: #E8DFD2;
+  --ink: #2A1F17;
+  --soft: #6C5D51;
+  --accent: #6B4A33;
+  --brass: #94723C;
+  --line: #D6CABB;
   color-scheme: light;
 }
 
@@ -15,13 +20,13 @@ body { background: var(--bg); color: var(--ink); font: 400 17px/1.55 "Schibsted 
 img { display: block; max-width: 100%; height: auto; }
 /* A thin line round the preview pictures, drawn over their edge, so light ones don't fade into the
    page and dark ones (Lean Six Sigma) get a clean edge too. It fades in and out with its picture. */
-.shot img, .part img { outline: 1px solid rgb(31 28 24 / .16); outline-offset: -1px; }
+.shot img, .part img { outline: 1px solid rgb(42 31 23 / .16); outline-offset: -1px; }
 ul, ol { list-style: none; }
 h1, h2, h3 { font-weight: 500; text-wrap: balance; }
 p { text-wrap: pretty; }
 a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 /* Text in both languages comes in pairs of lang="it" / lang="en" elements. site.js puts the hidden
    attribute on the one not in use; the HTML ships with the Italian ones hidden (English is the
    default), and until site.js has run the rules below show the right one. */
@@ -36,19 +41,17 @@ html[lang="it"] [lang="it"][hidden] { display: inline; }
 .top .brand { font-weight: 500; }
 html:not(.js) .top button { display: none; }
 
-/* Contacts strip: an invitation to write, the email and GitHub. The email is ink and underlined,
-   so it stands out from the grey sentence. On narrow screens the sentence becomes a short one that
-   is itself the email link. */
-.strip { display: flex; align-items: center; gap: 4px 24px; min-height: 56px; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.35; }
-.strip .say { flex: 0 1 auto; color: var(--soft); }
-.strip a { display: inline-flex; align-items: center; flex: none; min-height: 44px; }
-.strip .mail, .strip .mail-short { color: var(--ink); font-weight: 500; text-decoration: underline; }
-.strip .mail-short { display: none; }
-.strip .gh { margin-left: auto; }
-@media (max-width: 1099px) {
-  .strip .say, .strip .mail { display: none; }
-  .strip .mail-short { display: inline-flex; }
-}
+/* Contacts strip: Marvin · email · GitHub, on a beige band as wide as the window (the shadow
+   carries the colour out to the edges without making the page wider). Name in ink, links in
+   leather and underlined: 12.2:1 and 6.0:1 on the beige. */
+.strip { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; min-height: 56px; background: var(--panel); box-shadow: 0 0 0 100vmax var(--panel); clip-path: inset(0 -100vmax); font-size: 15px; line-height: 1.35; }
+.strip .me { font-weight: 500; }
+.strip .dot { color: var(--soft); }
+.strip a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); text-decoration: underline; }
+.strip .mail { font-weight: 500; }
+@media (max-width: 899px) { .strip { column-gap: 8px; font-size: 14px; } }
+/* narrow phones (360px): still one line; on the very narrowest it wraps under the name */
+@media (max-width: 379px) { .strip { column-gap: 6px; font-size: 13px; } }
 
 @media (hover: hover) {
   .top a:hover, .top button:hover { text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px; }

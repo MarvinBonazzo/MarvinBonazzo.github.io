@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#F4EDE1">
+<meta name="theme-color" content="#F3EDE3">
 <!-- Generic tags for link previews: social sites read this page without running JavaScript, so
      they can't see which project the #address points to. The script below sets the project's own
      title and tags for browsers. -->
@@ -19,7 +19,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231F1C18'/%3E%3Cpath d='M8 23V9h3l5 8 5-8h3v14h-3v-9l-5 8-5-8v9z' fill='%23F4EDE1'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%236B4A33'/%3E%3Cpath d='M8 23V9h3l5 8 5-8h3v14h-3v-9l-5 8-5-8v9z' fill='%23F3EDE3'/%3E%3C/svg%3E">
 <script src="assets/site.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,12 +27,12 @@
 <link rel="stylesheet" href="assets/style.css">
 <style>
   .head { display: grid; grid-template-columns: 39% 56%; justify-content: space-between; align-items: start; padding-top: 38px; }
-  .back { display: inline-flex; align-items: center; min-height: 44px; margin-top: -12px; color: var(--soft); text-decoration: none; }
+  .back { display: inline-flex; align-items: center; min-height: 44px; margin-top: -12px; color: var(--accent); text-decoration: none; }
   h1 { margin-top: 20px; font-size: 44px; line-height: 1.08; letter-spacing: -.022em; }
   .tagline { margin-top: 14px; font-size: 20px; line-height: 1.4; max-width: 30ch; }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 28px; }
-  .actions a { display: inline-flex; align-items: center; min-height: 46px; }
-  .actions .main { padding: 0 20px; background: var(--ink); color: var(--bg); text-decoration: none; font-weight: 500; }
+  .actions a { display: inline-flex; align-items: center; min-height: 46px; color: var(--accent); }
+  .actions .main { padding: 0 20px; background: var(--accent); color: var(--bg); text-decoration: none; font-weight: 500; }
   .actions p { color: var(--soft); }
   .shot { background: var(--panel); }
   .shot img { width: 100%; }
@@ -68,9 +68,9 @@
   .next { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; margin-top: 88px; padding-top: 28px; border-top: 1px solid var(--line); }
   .next span { display: block; color: var(--soft); font-size: 15px; }
   .next .to { font-size: 28px; line-height: 1.25; letter-spacing: -.012em; text-decoration: none; }
-  .next .all { color: var(--soft); }
+  .next .all { color: var(--accent); white-space: nowrap; }
   footer .strip { margin-top: 88px; padding-bottom: env(safe-area-inset-bottom); }
-  @media (hover: hover) { .back:hover, .next .to:hover { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; } }
+  @media (hover: hover) { .back:hover, .next .to:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; } }
 
   @media (max-width: 899px) {
     .head, .part { display: block; }
@@ -97,9 +97,8 @@
 
 <!-- the same contacts strip as the home, here at the end of the page -->
 <footer class="wrap"><div class="strip" id="contact">
-  <p class="say"><span lang="it" hidden>Collaboro con associazioni e realtà non profit che vogliono rendere più chiare le proprie informazioni. Scrivimi.</span><span lang="en">I work with associations and non-profits that want to make their information clearer. Write to me.</span></p>
-  <a class="js-mail mail" href="#contact" data-u="nivramyaraloirra" data-d="moc.liamg"><span lang="it" hidden>Attiva JavaScript per vedere l’email</span><span lang="en">Turn on JavaScript to see the email</span></a>
-  <a class="js-mail mail-short" href="#contact" data-keep data-u="nivramyaraloirra" data-d="moc.liamg"><span lang="it" hidden>Lavori in una non profit? Scrivimi</span><span lang="en">Work at a non-profit? Write to me</span></a>
+  <span class="me">Marvin</span><span class="dot" aria-hidden="true">·</span>
+  <a class="js-mail mail" href="#contact" data-u="nivramyaraloirra" data-d="moc.liamg"><span lang="it" hidden>Attiva JavaScript per vedere l’email</span><span lang="en">Turn on JavaScript to see the email</span></a><span class="dot" aria-hidden="true">·</span>
   <a class="gh" href="https://github.com/MarvinBonazzo">GitHub</a>
 </div></footer>
 

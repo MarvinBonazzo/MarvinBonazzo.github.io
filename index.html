@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#F4EDE1">
+<meta name="theme-color" content="#F3EDE3">
 <!-- English is the default; site.js swaps in the Italian title and texts (data-it-*) for Italian readers. -->
 <title data-en="Portfolio · Apps that make complicated things simple" data-it="Portfolio · App che rendono semplici le cose complicate">Portfolio · Apps that make complicated things simple</title>
 <meta name="description" content="Web apps that make complicated things easy to read: payslips, public spending, train times, health data." data-en-content="Web apps that make complicated things easy to read: payslips, public spending, train times, health data." data-it-content="App web che rendono facili da leggere le cose complicate: buste paga, spesa pubblica, orari dei treni, dati di salute.">
@@ -22,7 +22,7 @@
 <meta property="og:image:alt" content="Three phone screens of Scontrino dello Stipendio, the payslip told as stories." data-en-content="Three phone screens of Scontrino dello Stipendio, the payslip told as stories." data-it-content="Tre schermate di Scontrino dello Stipendio, la busta paga raccontata a storie.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image:alt" content="Three phone screens of Scontrino dello Stipendio, the payslip told as stories." data-en-content="Three phone screens of Scontrino dello Stipendio, the payslip told as stories." data-it-content="Tre schermate di Scontrino dello Stipendio, la busta paga raccontata a storie.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231F1C18'/%3E%3Cpath d='M8 23V9h3l5 8 5-8h3v14h-3v-9l-5 8-5-8v9z' fill='%23F4EDE1'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%236B4A33'/%3E%3Cpath d='M8 23V9h3l5 8 5-8h3v14h-3v-9l-5 8-5-8v9z' fill='%23F3EDE3'/%3E%3C/svg%3E">
 <script src="assets/site.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,84 +32,173 @@
   /* The home is one screen that doesn't scroll: the header, the list of projects (the only part
      that scrolls), the screen with the project at the centre of the list, and the contacts strip. */
   html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
-  .app { display: grid; height: 100vh; height: 100svh; height: 100dvh; max-width: 1480px;
-    grid-template-columns: 38% minmax(0, 1fr); column-gap: 4%;
+  .app { display: grid; height: 100vh; height: 100svh; height: 100dvh; max-width: 1760px;
+    grid-template-columns: 32% minmax(0, 1fr); column-gap: 3%;
     grid-template-rows: auto auto minmax(0, 1fr) auto;
-    grid-template-areas: "top top" "intro ." "dial screen" "strip strip"; }
+    grid-template-areas: "top top" "intro screen" "dial screen" "strip strip"; }
   .top { grid-area: top; min-height: 72px; }
   .intro { grid-area: intro; max-width: 30ch; padding-bottom: 12px; font-size: 19px; font-weight: 400; line-height: 1.4; letter-spacing: -.005em; }
 
-  /* The wheel: the project at its centre is the active one; a light band marks the centre.
-     It snaps one project at a time and goes round (see the script). Each project fades and
-     shrinks with its distance from the centre: one step away 70% (its name stays at 5.8:1 on the
-     cream, its category at 3.2:1), two steps 38%, three 16%. Where the browser has scroll-driven
-     animations this runs on the scroll alone; elsewhere the script sets the same values. With
-     reduced motion only the opacity changes. */
-  .dial { --h: 72px; grid-area: dial; position: relative; min-height: 0; }
-  .dial::before { content: ''; position: absolute; left: -14px; right: 0; top: calc(50% - var(--h) / 2); height: var(--h); background: rgb(233 223 206 / .55); pointer-events: none; }
+  /* The wheel is a channel selector. The project at its centre is the active one: a light band
+     and a brass needle on the tuning scale mark it, and its channel number turns leather brown.
+     It snaps one project at a time and goes round (see the script). Away from the centre the
+     projects turn on a drum: each step tilts them 18 degrees more round its axis (seen from the
+     middle of the row, so nothing slants sideways) and fades them: one step
+     away 76% (the name stays at 6.7:1 on the cream, the category and number at 3.3:1), two steps
+     38%, three 16%. The scale's ticks belong to the rows, so they scroll with the list, and fade the
+     same way. Where the browser has scroll-driven animations this runs on the scroll alone;
+     elsewhere the script sets the same values. With reduced motion only the opacity changes. */
+  .dial { --h: 72px; --scale: 40px; grid-area: dial; position: relative; min-height: 0; }
+  .dial::before { content: ''; position: absolute; left: -14px; right: 0; top: calc(50% - var(--h) / 2); height: var(--h); background: rgb(232 223 210 / .6); pointer-events: none; }
+  /* the needle: a brass line across the scale, pointing at the active channel */
+  .needle { position: absolute; z-index: 2; top: calc(50% - 1px); right: -6px; width: calc(var(--scale) - 4px); height: 2px; border-radius: 1px; background: linear-gradient(90deg, #C9A86A, var(--brass)); box-shadow: 0 1px 1px rgb(42 31 23 / .25); pointer-events: none; }
+  .needle::after { content: ''; position: absolute; right: -2px; top: -6px; width: 9px; height: 14px; background: var(--brass); clip-path: polygon(100% 0, 100% 100%, 0 50%); }
   .wheel { position: relative; z-index: 1; height: 100%; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; -webkit-tap-highlight-color: transparent; }
   .wheel::-webkit-scrollbar { display: none; }
-  .wheel li { height: var(--h); scroll-snap-align: center; view-timeline: --item block; view-timeline-inset: calc(50% - 3.5 * var(--h)); }
-  .wheel a { position: relative; display: flex; flex-direction: column; justify-content: center; height: 100%; text-decoration: none; transform-origin: left center;
+  /* while a swipe elsewhere on the page or the mouse wheel turns it, the script does the snapping */
+  .wheel.free { scroll-snap-type: none; }
+  .wheel li { position: relative; height: var(--h); scroll-snap-align: center; view-timeline: --item block; view-timeline-inset: calc(50% - 3.5 * var(--h)); }
+  /* the tuning scale on the side that faces the television: a long tick at each channel, short
+     ones every sixth of a row, on a thin line */
+  .wheel li::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 24px; border-right: 1px solid rgb(108 93 81 / .6); pointer-events: none;
+    background: linear-gradient(var(--soft), var(--soft)) 100% calc(50% - .5px) / 20px 1px no-repeat,
+      linear-gradient(rgb(108 93 81 / .55) 0 1px, transparent 1px) 100% calc(var(--h) / 2 - .5px) / 9px calc(var(--h) / 6) repeat-y;
+    animation: ticks linear both; animation-timeline: --item; }
+  .wheel a { position: relative; display: grid; grid-template-columns: 2.3em minmax(0, 1fr); align-content: center; column-gap: 10px; height: 100%; margin-left: 4px; padding-right: var(--scale); text-decoration: none;
     animation: dial linear both; animation-timeline: --item; }
   .wheel.js-fx a { animation: none; opacity: 0; }
-  .wheel .cat { font-size: 13px; line-height: 18px; color: var(--soft); }
-  .wheel .name { overflow: hidden; font-size: 24px; line-height: 30px; letter-spacing: -.012em; white-space: nowrap; text-overflow: ellipsis; }
+  .wheel.js-fx li::after { animation: none; }
+  .wheel .ch { grid-row: 1 / 3; display: flex; flex-direction: column; justify-content: center; line-height: 1; color: var(--soft); font-variant-numeric: tabular-nums; }
+  .wheel .ch-l { font-size: 11px; font-weight: 500; letter-spacing: .14em; }
+  .wheel .ch-n { margin-top: 4px; font-size: 21px; letter-spacing: .02em; }
+  .wheel li.on .ch { color: var(--accent); }
+  .wheel .cat { grid-column: 2; font-size: 13px; line-height: 18px; color: var(--soft); }
+  .wheel .name { grid-column: 2; overflow: hidden; font-size: min(22px, 2.5vw - 9.6px); line-height: 28px; letter-spacing: -.012em; white-space: nowrap; text-overflow: ellipsis; }
   .wheel .desc, .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   /* study notes are not design projects: a thin line before the first one */
-  .wheel .note-first a::before { content: ''; position: absolute; top: 1px; left: 0; right: 0; border-top: 1px solid var(--soft); }
+  .wheel .note-first a::before { content: ''; position: absolute; top: 1px; left: 0; right: var(--scale); border-top: 1px solid var(--soft); }
   @media (hover: hover) { .wheel a:hover .name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; } }
   @keyframes dial {
-    0%, 100% { opacity: 0; transform: scale(.72); }
-    12.5%, 87.5% { opacity: .16; transform: scale(.76); }
-    25%, 75% { opacity: .38; transform: scale(.82); }
-    37.5%, 62.5% { opacity: .7; transform: scale(.9); }
-    50% { opacity: 1; transform: none; }
+    0% { opacity: 0; transform: perspective(1400px) rotateX(-72deg); }
+    12.5% { opacity: .16; transform: perspective(1400px) rotateX(-54deg); }
+    25% { opacity: .38; transform: perspective(1400px) rotateX(-36deg); }
+    37.5% { opacity: .76; transform: perspective(1400px) rotateX(-18deg); }
+    50% { opacity: 1; transform: perspective(1400px) rotateX(0deg); }
+    62.5% { opacity: .76; transform: perspective(1400px) rotateX(18deg); }
+    75% { opacity: .38; transform: perspective(1400px) rotateX(36deg); }
+    87.5% { opacity: .16; transform: perspective(1400px) rotateX(54deg); }
+    100% { opacity: 0; transform: perspective(1400px) rotateX(72deg); }
   }
   @keyframes dial-still {
     0%, 100% { opacity: 0; }
     12.5%, 87.5% { opacity: .16; }
     25%, 75% { opacity: .38; }
-    37.5%, 62.5% { opacity: .7; }
+    37.5%, 62.5% { opacity: .76; }
     50% { opacity: 1; }
   }
+  @keyframes ticks { 0%, 100% { opacity: .1; } 50% { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .wheel a { animation-name: dial-still; } }
 
-  /* the screen: picture, one line, the button */
-  /* the picture takes the height left by the caption and the button (136px), at most the full width */
-  .screen { grid-area: dial / screen; display: flex; flex-direction: column; justify-content: center; min-height: 0; padding-block: 12px 20px; container-type: size; }
-  .frame { display: block; }
-  .shot { display: grid; width: min(100cqw, (100cqh - 136px) * 1.6); aspect-ratio: 16 / 10; }
-  .shot img { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .2s ease; }
+  /* The screen is a 1960s Italian television, drawn in CSS: a walnut cabinet, a glass with round
+     corners, a brass ring and a light reflection, the caption and the button on the lower panel
+     with two knobs, two thin legs. It takes all the room it can: the glass (16:10, like the
+     pictures) is as wide as the column allows, or as tall as the height allows once the cabinet
+     (--p round it), the lower panel (--c) and the legs (--f) are counted. Nothing in it changes
+     size from one project to the next. */
+  .screen { grid-area: screen; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 0; padding-block: 12px 20px; container-type: size; }
+  .tv { --p: 22px; --c: 80px; --f: 28px; --r: 26px;
+    --g: min(100cqw - 2 * var(--p), (100cqh - 2 * var(--p) - var(--c) - var(--f)) * 1.6);
+    position: relative; width: calc(var(--g) + 2 * var(--p)); margin-bottom: var(--f); padding: var(--p) var(--p) 0; border-radius: var(--r);
+    background: linear-gradient(180deg, rgb(255 255 255 / .08), transparent 28%, rgb(0 0 0 / .14)),
+      repeating-linear-gradient(96deg, rgb(255 255 255 / .025) 0 2px, transparent 2px 9px, rgb(0 0 0 / .05) 9px 11px, transparent 11px 23px),
+      #3E2B1F;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), inset 0 -2px 0 rgb(0 0 0 / .25), 0 22px 40px -22px rgb(42 31 23 / .55); }
+  /* two thin legs with brass feet */
+  .tv::before, .tv::after { content: ''; position: absolute; top: 100%; width: 7px; height: var(--f); border-radius: 0 0 2px 2px;
+    background: linear-gradient(transparent calc(100% - 5px), var(--brass) 0), #2E2017; pointer-events: none; }
+  .tv::before { left: 16%; transform: skewX(14deg); transform-origin: top; }
+  .tv::after { right: 16%; transform: skewX(-14deg); transform-origin: top; }
+  .glass { position: relative; display: block; width: var(--g); overflow: hidden; border-radius: 18px; background: #15100C;
+    box-shadow: 0 0 0 3px #1E150F, 0 0 0 5px #A8854A; -webkit-tap-highlight-color: transparent; }
+  /* the reflection on the glass and its darker edges */
+  .glass::after { content: ''; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(158deg, rgb(255 255 255 / .17) 0%, rgb(255 255 255 / .05) 24%, transparent 40%),
+      radial-gradient(125% 95% at 50% 50%, transparent 64%, rgb(0 0 0 / .26) 100%);
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / .5), inset 0 2px 12px rgb(0 0 0 / .45); }
+  .shot { display: grid; width: 100%; aspect-ratio: 16 / 10; }
+  /* the channel number in the corner, as televisions show it */
+  .osd { position: absolute; top: 14px; right: 16px; z-index: 2; padding: 5px 8px 4px; border-radius: 4px; background: rgb(21 16 12 / .74); color: var(--bg);
+    font-size: 15px; font-weight: 500; line-height: 1; letter-spacing: .08em; font-variant-numeric: tabular-nums; pointer-events: none; }
+  .shot img { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: contain; opacity: 0; outline: 0; }
   .shot img.ready { background: var(--panel); }
   .shot img.on { opacity: 1; }
-  .blurb { min-height: calc(2em * 1.45); margin-top: 16px; max-width: 62ch; font-size: 16px; line-height: 1.45; color: var(--soft); }
-  .open { display: inline-flex; align-items: center; justify-content: center; align-self: flex-start; min-width: 11.5em; min-height: 44px; margin-top: 10px; padding: 0 18px; background: var(--ink); color: var(--bg); font-weight: 500; text-decoration: none; }
+  /* Changing project is changing channel: a burst of static with horizontal lines (220 ms, see the
+     script), under which the picture changes. Opacity and position only. With reduced motion the
+     pictures just cross-fade (200 ms). */
+  .noise { position: absolute; inset: 0; z-index: 2; overflow: hidden; opacity: 0; pointer-events: none; will-change: opacity;
+    background: repeating-linear-gradient(180deg, rgb(0 0 0 / .42) 0 1px, transparent 1px 3px), #2A221C; }
+  .snow { position: absolute; inset: -40%; will-change: transform;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  @media (prefers-reduced-motion: reduce) { .shot img { transition: opacity .2s ease; } }
+  /* the lower panel: the caption (up to three lines), the button, two knobs */
+  .chin { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px 20px; height: var(--c); }
+  .blurb { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; max-width: 62ch; font-size: 15px; line-height: 1.4; color: #E6DACA; }
+  .open { display: inline-flex; align-items: center; justify-content: center; min-width: 11.5em; min-height: 44px; padding: 0 18px; border: 1px solid #B8955A; border-radius: 8px;
+    background: var(--accent); color: var(--bg); font-weight: 500; text-decoration: none; }
+  .tv :focus-visible { outline-color: var(--bg); }
+  .knobs { display: flex; align-items: center; gap: 12px; }
+  .knob { position: relative; width: 34px; height: 34px; border-radius: 50%;
+    background: radial-gradient(circle at 38% 32%, #5C4331, #26190F 72%);
+    box-shadow: 0 0 0 2px var(--brass), 0 3px 4px rgb(0 0 0 / .45), inset 0 1px 0 rgb(255 255 255 / .14); }
+  .knob::after { content: ''; position: absolute; top: 4px; left: calc(50% - 1px); width: 2px; height: 9px; border-radius: 1px; background: #D9C08A; }
+  .knob.ch { transition: transform .25s ease; }
+  .knob.vol { width: 24px; height: 24px; transform: rotate(-35deg); }
+  @media (prefers-reduced-motion: reduce) { .knob.ch { transition: none; } }
+  .knob.vol::after { top: 3px; height: 6px; }
 
   /* contacts, always in view (the strip itself is in style.css) */
   .strip { grid-area: strip; }
-  @media (prefers-reduced-motion: reduce) { .shot img { transition: none; } }
 
   /* Phone and tablet: the same in a column. Header, the short version of the sentence, the wheel
-     (the only part that scrolls), the screen at a fixed 42% of the height, the contacts strip
-     above the home indicator. dvh keeps it to the visible height while browser bars come and go. */
+     (the only part that scrolls), the television at a fixed 44% of the height (52% on tablets, which
+     have the width for a bigger one), the contacts strip above the home indicator. dvh keeps it to
+     the visible height while browser bars come and go. */
   @media (max-width: 899px) {
-    .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) 42dvh auto;
+    .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) var(--tv-h, 44dvh) auto;
       grid-template-areas: "top" "intro" "dial" "screen" "strip"; }
     .top { min-height: 52px; }
     .intro { max-width: none; padding-bottom: 6px; font-size: 15px; line-height: 1.35; color: var(--soft); }
     .intro .more { display: none; }
-    .dial { --h: 58px; }
+    .dial { --h: 58px; --scale: 32px; }
+    .wheel li::after { width: 20px; background-size: 16px 1px, 8px calc(var(--h) / 6); }
+    .wheel .ch-l { font-size: 10px; }
+    .wheel .ch-n { margin-top: 3px; font-size: 18px; }
     .wheel .cat { font-size: 12px; line-height: 16px; }
-    .wheel .name { font-size: 20px; line-height: 26px; }
-    .screen { grid-area: screen; justify-content: flex-start; padding-block: 12px 8px; border-top: 1px solid var(--line); }
-    .shot { width: min(100cqw, (100cqh - 112px) * 1.6); }
-    .blurb { min-height: calc(2em * 1.4); margin-top: 8px; font-size: 15px; line-height: 1.4; }
-    .open { min-height: 40px; margin-top: 6px; font-size: 16px; }
+    .wheel .name { font-size: clamp(18px, 5.1vw, 20px); line-height: 26px; }
+    /* the television keeps its cabinet, thinner, so the picture stays as large as it can */
+    .screen { justify-content: flex-start; padding-block: 12px 8px; }
+    .tv { --p: 10px; --c: 119px; --f: 10px; --r: 16px; }
+    .tv::before, .tv::after { width: 5px; }
+    .glass { border-radius: 10px; box-shadow: 0 0 0 2px #1E150F, 0 0 0 3px #A8854A; }
+    .osd { top: 8px; right: 9px; padding: 4px 6px 3px; font-size: 12px; }
+    /* the caption on top (up to three lines), the button always in the same place at the bottom */
+    .chin { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr) auto; align-items: start; gap: 6px 12px; padding: 8px 0 8px; }
+    .blurb { grid-column: 1 / -1; font-size: 14px; line-height: 1.38; }
+    .knobs { align-self: center; }
+    .open { justify-self: start; min-height: 40px; font-size: 16px; }
+    .knobs { gap: 10px; padding-right: 4px; }
+    .knob { width: 26px; height: 26px; }
+    .knob.vol { width: 19px; height: 19px; }
     .strip { padding-bottom: env(safe-area-inset-bottom); }
   }
   /* very short screens: the wheel needs the room more than the sentence does */
   @media (max-width: 899px) and (max-height: 600px) { .intro { display: none; } }
+  @media (min-width: 600px) and (max-width: 899px) { .app { --tv-h: 52dvh; } }
+  /* small computers and tablets on their side: a wider wheel, names that grow with the window */
+  @media (min-width: 900px) and (max-width: 1199px) {
+    .app { grid-template-columns: 38% minmax(0, 1fr); }
+    .wheel .name { font-size: calc(2vw - 2px); }
+  }
 </style>
 </head>
 <body>
@@ -123,11 +212,13 @@
 <h1 class="intro"><span lang="it" hidden>Progetto e realizzo app che rendono facili da leggere le cose complicate<span class="more">: buste paga, spesa pubblica, orari dei treni, dati di salute</span>.</span><span lang="en">I design and build apps that make complicated things easy to read<span class="more">: payslips, public spending, train times, health data</span>.</span></h1>
 
 <nav class="dial" aria-label="Projects" data-en-aria-label="Projects" data-it-aria-label="Progetti">
+  <span class="needle" aria-hidden="true"></span>
   <div class="wheel">
     <ul class="real">
       <li data-for="scontrino-stipendio" data-img="img/scontrino-stipendio"
         data-alt-en="Three screens of Scontrino dello Stipendio: choosing a job, where the money goes each month, and the payslip printed as a receipt."
         data-alt-it="Tre schermate di Scontrino dello Stipendio: la scelta del lavoro, dove vanno i soldi ogni mese e la busta paga stampata come uno scontrino."><a href="progetto.html#scontrino-stipendio">
+        <span class="ch"><span class="ch-l">CH</span> <span class="ch-n">01</span></span>
         <span class="cat">Civic tech</span>
         <span class="name">Scontrino dello Stipendio</span>
         <span class="desc"><span lang="it" hidden>La busta paga raccontata a storie: dove va ogni euro e cosa pagano le tasse.</span><span lang="en">The payslip told as stories: where every euro goes and what taxes pay for.</span></span>
@@ -135,6 +226,7 @@
       <li data-for="firenze-in-movimento" data-img="img/firenze-in-movimento"
         data-alt-en="Three screens of Firenze in movimento: the next buses at a stop, a train’s stops towards Pisa, and the map with routes, trains and bike lanes."
         data-alt-it="Tre schermate di Firenze in movimento: i prossimi bus a una fermata, le fermate di un treno verso Pisa e la mappa con percorsi, treni e ciclabili."><a href="progetto.html#firenze-in-movimento">
+        <span class="ch"><span class="ch-l">CH</span> <span class="ch-n">02</span></span>
         <span class="cat"><span lang="it" hidden>Utility personali</span><span lang="en">Personal utilities</span></span>
         <span class="name">Firenze in movimento</span>
         <span class="desc"><span lang="it" hidden>Bus in tempo reale, treni, ciclabili e percorsi di Firenze su un’unica mappa.</span><span lang="en">Live buses, trains, bike lanes and routes around Florence on a single map.</span></span>
@@ -142,6 +234,7 @@
       <li data-for="bustachiara" data-img="img/bustachiara"
         data-alt-en="Three screens of BustaChiara: the month’s net pay explained in three sentences, the payslip lines one by one, and the check of the figures read from the file."
         data-alt-it="Tre schermate di BustaChiara: il netto del mese spiegato in tre frasi, le voci della busta una per una e il controllo dei dati letti dal file."><a href="progetto.html#bustachiara">
+        <span class="ch"><span class="ch-l">CH</span> <span class="ch-n">03</span></span>
         <span class="cat">Civic tech</span>
         <span class="name">BustaChiara</span>
         <span class="desc"><span lang="it" hidden>Legge la tua busta paga e la spiega voce per voce. Il file resta sul dispositivo.</span><span lang="en">Reads your payslip and explains it line by line. The file stays on your device.</span></span>
@@ -149,6 +242,7 @@
       <li data-for="scontrino-stato" data-img="img/scontrino-stato"
         data-alt-en="Three screens of Scontrino dello Stato: where the money comes from, the chart of the years since 2001, and the State’s spending printed as a receipt."
         data-alt-it="Tre schermate di Scontrino dello Stato: da dove arrivano i soldi, il grafico degli anni dal 2001 e la spesa dello Stato stampata come uno scontrino."><a href="progetto.html#scontrino-stato">
+        <span class="ch"><span class="ch-l">CH</span> <span class="ch-n">04</span></span>
         <span class="cat">Civic tech</span>
         <span class="name">Scontrino dello Stato</span>
         <span class="desc"><span lang="it" hidden>La spesa pubblica italiana in un minuto, anno per anno dal 2001.</span><span lang="en">Italian public spending in one minute, year by year since 2001.</span></span>
@@ -156,6 +250,7 @@
       <li data-for="garmin-dashboard" data-img="img/garmin-dashboard"
         data-alt-en="Three screens of the Garmin Personal Dashboard with made-up data: fitness, sleep and HRV rings, night-time HRV and heart rate charts, and training load."
         data-alt-it="Tre schermate della Garmin Personal Dashboard con dati inventati: gli anelli di forma, sonno e HRV, i grafici di HRV notturna e battito, e il carico di allenamento."><a href="progetto.html#garmin-dashboard">
+        <span class="ch"><span class="ch-l">CH</span> <span class="ch-n">05</span></span>
         <span class="cat"><span lang="it" hidden>Utility personali</span><span lang="en">Personal utilities</span></span>
         <span class="name">Garmin Personal Dashboard</span>
         <span class="desc"><span lang="it" hidden>I dati del tuo orologio Garmin in una pagina, spiegati a parole semplici.</span><span lang="en">Your Garmin watch’s data on one page, explained in plain words.</span></span>
@@ -163,6 +258,7 @@
       <li data-for="budjet" data-img="img/budjet"
         data-alt-en="Three screens of BudJet with made-up expenses: the year’s overview, a month’s balance with a doughnut chart, and the list of expenses."
         data-alt-it="Tre schermate di BudJet con spese inventate: il riepilogo dell’anno, il saldo di un mese con il grafico ad anello e l’elenco delle spese."><a href="progetto.html#budjet">
+        <span class="ch"><span class="ch-l">CH</span> <span class="ch-n">06</span></span>
         <span class="cat"><span lang="it" hidden>Utility personali</span><span lang="en">Personal utilities</span></span>
         <span class="name">BudJet</span>
         <span class="desc"><span lang="it" hidden>Un budget in tre gruppi: essenziali, extra, risparmio. Senza account né pubblicità.</span><span lang="en">A budget in three groups: essentials, extras, savings. No account, no ads.</span></span>
@@ -170,6 +266,7 @@
       <li data-for="loya" data-img="img/loya"
         data-alt-en="Three screens of Loya: the wallet with cards and tickets, a loyalty card’s barcode, and the form to add a new card."
         data-alt-it="Tre schermate di Loya: il portafoglio con carte e biglietti, il codice a barre di una carta fedeltà e il modulo per aggiungere una carta."><a href="progetto.html#loya">
+        <span class="ch"><span class="ch-l">CH</span> <span class="ch-n">07</span></span>
         <span class="cat"><span lang="it" hidden>Utility personali</span><span lang="en">Personal utilities</span></span>
         <span class="name">Loya</span>
         <span class="desc"><span lang="it" hidden>Carte fedeltà, biglietti e codici in un unico portafoglio sul telefono.</span><span lang="en">Loyalty cards, tickets and codes in a single wallet on your phone.</span></span>
@@ -177,6 +274,7 @@
       <li data-for="gelatonutriente" data-img="img/gelatonutriente"
         data-alt-en="Three screens of GelatoNutriente: a day’s meal plan with calories and macronutrients, the panel to swap a food, and the meals of the day."
         data-alt-it="Tre schermate di GelatoNutriente: il piano di una giornata con calorie e macronutrienti, il pannello per sostituire un alimento e i pasti del giorno."><a href="progetto.html#gelatonutriente">
+        <span class="ch"><span class="ch-l">CH</span> <span class="ch-n">08</span></span>
         <span class="cat"><span lang="it" hidden>Software verticale</span><span lang="en">Vertical software</span></span>
         <span class="name">GelatoNutriente</span>
         <span class="desc"><span lang="it" hidden>Per nutrizionisti: prepara i piani alimentari e mostra come calcola il fabbisogno.</span><span lang="en">For nutritionists: it builds meal plans and shows how it works out energy needs.</span></span>
@@ -184,6 +282,7 @@
       <li class="note-first" data-for="happiness-in-leadership" data-img="img/happiness-in-leadership-{lang}" data-kind="study"
         data-alt-en="Opening screen of the Happiness in Leadership summary: the title, Managing Happiness, and a course by Arthur C. Brooks, HarvardX."
         data-alt-it="Schermata d’apertura del riassunto Happiness in Leadership: il titolo, Managing Happiness e il corso di Arthur C. Brooks, HarvardX."><a href="https://marvinbonazzo.github.io/happiness-in-leadership/#en" data-it-href="https://marvinbonazzo.github.io/happiness-in-leadership/#it" data-en-href="https://marvinbonazzo.github.io/happiness-in-leadership/#en">
+        <span class="ch"><span class="ch-l">CH</span> <span class="ch-n">09</span></span>
         <span class="cat"><span lang="it" hidden>Appunti di studio</span><span lang="en">Study notes</span></span>
         <span class="name">Happiness in Leadership</span>
         <span class="desc"><span lang="it" hidden>Il corso HarvardX di Arthur C. Brooks, riassunto in una pagina interattiva con fumetto.</span><span lang="en">Arthur C. Brooks’s HarvardX course, summarized in an interactive page with a comic.</span></span>
@@ -191,6 +290,7 @@
       <li data-for="lean-six-sigma-black-belt" data-img="img/lean-six-sigma-black-belt-{lang}" data-kind="study"
         data-alt-en="Opening screen of the Lean Six Sigma Black Belt summary: the title and a line on processes and people in hospitality."
         data-alt-it="Schermata d’apertura del riassunto Lean Six Sigma Black Belt: il titolo e il sottotitolo Processi e persone, visti dall’hospitality."><a href="https://marvinbonazzo.github.io/lean-six-sigma-black-belt/#en" data-it-href="https://marvinbonazzo.github.io/lean-six-sigma-black-belt/#it" data-en-href="https://marvinbonazzo.github.io/lean-six-sigma-black-belt/#en">
+        <span class="ch"><span class="ch-l">CH</span> <span class="ch-n">10</span></span>
         <span class="cat"><span lang="it" hidden>Appunti di studio</span><span lang="en">Study notes</span></span>
         <span class="name">Lean Six Sigma Black Belt</span>
         <span class="desc"><span lang="it" hidden>Il metodo spiegato con esempi presi dall’hospitality, in una pagina interattiva con fumetto.</span><span lang="en">The method explained with examples from hospitality, in an interactive page with a comic.</span></span>
@@ -203,20 +303,24 @@
      (see the script), so picture, caption, button and address always change together. The first
      project is written here too, so its picture starts loading at once. -->
 <div class="screen">
-  <a class="frame" href="progetto.html#scontrino-stipendio" tabindex="-1"><span class="shot">
-    <img class="layer on" src="img/scontrino-stipendio.webp" srcset="img/scontrino-stipendio-640.webp 640w, img/scontrino-stipendio-960.webp 960w, img/scontrino-stipendio.webp 1280w"
-      sizes="(min-width: 900px) min(calc((min(100vw, 1480px) - 80px) * .58), calc((100vh - 414px) * 1.6)), min(calc(100vw - 40px), calc((42vh - 132px) * 1.6))" width="1280" height="800" fetchpriority="high" decoding="async" alt="Three screens of Scontrino dello Stipendio: choosing a job, where the money goes each month, and the payslip printed as a receipt.">
-    <img class="layer" decoding="async" sizes="(min-width: 900px) min(calc((min(100vw, 1480px) - 80px) * .58), calc((100vh - 414px) * 1.6)), min(calc(100vw - 40px), calc((42vh - 132px) * 1.6))" width="1280" height="800" alt="">
-  </span></a>
-  <p class="blurb" aria-hidden="true"><span lang="it" hidden>La busta paga raccontata a storie: dove va ogni euro e cosa pagano le tasse.</span><span lang="en">The payslip told as stories: where every euro goes and what taxes pay for.</span></p>
+  <div class="tv">
+    <a class="frame glass" href="progetto.html#scontrino-stipendio" tabindex="-1"><span class="shot">
+      <img class="layer on" src="img/scontrino-stipendio.webp" srcset="img/scontrino-stipendio-640.webp 640w, img/scontrino-stipendio-960.webp 960w, img/scontrino-stipendio.webp 1280w"
+        sizes="(min-width: 1200px) min(calc((min(100vw, 1760px) - 80px) * .65 - 44px), calc((100vh - 312px) * 1.6)), (min-width: 900px) min(calc((100vw - 80px) * .59 - 44px), calc((100vh - 312px) * 1.6)), (min-width: 600px) min(calc(100vw - 60px), calc((52vh - 169px) * 1.6)), min(calc(100vw - 60px), calc((44vh - 169px) * 1.6))" width="1280" height="800" fetchpriority="high" decoding="async" alt="Three screens of Scontrino dello Stipendio: choosing a job, where the money goes each month, and the payslip printed as a receipt.">
+      <img class="layer" decoding="async" sizes="(min-width: 1200px) min(calc((min(100vw, 1760px) - 80px) * .65 - 44px), calc((100vh - 312px) * 1.6)), (min-width: 900px) min(calc((100vw - 80px) * .59 - 44px), calc((100vh - 312px) * 1.6)), (min-width: 600px) min(calc(100vw - 60px), calc((52vh - 169px) * 1.6)), min(calc(100vw - 60px), calc((44vh - 169px) * 1.6))" width="1280" height="800" alt="">
+    </span><span class="noise" aria-hidden="true"><span class="snow"></span></span><span class="osd" aria-hidden="true">CH 01</span></a>
+    <div class="chin">
+      <p class="blurb" aria-hidden="true"><span lang="it" hidden>La busta paga raccontata a storie: dove va ogni euro e cosa pagano le tasse.</span><span lang="en">The payslip told as stories: where every euro goes and what taxes pay for.</span></p>
+      <a class="open" href="progetto.html#scontrino-stipendio"><span class="go"><span lang="it" hidden>Apri il progetto</span><span lang="en">Open the project</span></span><span class="sr-only who">: Scontrino dello Stipendio</span></a>
+      <span class="knobs" aria-hidden="true"><span class="knob ch"></span><span class="knob vol"></span></span>
+    </div>
+  </div>
   <p class="sr-only" aria-live="polite"></p>
-  <a class="open" href="progetto.html#scontrino-stipendio"><span class="go"><span lang="it" hidden>Apri il progetto</span><span lang="en">Open the project</span></span><span class="sr-only who">: Scontrino dello Stipendio</span></a>
 </div>
 
 <footer class="strip" id="contact">
-  <p class="say"><span lang="it" hidden>Collaboro con associazioni e realtà non profit che vogliono rendere più chiare le proprie informazioni. Scrivimi.</span><span lang="en">I work with associations and non-profits that want to make their information clearer. Write to me.</span></p>
-  <a class="js-mail mail" href="#contact" data-u="nivramyaraloirra" data-d="moc.liamg"><span lang="it" hidden>Attiva JavaScript per vedere l’email</span><span lang="en">Turn on JavaScript to see the email</span></a>
-  <a class="js-mail mail-short" href="#contact" data-keep data-u="nivramyaraloirra" data-d="moc.liamg"><span lang="it" hidden>Lavori in una non profit? Scrivimi</span><span lang="en">Work at a non-profit? Write to me</span></a>
+  <span class="me">Marvin</span><span class="dot" aria-hidden="true">·</span>
+  <a class="js-mail mail" href="#contact" data-u="nivramyaraloirra" data-d="moc.liamg"><span lang="it" hidden>Attiva JavaScript per vedere l’email</span><span lang="en">Turn on JavaScript to see the email</span></a><span class="dot" aria-hidden="true">·</span>
   <a class="gh" href="https://github.com/MarvinBonazzo">GitHub</a>
 </footer>
 </div>
@@ -258,7 +362,7 @@
 
   const scrollFx = CSS.supports('animation-timeline: --a') && CSS.supports('view-timeline-name: --a');
   if (!scrollFx) wheel.classList.add('js-fx');
-  const fade = [1, .7, .38, .16, 0], size = [1, .9, .82, .76, .72];
+  const fade = [1, .76, .38, .16, 0], tilt = [0, 18, 36, 54, 72];
   const lerp = (t, d) => { const i = Math.min(3, Math.floor(d)); return t[i] + (t[i + 1] - t[i]) * Math.min(1, d - i); };
   const paint = () => {
     if (scrollFx) return;
@@ -266,7 +370,7 @@
     for (let k = Math.max(0, Math.floor(c) - 8); k <= Math.min(items.length - 1, Math.ceil(c) + 8); k++) {
       const d = Math.min(4, Math.abs(k - c)), a = items[k].firstElementChild;
       a.style.opacity = lerp(fade, d);
-      a.style.transform = still.matches ? '' : `scale(${lerp(size, d)})`;
+      a.style.transform = still.matches ? '' : `perspective(1400px) rotateX(${(k < c ? 1 : -1) * lerp(tilt, d)}deg)`;
     }
   };
   // move by whole lists: the same picture, other copies
@@ -283,25 +387,37 @@
       srcset: `${pic}-640.webp 640w, ${pic}-960.webp 960w, ${pic}.webp 1280w`,
       alt: li.getAttribute(`data-alt-${l}`),
       name: li.querySelector('.name').textContent,
+      ch: 'CH ' + String(i + 1).padStart(2, '0'),
+      turn: i * 36,
       caption: li.querySelector(`.desc [lang="${l}"]`).textContent.trim(),
       go: words[l][li.dataset.kind === 'study' ? 'summary' : 'project']
     };
   };
 
-  // Two picture layers: the new picture loads and decodes in the back one, then it fades in
-  // (200 ms) and the caption, button, address and alt text change in the same moment. When the
-  // wheel has stopped, the project is also announced to screen readers (aria-live).
+  // Two picture layers: the new picture loads and decodes in the back one, then the channel changes:
+  // a burst of static (220 ms) and, under it, the picture, caption, button, address and alt text
+  // all change in the same moment. With reduced motion the pictures cross-fade instead (200 ms).
+  // When the wheel has stopped, the project is also announced to screen readers (aria-live).
   const screen = document.querySelector('.screen');
   const layers = [...screen.querySelectorAll('.shot img')];
   const frame = screen.querySelector('.frame'), open = screen.querySelector('.open');
   const blurb = screen.querySelector('.blurb'), go = screen.querySelector('.go'), who = screen.querySelector('.who');
   const live = screen.querySelector('[aria-live]');
+  const osd = screen.querySelector('.osd'), knob = screen.querySelector('.knob.ch');
+  const noise = screen.querySelector('.noise'), snow = screen.querySelector('.snow'), shotBox = screen.querySelector('.shot');
+  const tune = () => {
+    noise.animate([{ opacity: 0 }, { opacity: .92, offset: .3 }, { opacity: .7, offset: .65 }, { opacity: 0 }], { duration: 220 });
+    snow.animate([{ transform: 'translate(0, 0)' }, { transform: 'translate(-21%, 9%)' }, { transform: 'translate(11%, -16%)' }, { transform: 'translate(-9%, -5%)' }, { transform: 'translate(16%, 12%)' }], { duration: 220, easing: 'steps(6)' });
+    shotBox.animate([{ transform: 'none' }, { transform: 'translateY(-3%)', offset: .4 }, { transform: 'translateY(1.5%)', offset: .7 }, { transform: 'none' }], { duration: 220 });
+  };
   let front = 0, drawn = 0, shown = '', said = '';
   const text = (d, say) => {
     frame.href = open.href = d.href;
     blurb.textContent = d.caption;
     go.textContent = d.go;
     who.textContent = ': ' + d.name;
+    osd.textContent = d.ch;
+    knob.style.transform = `rotate(${d.turn}deg)`;
     layers[front].alt = d.alt;
     if (say && said !== d.name + d.caption) { said = d.name + d.caption; live.textContent = `${d.name}. ${d.caption}`; }
   };
@@ -343,13 +459,20 @@
     back.sizes = sizes;
     back.srcset = d.srcset;
     back.src = d.src;
-    const swap = () => {
+    const flip = () => {
       if (n !== drawn) return;
       back.classList.add('on');
       now.classList.remove('on');
       now.alt = '';
       front = 1 - front;
       text(d, say);
+    };
+    // the new picture shows at the peak of the static
+    const swap = () => {
+      if (n !== drawn) return;
+      if (still.matches || !noise.animate) { flip(); return; }
+      tune();
+      setTimeout(flip, 70);
     };
     (back.decode ? back.decode() : Promise.reject()).then(swap, () => {
       if (back.complete) swap(); else back.addEventListener('load', swap, { once: true });
@@ -367,6 +490,7 @@
   const choose = (i, now) => {
     if (i !== active) {
       active = i;
+      items.forEach((li, k) => li.classList.toggle('on', index(k) === i));
       rows.forEach((li, j) => {
         const a = li.firstElementChild;
         a.tabIndex = j === i ? 0 : -1;
@@ -413,8 +537,8 @@
   }, { passive: true });
   if (hasEnd) wheel.addEventListener('scrollend', settle);
   // never move the list under a finger; a touch that didn't scroll still settles
-  wheel.addEventListener('touchstart', () => { touching = true; aim = null; }, { passive: true });
-  wheel.addEventListener('wheel', () => { aim = null; }, { passive: true });
+  wheel.addEventListener('touchstart', () => { stopSpin(); free(false); touching = true; aim = null; }, { passive: true });
+  wheel.addEventListener('wheel', () => { stopSpin(); free(false); aim = null; }, { passive: true });
   const lift = () => { touching = false; clearTimeout(endTimer); endTimer = setTimeout(settle, 160); };
   addEventListener('touchend', lift, { passive: true });
   addEventListener('touchcancel', lift, { passive: true });
@@ -455,6 +579,98 @@
       location.href = rows[active].firstElementChild.href;
     }
   });
+
+  // Turning the wheel from anywhere on the page: a vertical swipe outside the list (on the
+  // television too) drags it under the finger and, on release, carries on with the momentum and
+  // stops on the nearest project; the mouse wheel or the trackpad outside the list moves it a
+  // project at a time. The page itself never scrolls. A tap is still a tap: it opens the
+  // television's project or presses the button; after a swipe the click that may follow is ignored.
+  // While the script moves the list it switches the snapping off and lands exactly on a project.
+  const free = on => wheel.classList.toggle('free', on);
+  let spin = 0, run = null, dragged = -1e9;
+  const stopSpin = () => { if (spin) cancelAnimationFrame(spin); spin = 0; run = null; };
+  const speed = now => {   // the current speed of a turn the script is making, in px per ms
+    if (!run) return 0;
+    const t = Math.min(1, (now - run.t0) / run.T);
+    return run.D * 3 * (1 - t) ** 2 / run.T;
+  };
+  const land = () => { spin = 0; run = null; free(false); settle(); };
+  // Turn to position k, starting at speed v (px per ms) so a fling or a second wheel step carries
+  // on smoothly: ease-out, between 0.2 and 0.8 s. With reduced motion it jumps.
+  const spinTo = (k, v = 0) => {
+    stopSpin();
+    const lists = MID - Math.floor(k / N);   // keep the target in the real list: a whole number of lists, invisible
+    if (lists) { shift(lists); k += lists * N; }
+    aim = k; moved = true; free(true);
+    const from = wheel.scrollTop, D = posOf(k) - from;
+    if (still.matches || Math.abs(D) < 1) { wheel.scrollTop = posOf(k); land(); return; }
+    const T = v && Math.sign(v) === Math.sign(D) ? Math.max(200, Math.min(800, 3 * Math.abs(D / v))) : 320;
+    run = { from, D, T, t0: performance.now() };
+    const tick = now => {
+      const t = Math.min(1, (now - run.t0) / T);
+      wheel.scrollTop = from + D * (1 - (1 - t) ** 3);
+      if (t < 1) spin = requestAnimationFrame(tick); else land();
+    };
+    spin = requestAnimationFrame(tick);
+  };
+  const turn = dir => {
+    const now = performance.now(), v = speed(now);
+    spinTo((spin || aim !== null ? aim : at()) + dir, v);
+  };
+
+  let drag = null;
+  const zoomed = () => window.visualViewport && visualViewport.scale > 1.01;   // then the finger pans the zoomed page
+  addEventListener('touchstart', e => {
+    if (wheel.contains(e.target) || e.touches.length !== 1 || zoomed()) { drag = null; return; }
+    const t = e.touches[0];
+    drag = { x0: t.clientX, y0: t.clientY, y: t.clientY, on: false, trail: [{ y: t.clientY, t: e.timeStamp }] };
+  }, { passive: true });
+  addEventListener('touchmove', e => {
+    if (!drag) return;
+    if (e.touches.length !== 1) { release(e); return; }
+    if (e.cancelable) e.preventDefault();   // no page scroll, no bounce
+    const t = e.touches[0];
+    if (!drag.on) {
+      const dx = t.clientX - drag.x0, dy = t.clientY - drag.y0;
+      if (Math.abs(dy) < 8 || Math.abs(dy) < Math.abs(dx)) return;
+      drag.on = true; drag.y = t.clientY;
+      stopSpin(); aim = null; touching = true; free(true);
+      shift(MID - Math.floor(at() / N));
+    }
+    wheel.scrollTop -= t.clientY - drag.y;
+    drag.y = t.clientY;
+    drag.trail.push({ y: t.clientY, t: e.timeStamp });
+    while (drag.trail.length > 2 && e.timeStamp - drag.trail[0].t > 100) drag.trail.shift();
+  }, { passive: false });
+  const release = e => {
+    const d = drag;
+    drag = null;
+    if (!d || !d.on) return;
+    touching = false;
+    dragged = performance.now();
+    // the finger's speed over its last 100 ms (none if it stopped before lifting)
+    const a = d.trail[0], b = d.trail[d.trail.length - 1];
+    const v = e.timeStamp - b.t > 80 || b.t === a.t ? 0 : -(b.y - a.y) / (b.t - a.t);
+    const reach = wheel.scrollTop + v * 300;   // where the momentum would carry it
+    spinTo(Math.round((reach + P / 2 - tops[0] - H / 2) / H), v);
+  };
+  addEventListener('touchend', release, { passive: true });
+  addEventListener('touchcancel', release, { passive: true });
+  addEventListener('click', e => { if (performance.now() - dragged < 400) { e.preventDefault(); e.stopPropagation(); } }, true);
+
+  // the mouse wheel: one notch, one project; a trackpad's small steps add up to one project each
+  let acc = 0, accT = 0;
+  addEventListener('wheel', e => {
+    if (wheel.contains(e.target) || e.ctrlKey) return;   // ctrl: the trackpad's pinch to zoom
+    e.preventDefault();
+    const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? P : 1);
+    if (Math.abs(e.deltaX) > Math.abs(dy) || !dy) return;
+    if (Math.abs(dy) >= 50) { acc = 0; turn(Math.sign(dy)); return; }
+    if (e.timeStamp - accT > 200) acc = 0;
+    accT = e.timeStamp;
+    acc += dy;
+    if (Math.abs(acc) >= H * .8) { const dir = Math.sign(acc); acc = 0; turn(dir); }
+  }, { passive: false });
 
   const fromHash = () => rows.findIndex(li => '#' + li.dataset.for === decodeURIComponent(location.hash));
   addEventListener('hashchange', () => {
