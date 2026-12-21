@@ -305,8 +305,9 @@
   .at-about .about, .turning .about, .turning .front, .turning .wall { visibility: visible; }
   .turning .front, .turning .about, .turning .wall { will-change: transform, opacity; pointer-events: none; }
   .turning .top, .turning .strip { position: relative; z-index: 5; }
-  .wall { display: grid; place-items: end center; }
-  .wall svg { height: 88%; max-width: 100%; }
+  /* the wall is wider than the window, the script says how much */
+  .wall svg { display: block; width: 100%; height: 97%; overflow: visible; }
+  @media (max-width: 899px) and (max-aspect-ratio: 1/1) { .wall .wide { display: none; } }
   .at-about .strip .turn { color: var(--ink); }
   /* he waves as soon as you look at him, then every seven seconds: the arm goes up from his knee,
      the hand swings three times, the head tilts */
@@ -314,13 +315,43 @@
   .arm { transform-origin: 200px 198px; transform: rotate(38deg); }
   .fore { transform-origin: 264px 198px; transform: rotate(92deg); }
   .head { transform-origin: 200px 170px; }
-  .at-about .arm { animation: arm 7s .15s ease-in-out infinite; }
-  .at-about .fore { animation: fore 7s .15s ease-in-out infinite; }
-  .at-about .head { animation: nod 7s .15s ease-in-out infinite; }
+  .me, .sofa, .hair, .shades, .larm, .leg-l, .leg-r { transform-box: view-box; }
+  .me, .sofa { transform-origin: 200px 398px; } .hair { transform-origin: 200px 98px; } .shades { transform-origin: 200px 128px; }
+  .larm { transform-origin: 200px 198px; } .leg-l, .leg-r { transform-origin: 200px 298px; }
+  .at-about .man:not(.busy) .arm { animation: arm 7s var(--wait) ease-in-out infinite; }
+  .at-about .man:not(.busy) .fore { animation: fore 7s var(--wait) ease-in-out infinite; }
+  .at-about .man:not(.busy) .head { animation: nod 7s var(--wait) ease-in-out infinite; }
   @keyframes arm { 0%, 29%, 100% { transform: rotate(38deg); } 6%, 23% { transform: rotate(-20deg); } }
   @keyframes fore { 0%, 29%, 100% { transform: rotate(92deg); } 6% { transform: rotate(-44deg); } 9%, 15%, 21% { transform: rotate(-16deg); } 12%, 18% { transform: rotate(-64deg); } 23% { transform: rotate(-44deg); } }
   @keyframes nod { 0%, 29%, 100% { transform: rotate(0deg); } 8%, 21% { transform: rotate(-6deg); } }
-  @media (prefers-reduced-motion: reduce) { .at-about .arm { animation: none; transform: rotate(-20deg); } .at-about .fore { animation: none; transform: rotate(-44deg); } .at-about .head { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .at-about .man .arm { animation: none !important; transform: rotate(-20deg); } .at-about .man .fore { animation: none !important; transform: rotate(-44deg); } .at-about .man .head { animation: none !important; } }
+  /* Poke him: a face or a tickle, depending on where. .doodle is the small drawing left where you
+     pressed (a feather, a bolt, a finger...); what it does to him, he says in the bubble (.says). */
+  .man { --wait: .15s; --l1: #FF8A2B; --l2: #FF3D8B; --l3: #6A4BFF; cursor: pointer; }
+  .man[data-lens="1"] { --l1: #22D3C5; --l2: #2F8BFF; --l3: #5B3BE0; } .man[data-lens="2"] { --l1: #FFE14A; --l2: #FF8A2B; --l3: #E5383B; } .man[data-lens="3"] { --l1: #E9F7FF; --l2: #8FD3FF; --l3: #2E5F8A; }
+  .m { display: none; }
+  [data-face="smile"] .smile, [data-face="laugh"] .laugh, [data-face="tongue"] .tongue, [data-face="grr"] .grr, [data-face="puff"] .puff, [data-face="ooh"] .ooh { display: inline; }
+  .about { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .seat { -webkit-user-select: none; user-select: none; }
+  .poke, .says { position: absolute; right: 64%; top: 13%; padding: 9px 14px; border-radius: 14px; background: var(--ink); color: var(--bg); font-size: 15px; font-weight: 500; line-height: 1.2; white-space: nowrap; }
+  .poke { min-height: 44px; opacity: 0; transition: opacity .3s ease; }
+  .poke::after, .says::after { content: ''; position: absolute; right: -9px; top: 50%; border: 7px solid transparent; border-right: 0; border-left: 10px solid var(--ink); transform: translateY(-50%); }
+  .at-about .poke { opacity: 1; animation: appear .5s 1.5s ease-out backwards; }
+  .poked .poke.poke:not(:focus-visible) { opacity: 0; pointer-events: none; }
+  .says { font-size: 17px; pointer-events: none; transform-origin: 100% 50%; animation: pop .3s cubic-bezier(.3, 1.5, .5, 1) both; }
+  .says:empty { display: none; }
+  .doodle { --d: 100px; position: absolute; z-index: 3; width: 0; height: 0; pointer-events: none; animation: doodle-out 1.6s linear forwards; }
+  .doodle svg { position: absolute; left: calc(var(--d) / -2); top: calc(var(--d) / -2); width: var(--d); height: var(--d); overflow: visible; fill: none; stroke: #2A1712; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .doodle .ring { stroke: #C8F31D; animation: ring .6s ease-out both; }
+  .doodle .ic { animation: pop .4s cubic-bezier(.3, 1.6, .5, 1) both; }
+  .doodle .ic.feather { animation: tickle .3s ease-in-out 5 alternate both; }
+  .doodle .ic.finger { animation: prod .35s ease-in-out 2 alternate both; }
+  @keyframes doodle-out { 0%, 82% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes ring { from { opacity: 1; transform: scale(.3); } to { opacity: 0; transform: scale(2.6); } }
+  @keyframes pop { from { transform: scale(.2); } to { transform: none; } }
+  @keyframes tickle { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
+  @keyframes prod { from { transform: translate(14px, 18px); } to { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .doodle .ic.ic, .doodle .ring, .says, .at-about .poke { animation: none; } .poke { transition: none; } }
   /* phones held upright: he sits above, the words below */
   @media (max-width: 899px) and (max-aspect-ratio: 1/1) {
     .about { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 40fr) minmax(0, 60fr); row-gap: 14px; }
@@ -328,6 +359,9 @@
     .about h2 { font-size: clamp(34px, min(11.4vw, 6.4vh), 84px); }
     .back-tv { margin-top: 18px; }
     .seat { grid-row: 1; align-self: stretch; aspect-ratio: auto; }
+    .poke, .says { right: calc(50% + 10px + 5vh); top: 9%; padding: 7px 11px; font-size: 14px; }
+    .poke { max-width: 104px; white-space: normal; text-align: left; }
+    .doodle { --d: 72px; }
   }
   /* phones on their side */
   @media (max-height: 480px) and (min-aspect-ratio: 1/1) { .about h2 { font-size: clamp(28px, 10.5vh, 44px); } .back-tv { min-height: 44px; margin-top: 14px; } }
@@ -532,36 +566,45 @@
 
 </div>
 
-<!-- the wall you pass while turning: a lamp, Florence in a frame, a plant -->
-<div class="wall" aria-hidden="true"><svg viewBox="0 0 900 560" fill="none" stroke-linecap="round" stroke-linejoin="round">
-  <circle cx="110" cy="150" r="150" fill="url(#glow)"/><path d="M110 170V540M70 544h80" stroke="#1C1511" stroke-width="9"/><path d="M76 88h68l28 84H48z" fill="#E0B072"/>
-  <rect x="270" y="80" width="360" height="236" rx="6" fill="#4A3528" stroke="#C9A45C" stroke-width="10"/>
-  <g stroke="#F3EAD9" stroke-width="5"><path d="M300 284h300"/><path d="M420 284v-58h112v58M426 226c4-46 26-72 50-80 24 8 46 34 50 80M476 146v-24M468 122h16M476 122v-10M452 222c2-34 10-56 24-74M500 222c-2-34-10-56-24-74"/><path d="M356 284V152h38v132M356 184h38M356 218h38M356 252h38M352 152h46"/><path d="M322 284v-30h34M532 284v-34h42v34"/></g>
-  <path d="M752 540l-14-84h92l-14 84z" fill="#B5622E"/><g stroke="#8E9B62" stroke-width="10"><path d="M784 456c0-60-6-110-40-160M784 456c0-70 10-130 44-176M784 456c-6-46-34-80-72-92M784 456c8-44 32-74 70-86M784 456V250"/></g>
-</svg></div>
+<!-- the wall you pass while turning: a big window on Florence (Palazzo Vecchio, Giotto's bell tower,
+     Brunelleschi's dome), a desk with a laptop and a full-face helmet, running shoes, a plant -->
+<div class="wall" aria-hidden="true"><svg viewBox="0 0 900 600" preserveAspectRatio="xMidYMax meet" fill="none" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="sky" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#8FB9C6"/><stop offset=".38" stop-color="#F3DDB4"/><stop offset=".66" stop-color="#F2AE72"/></linearGradient><clipPath id="pane"><path d="M0 0H560V330H0z"/></clipPath><linearGradient id="visor" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#3B2A55"/><stop offset=".55" stop-color="#1C1511"/><stop offset="1" stop-color="#FF8A2B"/></linearGradient></defs><ellipse cx="450" cy="215" rx="470" ry="300" fill="url(#glow)"/><g class="wide"><circle cx="-190" cy="196" r="170" fill="url(#glow)"/><path d="M-190 214V584M-232 588h84" stroke="#1C1511" stroke-width="9"/><path d="M-226 126h72l30 90h-132z" fill="#E0B072"/><path fill="#E0B072" d="M1044 237h13v63h-13z"/><path fill="#E0B072" d="M1059 248h17v52h-17z"/><path fill="#B5622E" d="M1078 228h12v72h-12z"/><path fill="#7E8C5B" d="M1092 237h10v63h-10z"/><path fill="#B5622E" d="M1104 231h15v69h-15z"/><path fill="#7E8C5B" d="M1121 242h9v58h-9z"/><path fill="#E0B072" d="M1132 243h15v57h-15z"/><path fill="#8F3B22" d="M1149 229h11v71h-11z"/><path fill="#E0B072" d="M1162 248h11v52h-11z"/><path fill="#E0B072" d="M1044 343h12v57h-12z"/><path fill="#8F3B22" d="M1058 342h14v58h-14z"/><path fill="#5E7F86" d="M1074 343h12v57h-12z"/><path fill="#B5622E" d="M1088 339h15v61h-15z"/><path fill="#C9A45C" d="M1105 344h11v56h-11z"/><path fill="#8F3B22" d="M1132 329h13v71h-13z"/><path fill="#C9A45C" d="M1161 346h14v54h-14z"/><path fill="#5E7F86" d="M1177 333h13v67h-13z"/><path fill="#5E7F86" d="M1044 433h16v67h-16z"/><path fill="#5E7F86" d="M1062 448h13v52h-13z"/><path fill="#8F3B22" d="M1077 448h15v52h-15z"/><path fill="#8F3B22" d="M1094 436h14v64h-14z"/><path fill="#5E7F86" d="M1110 447h16v53h-16z"/><path fill="#E0B072" d="M1128 445h12v55h-12z"/><path fill="#8F3B22" d="M1142 437h16v63h-16z"/><path fill="#E0B072" d="M1160 440h17v60h-17z"/><path fill="#B5622E" d="M1179 439h14v61h-14z"/><path stroke="#7A4A2B" stroke-width="10" d="M1030 212V588M1206 212V588M1030 212h176M1030 306h176M1030 406h176M1030 506h176"/></g><g transform="translate(170 26)"><g clip-path="url(#pane)"><path fill="url(#sky)" d="M0 0H560V330H0z"/><circle cx="432" cy="104" r="20" fill="#FFF3D6"/><circle cx="432" cy="104" r="44" fill="#FFF3D6" opacity=".28"/><path fill="#FFF6E3" opacity=".6" d="M104 42h64a7 7 0 0 0 0-14h-8a16 16 0 0 0-31-3 12 12 0 0 0-25 17zM398 58h70a6 6 0 0 0 0-12h-12a13 13 0 0 0-25-3 10 10 0 0 0-33 15z"/><path fill="#B9A98A" d="M0 206C70 166 130 176 190 196 260 176 330 156 400 168 460 150 520 156 560 172V330H0z"/><path fill="#93996B" d="M0 232C60 206 110 214 170 224 260 212 380 214 430 200 480 186 530 192 560 202V330H0z"/><path fill="#4E6243" d="M486 208c-7 0-7-20 0-40 7 20 7 40 0 40zM500 210c-6 0-6-17 0-34 6 17 6 34 0 34zM514 208c-7 0-7-22 0-44 7 22 7 44 0 44zM540 212c-7 0-7-21 0-42 7 21 7 42 0 42zM16 238c-6 0-6-17 0-34 6 17 6 34 0 34z"/><path fill="#B98A55" d="M28 196h56v70H28z"/><path fill="#C99B63" d="M46 116h16v82H46zM42 104h24v16H42zM49 88h10v16H49z"/><path fill="#8F6236" d="M54 74l7 14H47zM28 196h56v7H28z"/><path fill="#C99B63" d="M28 190h6v7h-6zM40 190h6v7h-6zM52 190h6v7h-6zM64 190h6v7h-6zM76 190h8v7h-8zM42 100h5v5h-5zM52 100h5v5h-5zM61 100h5v5h-5z"/><path stroke="#6B4630" stroke-width="3" d="M40 218v8M56 218v8M72 218v8M54 140v7"/><path fill="#F4E8D0" d="M118 88h32v170h-32z"/><path fill="#E3D2B2" d="M140 88h10v170h-10z"/><path fill="#FBF3E2" d="M112 78h44v11h-44z"/><path fill="#C2603A" d="M116 72h36l4 6h-44z"/><path stroke="#7E9A7C" stroke-width="2.4" d="M118 122h32M118 156h32M118 186h32M118 212h32"/><path stroke="#D08E78" stroke-width="1.6" d="M118 126h32M118 160h32M118 190h32M118 216h32"/><path stroke="#6B4630" stroke-width="4.500" d="M134 98v16M128 134v12M140 134v12M128 166v11M140 166v11M134 196v7"/><path fill="#B9502B" d="M150 194l6-14h84v14z"/><path fill="#F4E8D0" d="M150 194h90v34h-90z"/><path fill="#B9502B" d="M146 232l8-10h86v10z"/><path fill="#EBDCBF" d="M146 232h94v34h-94z"/><g fill="#6B4630"><circle cx="170" cy="207" r="5"/><circle cx="194" cy="207" r="5"/><circle cx="218" cy="207" r="5"/></g><path stroke="#7E9A7C" stroke-width="2" d="M150 218h90M146 240h94"/><path stroke="#6B4630" stroke-width="4" d="M164 248v8M188 248v8M212 248v8"/><path fill="#F4E8D0" d="M230 168h140v68H230z"/><path fill="#DDCBA9" d="M340 168h30v68h-30z"/><g fill="#6B4630" stroke="#fff" stroke-width="3"><circle cx="248" cy="191" r="8.500"/><circle cx="300" cy="191" r="10.500"/><circle cx="352" cy="191" r="8.500"/></g><path stroke="#7E9A7C" stroke-width="2" d="M264 172v38M336 172v38M230 209h140"/><path stroke="#fff" stroke-width="5" d="M228 168h144"/><path fill="#C9582F" d="M232 166C233 116 262 78 292 66h16C338 78 367 116 368 166z"/><path fill="#A84524" d="M338 166C337 118 322 82 304 66h4C338 78 367 116 368 166z"/><path fill="#DB6D3E" d="M232 166C233 116 262 78 292 66h4C276 84 263 118 262 166z"/><path stroke="#FFF9EC" stroke-width="4.500" d="M233 165C234 116 262 79 293 67M262 165C263 118 277 84 297 67M338 165C337 118 323 84 303 67M367 165C366 116 338 79 307 67"/><path fill="#FFF9EC" d="M288 60h24v7h-24zM292 40h16v21h-16z"/><path stroke="#8E7657" stroke-width="2.400" d="M297 45v12M303 45v12"/><path fill="#E9DAB9" d="M290 41l10-22 10 22z"/><circle cx="300" cy="16" r="4.500" fill="#F0B93A"/><path stroke="#F0B93A" stroke-width="2" d="M300 12V3M297 6h6"/><path fill="#EBDCBF" d="M206 230h188v36H206z"/><path fill="#C9582F" d="M206 232c0-34 50-34 50 0zM344 232c0-34 50-34 50 0zM268 234c0-36 64-36 64 0z"/><path stroke="#FFF9EC" stroke-width="2.500" d="M231 207v24M369 207v24M300 208v24"/><path stroke="#6B4630" stroke-width="4.500" d="M222 244v10M240 244v10M284 244v10M300 244v10M316 244v10M360 244v10M378 244v10"/><path fill="#E2B27C" d="M-10 268h39V330H-10z"/><path fill="#C4683F" d="M-13 269l7-11h23l15 11z"/><path fill="#E7C08D" d="M29 270h52V330H29z"/><path fill="#C4683F" d="M26 271l10-13h31l17 13z"/><path fill="#CF9560" d="M81 265h40V330H81z"/><path fill="#C4683F" d="M78 266l8-10h24l14 10z"/><path fill="#D9A56B" d="M121 268h44V330H121z"/><path fill="#C4683F" d="M118 269l8-10h26l16 10z"/><path fill="#E2B27C" d="M165 270h32V330H165z"/><path fill="#A8472A" d="M162 271l6-10h19l13 10z"/><path fill="#CF9560" d="M197 272h41V330H197z"/><path fill="#C4683F" d="M194 273l8-11h24l15 11z"/><path fill="#E2B27C" d="M238 259h54V330H238z"/><path fill="#C4683F" d="M235 260l10-12h32l18 12z"/><path fill="#E7C08D" d="M292 261h36V330H292z"/><path fill="#BB5933" d="M289 262l7-9h21l14 9z"/><path fill="#CF9560" d="M328 266h47V330H328z"/><path fill="#963D24" d="M325 267l9-11h28l16 11z"/><path fill="#E2B27C" d="M375 256h45V330H375z"/><path fill="#963D24" d="M372 257l9-12h27l15 12z"/><path fill="#D9A56B" d="M420 259h49V330H420z"/><path fill="#963D24" d="M417 260l9-13h29l17 13z"/><path fill="#E2B27C" d="M469 272h53V330H469z"/><path fill="#BB5933" d="M466 273l10-11h31l18 11z"/><path fill="#E2B27C" d="M522 262h54V330H522z"/><path fill="#A8472A" d="M519 263l10-13h32l18 13z"/><path stroke="#7A4B30" stroke-width="4.500" d="M3 279v6M16 279v6M42 281v6M55 281v6M68 281v6M94 276v6M108 276v6M136 279v6M150 279v6M181 281v6M211 283v6M224 283v6M252 270v6M265 270v6M278 270v6M304 272v6M316 272v6M344 277v6M359 277v6M390 267v6M405 267v6M436 270v6M453 270v6M482 283v6M496 283v6M509 283v6M536 273v6M549 273v6M562 273v6"/><path fill="#CF9560" d="M-10 293h58V330H-10z"/><path fill="#C4683F" d="M-13 294l11-13h34l19 13z"/><path fill="#D9A56B" d="M48 293h60V330H48z"/><path fill="#BB5933" d="M45 294l12-13h36l18 13z"/><path fill="#E2B27C" d="M108 298h69V330H108z"/><path fill="#BB5933" d="M105 299l13-12h41l21 12z"/><path fill="#D9A56B" d="M177 299h47V330H177z"/><path fill="#A8472A" d="M174 300l9-11h28l16 11z"/><path fill="#E7C08D" d="M224 294h61V330H224z"/><path fill="#C4683F" d="M221 295l12-14h36l19 14z"/><path fill="#E2B27C" d="M285 299h74V330H285z"/><path fill="#BB5933" d="M282 300l14-14h44l22 14z"/><path fill="#E7C08D" d="M359 306h63V330H359z"/><path fill="#A8472A" d="M356 307l12-13h37l20 13z"/><path fill="#E2B27C" d="M422 303h45V330H422z"/><path fill="#A8472A" d="M419 304l9-10h27l15 10z"/><path fill="#CF9560" d="M467 299h68V330H467z"/><path fill="#BB5933" d="M464 300l13-11h40l21 11z"/><path fill="#EFD3A6" d="M535 303h60V330H535z"/><path fill="#C4683F" d="M532 304l12-14h36l18 14z"/><path stroke="#7A4B30" stroke-width="4.500" d="M4 304v6M19 304v6M34 304v6M63 304v6M78 304v6M93 304v6M122 309v6M136 309v6M149 309v6M163 309v6M193 310v6M208 310v6M239 305v6M254 305v6M270 305v6M300 310v6M315 310v6M329 310v6M344 310v6M375 317v6M390 317v6M406 317v6M437 314v6M452 314v6M481 310v6M494 310v6M508 310v6M521 310v6M550 314v6M565 314v6M580 314v6"/><path stroke="#5B4636" stroke-width="2.600" d="M392 92q6-7 12 0 6-7 12 0M212 60q5-6 10 0 5-6 10 0M238 40q4-5 8 0 4-5 8 0"/></g><path fill="#fff" opacity=".1" d="M96 0h70L56 330H-14zM392 0h40L322 330h-40z" clip-path="url(#pane)"/><path stroke="#F3EAD9" stroke-width="16" stroke-linejoin="miter" d="M0 0H560V330H0z"/><path stroke="#F3EAD9" stroke-width="10" d="M88 4V326M472 4V326"/><path stroke="#CDBB99" stroke-width="3" d="M10 320h70M96 320h368M480 320h70"/><path fill="#F8F1E4" d="M-26 334h612a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H-26a4 4 0 0 1-4-4v-10a4 4 0 0 1 4-4z"/><path fill="#CDBB99" d="M-22 352h604v5H-22z"/></g><ellipse cx="450" cy="588" rx="390" ry="9" fill="#20140D" opacity=".5"/><path stroke="#5E3820" stroke-width="13" d="M206 462L180 584M694 462L720 584"/><path fill="#8A5530" d="M140 444h620a7 7 0 0 1 7 7v10a7 7 0 0 1-7 7H140a7 7 0 0 1-7-7v-10a7 7 0 0 1 7-7z"/><path fill="#6E4124" d="M136 461h628a7 7 0 0 1-4 7H140a7 7 0 0 1-4-7z"/><path fill="#D9D0BF" d="M214 336h150a8 8 0 0 1 8 8v90H206v-90a8 8 0 0 1 8-8z"/><path fill="#17110E" d="M214 344h150v82H214z"/><path stroke-width="5" stroke="#C8F31D" d="M226 358h22M238 394h30"/><path stroke-width="5" stroke="#E0B072" d="M258 358h44M238 370h26M280 394h18"/><path stroke-width="5" stroke="#F3EAD9" d="M274 370h50M238 382h66M226 406h40"/><path stroke-width="5" stroke="#FF6F7D" d="M314 382h22"/><path fill="#F0E8D8" d="M206 432h166l18 12H188z"/><path fill="#B9AE9A" d="M188 441h202v4a4 4 0 0 1-4 4H192a4 4 0 0 1-4-4z"/><g transform="translate(556 318) scale(1.080)"><path fill="#F8F1E4" stroke="#2A1D16" stroke-width="3" d="M118 108C130 92 134 70 127 48 118 16 90 2 62 4 32 6 12 26 8 54L3 80C1 94 8 103 20 106L50 112H104C110 113 115 112 118 108z"/><path stroke="#C8F31D" stroke-width="8" d="M36 15C64 5 96 14 114 46"/><path stroke="#E5483B" stroke-width="4" d="M29 25C56 15 86 21 103 44"/><path fill="url(#visor)" stroke="#2A1D16" stroke-width="4" d="M10 46C24 39 52 37 79 41 86 42 89 47 87 54L82 69C80 75 76 78 70 78L14 73C8 72 5 68 6 62z"/><path stroke="#fff" stroke-width="4" opacity=".7" d="M22 51l-5 14M33 49l-6 16"/><circle cx="93" cy="58" r="6" fill="#C9A45C" stroke="#2A1D16" stroke-width="3"/><path stroke="#2A1D16" stroke-width="4" d="M15 87l17 4M15 95l14 4M54 111h48"/></g><g transform="translate(330 516)"><path fill="#D9431F" d="M9 44C5 28 6 13 13 7 20 2 26 6 31 13 41 23 53 19 62 13 73 27 92 33 112 37 126 40 129 45 127 50H9z"/><path stroke="#FFD9B8" stroke-width="4" d="M42 25l9 9M51 22l10 11M60 19l11 12"/><path stroke="#FFD9B8" stroke-width="3.500" d="M13 13c6 7 11 10 17 12M98 36c-2 5-2 9-1 13" /><path fill="#FFF9EC" d="M3 46C30 52 60 44 84 47 104 49 118 47 131 43 137 50 130 61 116 62H18C5 62 0 54 3 46z"/><path stroke="#D9C9A8" stroke-width="3" d="M14 55h104"/></g><g transform="translate(394 526)"><path fill="#FF6A3D" d="M9 44C5 28 6 13 13 7 20 2 26 6 31 13 41 23 53 19 62 13 73 27 92 33 112 37 126 40 129 45 127 50H9z"/><path stroke="#2A1D16" stroke-width="4" d="M42 25l9 9M51 22l10 11M60 19l11 12"/><path stroke="#2A1D16" stroke-width="3.500" d="M13 13c6 7 11 10 17 12M98 36c-2 5-2 9-1 13" /><path fill="#FFF9EC" d="M3 46C30 52 60 44 84 47 104 49 118 47 131 43 137 50 130 61 116 62H18C5 62 0 54 3 46z"/><path stroke="#D9C9A8" stroke-width="3" d="M14 55h104"/></g><ellipse cx="66" cy="588" rx="62" ry="8" fill="#20140D" opacity=".5"/><g fill="#5F7444"><path transform="translate(60 470) rotate(-32)" d="M0 0C-26-73-26-157 0-210 26-157 26-73 0 0z"/><path transform="translate(74 470) rotate(38)" d="M0 0C-26-66-26-142 0-190 26-142 26-66 0 0z"/><path transform="translate(66 470) rotate(-66)" d="M0 0C-24-52-24-112 0-150 24-112 24-52 0 0z"/><path transform="translate(70 470) rotate(70)" d="M0 0C-24-49-24-105 0-140 24-105 24-49 0 0z"/></g><g fill="#8E9B62"><path transform="translate(66 474) rotate(-10)" d="M0 0C-28-84-28-180 0-240 28-180 28-84 0 0z"/><path transform="translate(70 474) rotate(16)" d="M0 0C-27-79-27-169 0-226 27-169 27-79 0 0z"/><path transform="translate(66 476) rotate(-46)" d="M0 0C-24-56-24-120 0-160 24-120 24-56 0 0z"/><path transform="translate(72 476) rotate(54)" d="M0 0C-24-52-24-112 0-150 24-112 24-52 0 0z"/></g><path stroke="#5F7444" stroke-width="3" d="M65 460L30 262M72 460L126 272"/><path fill="#B5622E" d="M22 474h92l-13 112H35z"/><path fill="#CC7A40" d="M16 460h104v22H16z"/></svg></div>
 
 <section class="about" aria-label="About me" data-en-aria-label="About me" data-it-aria-label="Chi sono">
   <div class="words">
     <h2 tabindex="-1"><b><span lang="it" hidden>Ciao!</span><span lang="en">Hi!</span></b> <span class="say"><span lang="it" hidden>Mi chiamo Marvin e sono nato e cresciuto a Firenze.</span><span lang="en">I’m Marvin, born and raised in Florence.</span></span></h2>
     <button type="button" class="back-tv"><span lang="it" hidden>Torna alla TV</span><span lang="en">Back to the TV</span></button>
   </div>
-  <!-- Marvin as a stickman: mohawk, neon wraparound sunglasses, a big smile, the remote in his hand -->
-  <div class="seat"><svg class="man" viewBox="0 24 400 392" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Marvin as a stickman on a sofa, with a mohawk and neon sunglasses, smiling and waving" data-en-aria-label="Marvin as a stickman on a sofa, with a mohawk and neon sunglasses, smiling and waving" data-it-aria-label="Marvin come omino stilizzato su un divano, con la cresta e gli occhiali fluo, che sorride e saluta con la mano" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Marvin as a stickman: mohawk, neon wraparound sunglasses, a big smile, the remote in his hand.
+       Every part can be pressed (data-zone, with a wider transparent shape where it is thin). -->
+  <div class="seat"><svg class="man" data-face="smile" viewBox="0 24 400 392" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Marvin as a stickman on a sofa, with a mohawk and neon sunglasses, smiling and waving" data-en-aria-label="Marvin as a stickman on a sofa, with a mohawk and neon sunglasses, smiling and waving" data-it-aria-label="Marvin come omino stilizzato su un divano, con la cresta e gli occhiali fluo, che sorride e saluta con la mano" fill="none" stroke-linecap="round" stroke-linejoin="round">
     <defs><radialGradient id="glow"><stop stop-color="#E0B072" stop-opacity=".34"/><stop offset="1" stop-color="#E0B072" stop-opacity="0"/></radialGradient>
-      <linearGradient id="lens" x1="0" x2="1" y1="0" y2=".5"><stop stop-color="#FF8A2B"/><stop offset=".5" stop-color="#FF3D8B"/><stop offset="1" stop-color="#6A4BFF"/></linearGradient></defs>
+      <linearGradient id="lens" x1="0" x2="1" y1="0" y2=".5"><stop style="stop-color:var(--l1)"/><stop offset=".5" style="stop-color:var(--l2)"/><stop offset="1" style="stop-color:var(--l3)"/></linearGradient></defs>
     <circle cx="200" cy="190" r="215" fill="url(#glow)"/><ellipse cx="200" cy="404" rx="186" ry="11" fill="#20140D" opacity=".55"/>
-    <path d="M66 372l-6 30M334 372l6 30" stroke="#1C1511" stroke-width="11"/>
+    <g class="sofa" data-zone="sofa"><path d="M66 372l-6 30M334 372l6 30" stroke="#1C1511" stroke-width="11"/>
     <rect x="50" y="190" width="300" height="160" rx="36" fill="#B5622E"/><g stroke="#97491F" stroke-width="3.5"><path d="M80 206V286"/><path d="M104 206V286"/><path d="M128 206V286"/><path d="M152 206V286"/><path d="M176 206V286"/><path d="M200 206V286"/><path d="M224 206V286"/><path d="M248 206V286"/><path d="M272 206V286"/><path d="M296 206V286"/><path d="M320 206V286"/></g>
     <rect x="58" y="330" width="284" height="48" rx="12" fill="#9C4F24"/><rect x="72" y="288" width="126" height="54" rx="16" fill="#CC7A40"/><rect x="202" y="288" width="126" height="54" rx="16" fill="#CC7A40"/>
-    <rect x="22" y="244" width="60" height="136" rx="28" fill="#C36F37"/><rect x="318" y="244" width="60" height="136" rx="28" fill="#C36F37"/>
-    <g stroke="#F3EAD9" stroke-width="8.5"><path d="M200 168V298M200 298L158 322 152 396M200 298L242 322 250 396"/><path d="M152 397h-22M250 397h22" stroke-width="11"/><path d="M200 198L152 242 104 232"/></g>
-    <g transform="rotate(-24 98 214)"><rect x="88" y="184" width="20" height="50" rx="6" fill="#F8F1E4"/><rect x="91.500" y="190" width="13" height="38" rx="3.500" fill="#1C1511"/><circle cx="98" cy="197" r="3.600" fill="#E5483B"/><path d="M95.500 206v0M100.500 206v0M95.500 213v0M100.500 213v0" stroke="#F3EAD9" stroke-width="3"/></g>
-    <circle cx="104" cy="232" r="8.500" fill="#C99A72" stroke="#F3EAD9" stroke-width="4"/>
-    <g class="arm"><path d="M200 198H264" stroke="#F3EAD9" stroke-width="8.500"/><g class="fore"><path d="M264 198H316" stroke="#F3EAD9" stroke-width="8.500"/><path d="M322 198l9-14M326 198l16-6M326 200l16 5M320 202l5 14" stroke="#F3EAD9" stroke-width="5.500"/><circle cx="321" cy="199" r="9" fill="#C99A72" stroke="#F3EAD9" stroke-width="4"/></g></g>
-    <g class="head"><path d="M176 98L164 62 183 76 186 44 201 70 217 44 219 76 237 62 224 98Z" fill="#1C1511" stroke="#F3EAD9" stroke-width="4"/><circle cx="200" cy="130" r="42" fill="#C99A72" stroke="#F3EAD9" stroke-width="5"/>
-      <path d="M154 116Q200 102 246 116L243 132Q236 147 218 144 206 142 200 133 194 142 182 144 164 147 157 132Z" fill="url(#lens)" stroke="#C8F31D" stroke-width="6.500"/><path d="M170 121l-5 12M180 119l-7 16" stroke="#fff" stroke-width="3.500" opacity=".75"/>
-      <path d="M180 151Q200 157 220 151 217 167 200 167 183 167 180 151Z" fill="#FFF9EE" stroke="#2A1712" stroke-width="3.500"/></g>
-  </svg></div>
+    <rect x="22" y="244" width="60" height="136" rx="28" fill="#C36F37"/><rect x="318" y="244" width="60" height="136" rx="28" fill="#C36F37"/></g>
+    <g class="me" stroke="#F3EAD9" stroke-width="8.5">
+      <g data-zone="feet"><g class="leg-l"><path d="M196 306L158 322 152 397H134" stroke="transparent" stroke-width="34"/><path d="M200 298L158 322 152 396"/><path d="M152 397h-22" stroke-width="11"/></g><g class="leg-r"><path d="M204 306L242 322 250 397H268" stroke="transparent" stroke-width="34"/><path d="M200 298L242 322 250 396"/><path d="M250 397h22" stroke-width="11"/></g></g>
+      <g data-zone="belly"><path d="M200 190V290" stroke="transparent" stroke-width="64"/><path d="M200 168V298"/></g>
+      <g class="larm"><g data-zone="belly"><path d="M196 206L152 242 124 236" stroke="transparent" stroke-width="28"/><path d="M200 198L152 242 104 232"/></g>
+        <g data-zone="remote" stroke-width="4"><circle cx="99" cy="214" r="31" fill="transparent" stroke="none"/><g transform="rotate(-24 98 214)" stroke="none"><rect x="88" y="184" width="20" height="50" rx="6" fill="#F8F1E4"/><rect x="91.500" y="190" width="13" height="38" rx="3.500" fill="#1C1511"/><circle cx="98" cy="197" r="3.600" fill="#E5483B"/><path d="M95.500 206v0M100.500 206v0M95.500 213v0M100.500 213v0" stroke="#F3EAD9" stroke-width="3"/></g><circle cx="104" cy="232" r="8.500" fill="#C99A72"/></g></g>
+      <g class="arm"><g data-zone="belly"><path d="M210 198H264" stroke="transparent" stroke-width="28"/><path d="M200 198H264"/></g><g class="fore"><path data-zone="belly" d="M264 198H316"/><g data-zone="hand" stroke-width="5.500"><circle cx="324" cy="198" r="27" fill="transparent" stroke="none"/><path d="M322 198l9-14M326 198l16-6M326 200l16 5M320 202l5 14"/><circle cx="321" cy="199" r="9" fill="#C99A72" stroke-width="4"/></g></g></g>
+      <g class="head"><g class="hair" data-zone="hair"><path d="M160 96V44H240V96z" fill="transparent" stroke="none"/><path d="M176 98L164 62 183 76 186 44 201 70 217 44 219 76 237 62 224 98Z" fill="#1C1511" stroke-width="4"/></g>
+        <g data-zone="face" stroke="#2A1712" stroke-width="3.500"><g class="m puff" fill="#C99A72" stroke="#F3EAD9" stroke-width="5"><circle cx="164" cy="150" r="14"/><circle cx="236" cy="150" r="14"/></g>
+          <circle cx="200" cy="130" r="42" fill="#C99A72" stroke="#F3EAD9" stroke-width="5"/><path class="m puff" d="M166 158a13 13 0 0 1-8-18M234 158a13 13 0 0 0 8-18" stroke="#A87750"/>
+          <g fill="#fff"><ellipse cx="184" cy="126" rx="12" ry="13"/><ellipse cx="216" cy="126" rx="12" ry="13"/></g><path d="M191 128v0M209 128v0" stroke-width="10"/>
+          <path class="m smile" d="M180 151Q200 157 220 151 217 167 200 167 183 167 180 151Z" fill="#FFF9EE"/>
+          <g class="m laugh"><path d="M174 149Q200 154 226 149 225 171 200 171 175 171 174 149Z" fill="#7A1F1F"/><path d="M179 152Q200 156 221 152L219 158Q200 161 181 158Z" fill="#FFF9EE" stroke="none"/><path d="M186 168q14-11 28 0-14 5-28 0z" fill="#FF6F7D" stroke="none"/></g>
+          <g class="m tongue"><path d="M191 157h18v17a9 9 0 0 1-18 0z" fill="#FF6F7D"/><path d="M200 160v12M178 152Q200 164 222 152"/></g>
+          <g class="m grr"><rect x="177" y="149" width="46" height="18" rx="6" fill="#FFF9EE"/><path d="M178 158h44M188 150v16M200 150v16M212 150v16" stroke-width="2.500"/></g>
+          <path class="m puff" d="M194 159q6-6 12 0"/><ellipse class="m ooh" cx="200" cy="158" rx="8" ry="9.500" fill="#7A1F1F"/></g>
+        <g class="shades" data-zone="shades"><path d="M154 116Q200 102 246 116L243 132Q236 147 218 144 206 142 200 133 194 142 182 144 164 147 157 132Z" fill="url(#lens)" stroke="#C8F31D" stroke-width="6.500"/><path d="M170 121l-5 12M180 119l-7 16" stroke="#fff" stroke-width="3.500" opacity=".75"/></g></g>
+    </g>
+  </svg>
+    <button type="button" class="poke"><span lang="it" hidden>Fammi il solletico!</span><span lang="en">Tickle me!</span></button>
+    <p class="says" role="status"></p></div>
 </section>
 </div>
 
@@ -1093,8 +1136,10 @@
   showSound();
 
   // "About me": you turn round, 180 degrees. In front there is the television, behind you the sofa,
-  // and a wall in between; each swings past as a flat plane at a distance P from the eye (at least
-  // the window's width, so nothing ever passes behind it), all three on the same clock (1.25 s). Pressed again halfway, it turns back from
+  // and in between a wall with a window on Florence; each swings past as a flat plane at a distance
+  // P from the eye, all three on the same clock (2.8 s). The eye slows down in front of the window,
+  // so there is time to look out. Nothing may pass behind the eye, so P is more than the window's
+  // width and the wall is only as wide as that allows. Pressed again halfway, it turns back from
   // there. The address says which way you look (#about), so the browser's back button turns you to
   // the television too, and a project page can link straight here. Reduced motion: no turn.
   const frontWall = document.querySelector('.front'), aboutWall = document.querySelector('.about'), sideWall = document.querySelector('.wall');
@@ -1105,6 +1150,8 @@
     root.classList.remove('turning');
     swing.forEach(z => z.cancel());
     swing = [];
+    sideWall.style.left = sideWall.style.right = '';
+    if (!facing) aboutWall.querySelectorAll('.doodle').forEach(d => d.remove());
     frontWall.inert = facing;
     aboutWall.inert = !facing;
     if (facing) turnLink.setAttribute('aria-current', 'true'); else turnLink.removeAttribute('aria-current');
@@ -1119,15 +1166,18 @@
     if (still.matches || !frontWall.animate) { arrived(); return; }
     if (swing.length) { swing.forEach(z => z.reverse()); swing[0].onfinish = arrived; return; }
     root.classList.add('turning');
-    const P = Math.max(innerWidth, innerHeight * .9), out = 57;   // out of sight past this angle
-    const at = a => `perspective(${P}px) translateZ(${P}px) rotateY(${a}deg) translateZ(${-P}px)`;
-    const key = (deg, a, opacity, late = 0) => ({ offset: Math.min(1, deg / 180 + late), transform: at(a), opacity });
-    const how = { duration: 1250, easing: 'cubic-bezier(.62, 0, .28, 1)', fill: 'both', direction: to ? 'normal' : 'reverse' };
-    swing = [
-      frontWall.animate([key(0, 0, 1), key(out, out, 1), key(out, out, 0, .001), key(180, out, 0)], how),
-      sideWall.animate([key(0, -out, 0), key(90 - out, -out, 0), key(90 - out, -out, 1, .001), key(90 + out, out, 1), key(90 + out, out, 0, .001), key(180, out, 0)], how),
-      aboutWall.animate([key(0, -out, 0), key(180 - out, -out, 0), key(180 - out, -out, 1, .001), key(180, 0, 1)], how)
-    ];
+    const P = Math.max(innerWidth * 1.15, innerHeight * .9), deg = Math.PI / 180;
+    const view = Math.atan(innerWidth / 2 / P) / deg, half = (83 - view) / 2;   // half of what you see, half of the wall
+    const wide = 2 * P * Math.tan(half * deg);
+    sideWall.style.left = sideWall.style.right = (sideWall.parentNode.offsetWidth - wide) / 2 + 'px';
+    // how far you have turned at each moment: soft start and stop, quick on the bare corners, slow
+    // (less than half the average speed) in front of the window
+    const turned = t => 180 * (t - .22 * Math.sin(2 * Math.PI * t) / (2 * Math.PI) - .78 * Math.sin(4 * Math.PI * t) / (4 * Math.PI));
+    const pass = (el, here, out) => el.animate(Array.from({ length: 57 }, (_, i) => {
+      const a = here - turned(i / 56), seen = Math.max(-out, Math.min(out, a));
+      return { transform: `perspective(${P}px) translateZ(${P}px) rotateY(${(-seen).toFixed(3)}deg) translateZ(${-P}px)`, opacity: Math.abs(a) < out + 7 ? 1 : 0 };
+    }), { duration: 2800, fill: 'both', direction: to ? 'normal' : 'reverse' });
+    swing = [pass(frontWall, 0, 2 * view + 2), pass(sideWall, 90, view + half + .5), pass(aboutWall, 180, 2 * view + 2)];
     swing[0].onfinish = arrived;
   };
   const backToTv = () => {
@@ -1141,6 +1191,82 @@
     if (facing) { e.preventDefault(); backToTv(); } else sound.click();
   });
   aboutWall.querySelector('.back-tv').addEventListener('click', backToTv);
+
+  // Poke him. Each part of him answers in its own way: a face, a tickle, a jolt. MOVES are the poses
+  // each limb goes through, from where it is now back to rest; DRAW the little drawings, with (0, 0)
+  // where you pressed. A new press starts at once, from the pose the last one had reached.
+  const man = aboutWall.querySelector('.man'), says = aboutWall.querySelector('.says');
+  const REST = { arm: 'rotate(38deg)', fore: 'rotate(92deg)' };
+  const turns = (...d) => d.map(x => `rotate(${x}deg)`), slides = (...d) => d.map(x => `translateX(${x}px)`);
+  const laughing = { me: slides(-5, 5, -5, 5, -4, 4, -2), arm: turns(66, 40, 68, 42, 62), fore: turns(124, 82, 122, 86, 112), larm: turns(-12, 7, -11, 6, -6), head: turns(-9, 8, -9, 8, -5) };
+  const FACES = [['tongue', 'Bleah!', 'Bleah!', { head: turns(-8, -10, 8, 9, -4) }], ['grr', 'Grrr!', 'Grrr!', { head: slides(-3, 3, -3, 3, -3, 3, -3, 3), me: ['scale(1.04)', 'scale(1.04)', 'scale(1.04)'] }],
+    ['puff', 'Pffff!', 'Pffft!', { head: ['scale(1.06)', 'scale(1.1)', 'scale(1.1)', 'scale(.98)'] }], ['ooh', 'Ops!', 'Oops!', { head: ['translateY(-7px)', 'translateY(-7px) rotate(5deg)', 'translateY(-5px) rotate(-5deg)'] }]];
+  const POKES = {
+    belly: () => ['feather', 'laugh', 'Solletico!', 'That tickles!', { ...laughing, 'leg-l': turns(6, -2, 6, -2, 4), 'leg-r': turns(-6, 2, -6, 2, -4) }],
+    feet: () => ['feather', 'laugh', 'I piedi no!', 'Not the feet!', { head: turns(-10, -12, 9, 11, -5), 'leg-l': turns(17, -2, 17, -2, 15, -1), 'leg-r': turns(-2, -17, 2, -17, 2, -14), larm: turns(-8, 5, -8, 5) }],
+    hair: () => ['bolt', 'ooh', 'Scossa!', 'Zap!', { hair: ['scale(1.12, 1.5)', 'scale(.96, 1.35)', 'scale(1.12, 1.55)', 'scale(.96, 1.4)', 'scale(1.1, 1.5)', 'scale(1, .9)'], me: slides(-3, 3, -3, 3, -3, 3, -3, 3), arm: turns(-8, -12, -6, -12, 10), fore: turns(-10, 4, -12, 2, 50), larm: turns(26, 22, 27, 22, 8) }],
+    shades: () => ['star', 'tongue', 'Cucù!', 'Peekaboo!', { shades: ['translateY(-34px) rotate(-7deg)', 'translateY(-34px) rotate(-5deg)', 'translateY(-34px) rotate(-7deg)', 'translateY(-33px) rotate(-6deg)'], head: turns(-7, 7, -7, 5) }],
+    face: () => { const [look, it, en, move] = FACES[looks++ % FACES.length]; return ['finger', look, it, en, move]; },
+    hand: () => ['burst', 'laugh', 'Batti cinque!', 'High five!', { arm: turns(-24, -24, -34, -24, -24), fore: turns(-62, -62, -46, -60, -62), me: ['none', 'none', 'translateY(-7px)', 'none'], head: turns(-6, -6, 6, -4) }],
+    remote: () => { man.dataset.lens = ((+man.dataset.lens || 0) + 1) % 4; return ['waves', 'ooh', 'Lenti nuove!', 'New lenses!', { larm: turns(16, 12, 15, 12), head: turns(6, 8, 7) }]; },
+    sofa: () => ['spring', 'laugh', 'Boing!', 'Boing!', { me: ['translateY(5px) scale(1.03, .96)', 'translateY(-42px)', 'translateY(3px) scale(1.03, .97)', 'translateY(-16px)', 'translateY(1px)'], sofa: ['scale(1.02, .95)', 'scale(.99, 1.03)', 'scale(1.02, .96)', 'scale(1, 1.01)'], arm: turns(-14, -24, -4, 14), fore: turns(-20, -50, 10, 60), larm: turns(10, 32, 4, 14) }],
+    air: side => ['what', 'ooh', 'Eh?', 'Huh?', { head: turns(side * 11, side * 12, side * 11, side * 12), me: turns(side * 1.5, side * 2, side * 1.5) }]
+  };
+  const twice = d => `<path d="${d}" stroke-width="9"/><path d="${d}" stroke="#C8F31D" stroke-width="4.500"/>`;   // a line with an outline
+  const DRAW = {
+    feather: '<path fill="#FFF9EC" d="M0 0C6-10 11-20 16-29 26-42 41-47 49-47 50-31 42-14 26-7 17-3 8-1 0 0z"/><path stroke="#C9A45C" d="M2-2L38-37M15-15l1-11M20-20l13-1M27-27v-10"/>',
+    finger: '<g transform="translate(5 5) rotate(-32)"><path fill="#C8F31D" d="M-9 42h32v14H-9z"/><path fill="#FFF9EC" d="M-6 6a6 6 0 0 1 12 0v14h12a8 8 0 0 1 8 8v8a10 10 0 0 1-10 10H-2a10 10 0 0 1-9-6l-5-10a5 5 0 0 1 8-6l2 2z"/><path d="M7 21v8M16 21v8"/></g>',
+    bolt: [-58, 0, 58].map(d => `<path transform="rotate(${d})" fill="#C8F31D" d="M5-46L-9-24H1L-5-6 13-30H4L12-46z"/>`).join(''),
+    star: ['translate(30 -26) scale(.72)', 'translate(-33 -20) scale(.45)', 'translate(27 24) scale(.4)', 'translate(-26 25) scale(.6)'].map(t => `<path transform="${t}" fill="#C8F31D" d="M0-28C3-9 9-3 28 0 9 3 3 9 0 28-3 9-9 3-28 0-9-3-3-9 0-28z"/>`).join(''),
+    burst: twice([0, 45, 90, 135, 180, 225, 270, 315].map(d => { const c = Math.cos(d * Math.PI / 180), n = Math.sin(d * Math.PI / 180); return `M${(c * 20).toFixed(1)} ${(n * 20).toFixed(1)}L${(c * 37).toFixed(1)} ${(n * 37).toFixed(1)}`; }).join('')),
+    waves: twice('M-10-12a14 14 0 0 1 20 0M-19-22a28 28 0 0 1 38 0M-28-32a42 42 0 0 1 56 0'),
+    spring: twice('M-12 26H12L-12 17 12 9-12 1 12-7H-12M0-16V-40M-9-31L0-41 9-31'),
+    what: twice('M-10-18c0-15 21-15 21 0 0 9-11 9-11 19M0 15v1')
+  };
+  let looks = 0, calm = 0;
+  const rest = () => {
+    man.dataset.face = 'smile';
+    says.textContent = '';
+    man.style.setProperty('--wait', '2.5s');   // then he waves again
+    man.classList.remove('busy');
+  };
+  const poke = (zone, x, y) => {
+    const box = man.getBoundingClientRect(), [draw, look, it, en, move] = POKES[zone](x < box.left + box.width / 2 ? -1 : 1);
+    clearTimeout(calm);
+    if (!still.matches && man.animate) {
+      const limbs = Object.fromEntries(['me', 'sofa', 'arm', 'fore', 'larm', 'leg-l', 'leg-r', 'head', 'hair', 'shades'].map(n => [n, man.querySelector('.' + n)]));
+      const now = Object.fromEntries(Object.entries(limbs).map(([n, el]) => [n, getComputedStyle(el).transform]));
+      man.classList.add('busy');
+      for (const [n, el] of Object.entries(limbs)) {
+        el.getAnimations().forEach(a => a.cancel());
+        const last = REST[n] || 'none';
+        el.animate([now[n], ...(move[n] || [last]), last].map(transform => ({ transform })), { duration: move[n] ? 1500 : 250, easing: 'ease-in-out' });
+      }
+    }
+    man.dataset.face = look;
+    calm = setTimeout(rest, 1500);
+    says.textContent = '';
+    says.offsetWidth;   // so that it pops up again
+    says.textContent = root.lang === 'it' ? it : en;
+    // the drawing, where you pressed
+    const room = aboutWall.getBoundingClientRect(), d = document.createElement('span');
+    d.className = 'doodle';
+    d.dataset.kind = draw;
+    d.setAttribute('aria-hidden', 'true');
+    d.style.left = x - room.left + 'px';
+    d.style.top = y - room.top + 'px';
+    d.innerHTML = `<svg viewBox="-50 -50 100 100"><circle class="ring" r="16"/><g class="ic ${draw}">${DRAW[draw]}</g></svg>`;
+    aboutWall.append(d);
+    d.addEventListener('animationend', e => { if (e.target === d) d.remove(); });
+    aboutWall.classList.add('poked');
+    sound.tick();
+  };
+  aboutWall.addEventListener('click', e => {
+    if (e.target.closest('.poke')) { const r = man.querySelector('[data-zone="belly"]').getBoundingClientRect(); poke('belly', r.left + r.width / 2, r.top + r.height * .45); return; }
+    if (e.target.closest('a, button') || getSelection().type === 'Range') return;
+    const zone = e.target.closest('[data-zone]');
+    poke(zone ? zone.dataset.zone : 'air', e.clientX, e.clientY);
+  });
   looking();
 
   const fromHash = () => rows.findIndex(li => '#' + li.dataset.for === decodeURIComponent(location.hash));
