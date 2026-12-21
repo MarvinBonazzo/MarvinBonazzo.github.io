@@ -45,21 +45,18 @@ html[lang="it"] [lang="it"][hidden] { display: inline; }
 .top .brand { font-weight: 500; }
 html:not(.js) .top button { display: none; }
 
-/* Contacts strip: Marvin · email · GitHub, on a lighter brown band as wide as the window (the shadow
-   carries the colour out to the edges without making the page wider). Name in cream, links in
-   cognac and underlined: 9.6:1 and 5.8:1 on the band. */
+/* Contacts strip: About me · email · GitHub, on a lighter brown band as wide as the window (the shadow
+   carries the colour out to the edges without making the page wider). The links are cognac and
+   underlined: 5.8:1 on the band. */
 .strip { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; min-height: 56px; background: var(--panel); box-shadow: 0 0 0 100vmax var(--panel); clip-path: inset(0 -100vmax); font-size: 15px; line-height: 1.35; }
-.strip .me { font-weight: 500; }
 .strip .dot { color: var(--soft); }
 .strip a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); text-decoration: underline; }
 .strip .mail { font-weight: 500; }
 @media (max-width: 899px) { .strip { column-gap: 8px; font-size: 14px; } }
-/* narrow phones (360px): still one line; on the very narrowest it wraps under the name */
+/* narrow phones (360px): still one line; on the very narrowest it wraps */
 @media (max-width: 379px) { .strip { column-gap: 6px; font-size: 13px; } }
-@media (max-width: 339px) { .strip { column-gap: 5px; font-size: 12px; } }
-/* "About me", at the end of the line; on phones it takes the place of the name */
-.strip .turn { margin-left: auto; white-space: nowrap; }
-@media (max-width: 479px) { .strip .me, .strip .me + .dot { display: none; } }
+@media (max-width: 339px) { .strip { column-gap: 4px; font-size: 11.5px; } }
+.strip .turn { font-weight: 500; white-space: nowrap; }
 
 @media (hover: hover) {
   .top a:hover, .top button:hover { text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px; }

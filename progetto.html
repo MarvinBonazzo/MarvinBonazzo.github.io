@@ -165,10 +165,9 @@
   <main id="project"></main>
   <!-- the same contacts strip as the home, here at the end of the page -->
   <footer><div class="strip" id="contact">
-    <span class="me">Marvin</span><span class="dot" aria-hidden="true">·</span>
+    <a class="turn" href="./#about"><span lang="it" hidden>Chi sono</span><span lang="en">About me</span></a><span class="dot" aria-hidden="true">·</span>
     <a class="js-mail mail" href="#contact" data-u="nivramyaraloirra" data-d="moc.liamg"><span lang="it" hidden>Attiva JavaScript per vedere l’email</span><span lang="en">Turn on JavaScript to see the email</span></a><span class="dot" aria-hidden="true">·</span>
     <a class="gh" href="https://github.com/MarvinBonazzo" target="_blank" rel="noopener">GitHub</a>
-    <a class="turn" href="./#about"><span lang="it" hidden>Chi sono</span><span lang="en">About me</span></a>
   </div></footer>
 </div>
 
@@ -192,6 +191,7 @@
   // Leaving any other way (the browser's back button too) leaves a note, so the list does the
   // same on arrival.
   const root = document.documentElement;
+  document.querySelector('.brand').href = `./#${p.slug}`;   // the same way back as "All projects"
   const mark = () => { try { sessionStorage.setItem('tv-back', String(Date.now())); } catch (e) {} };
   addEventListener('pagehide', mark);
   addEventListener('pageshow', e => { if (e.persisted) root.classList.remove('tv-out'); });
