@@ -34,8 +34,8 @@
   /* The home is one screen that doesn't scroll: the header, the list of projects (the only part
      that scrolls), the screen with the project at the centre of the list, and the contacts strip. */
   html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
-  .app { display: grid; height: 100vh; height: 100svh; height: 100dvh; max-width: 1760px;
-    grid-template-columns: 32% minmax(0, 1fr); column-gap: 3%;
+  .app { display: grid; height: 100vh; height: 100svh; height: 100dvh; max-width: none;
+    grid-template-columns: min(32%, 560px) minmax(0, 1fr); column-gap: min(2%, 36px);
     grid-template-rows: auto auto minmax(0, 1fr) auto;
     grid-template-areas: "top top" "intro screen" "dial screen" "strip strip"; }
   .top { grid-area: top; min-height: 72px; }
@@ -101,38 +101,40 @@
   @keyframes ticks { 0%, 100% { opacity: .1; } 50% { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .wheel a { animation-name: dial-still; } }
 
-  /* The screen is a 1970s portable television in Bumblebee yellow, drawn in CSS: a yellow plastic
-     cabinet with black details, a V antenna, a black bezel round a curved picture tube, and on the
-     right the channel dial, a smaller knob, the speaker grille and the red power light. Under the
-     tube: the caption and the button. It takes all the room it can: the tube (16:10, like the
-     pictures) is as wide as the column allows once the cabinet (--p), the bezel (--b) and the side
-     panel (--x) are counted, or as tall as the height allows once the cabinet, the bezel, the lower
-     row (--c), the feet (--f) and the antenna (--a) are counted. Nothing changes size from one
-     project to the next. */
-  .screen { grid-area: screen; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 0; padding-block: 12px 20px; container-type: size; }
-  .tv { --p: 20px; --b: 12px; --side: 76px; --gap: 18px; --x: calc(var(--gap) + var(--side)); --c: 90px; --f: 16px; --a: 64px; --r: 34px;
-    --g: min(100cqw - 2 * var(--p) - 2 * var(--b) - var(--x), (100cqh - 2 * var(--p) - 2 * var(--b) - var(--c) - var(--f) - var(--a)) * 1.6);
-    --black: #161412;
+  /* The screen is a 1970s portable television in cream, like the ivory sets of the time and the
+     same cream as the text, drawn in CSS: a cream plastic cabinet with espresso-brown details, a V
+     antenna, a dark bezel round a curved picture tube, and on the right the channel dial, a smaller
+     knob, the speaker grille and the red power light. Under the tube: the caption and the button.
+     It takes all the room it can, and on a computer it runs on to 16 px from the right edge of the
+     window (the list of projects keeps its room on the left): the tube (16:10 like the pictures,
+     --k) is as wide as the column allows once the cabinet (--p), the bezel (--b) and the side
+     panel (--x) are counted, or as tall as the height allows once the cabinet, the bezel, the
+     lower row (--c), the feet (--f) and the antenna (--a) are counted. Nothing changes size from
+     one project to the next. */
+  .screen { grid-area: screen; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 0; margin-right: -24px; padding-block: 8px 16px; container-type: size; }
+  .tv { --p: 16px; --b: 10px; --side: 68px; --gap: 14px; --x: calc(var(--gap) + var(--side)); --c: 90px; --f: 16px; --a: 52px; --r: 32px; --k: 1.6;
+    --g: min(100cqw - 2 * var(--p) - 2 * var(--b) - var(--x), (100cqh - 2 * var(--p) - 2 * var(--b) - var(--c) - var(--f) - var(--a)) * var(--k));
+    --black: #1C1511;
     position: relative; display: grid; width: calc(var(--g) + 2 * var(--b) + var(--x) + 2 * var(--p));
     grid-template-columns: minmax(0, 1fr) auto var(--side); grid-template-rows: auto calc(var(--c) - 14px);
     grid-template-areas: "bezel bezel side" "blurb open side"; gap: 14px var(--gap);
     margin: var(--a) 0 var(--f); padding: var(--p); border-radius: var(--r);
-    background: linear-gradient(180deg, #FFD84A 0%, #F6C71C 46%, #E4AF0C 100%);
-    box-shadow: inset 0 2px 0 rgb(255 255 255 / .55), inset 0 -5px 10px rgb(140 90 0 / .35), inset 6px 0 10px rgb(255 255 255 / .14), 0 30px 50px -24px rgb(0 0 0 / .65); }
+    background: linear-gradient(180deg, #F8F1E4 0%, #EDE2CE 46%, #DCCBAE 100%);
+    box-shadow: inset 0 2px 0 rgb(255 255 255 / .6), inset 0 -5px 10px rgb(120 88 50 / .3), inset 6px 0 10px rgb(255 255 255 / .14), 0 30px 50px -24px rgb(0 0 0 / .65); }
   /* two short rubber feet */
-  .tv::before, .tv::after { content: ''; position: absolute; top: 100%; width: 16%; height: var(--f); border-radius: 0 0 8px 8px; background: linear-gradient(#24211E, #0C0B0A); pointer-events: none; }
+  .tv::before, .tv::after { content: ''; position: absolute; top: 100%; width: 16%; height: var(--f); border-radius: 0 0 8px 8px; background: linear-gradient(#2E241D, #120D0A); pointer-events: none; }
   .tv::before { left: 11%; }
   .tv::after { right: 11%; }
   /* the V antenna on a black base */
-  .ears { position: absolute; bottom: calc(100% - 4px); left: calc(50% - 30px); width: 60px; height: 16px; border-radius: 30px 30px 4px 4px; background: radial-gradient(circle at 50% 130%, #3C3834, var(--black) 70%); pointer-events: none; }
+  .ears { position: absolute; bottom: calc(100% - 4px); left: calc(50% - 30px); width: 60px; height: 16px; border-radius: 30px 30px 4px 4px; background: radial-gradient(circle at 50% 130%, #45372D, var(--black) 70%); pointer-events: none; }
   .ears::before, .ears::after { content: ''; position: absolute; bottom: 8px; left: calc(50% - 4px); width: 8px; height: calc(var(--a) * 1.12); transform-origin: 50% calc(100% - 2px);
     background: radial-gradient(circle at 50% 4px, #2B2825 3.5px, transparent 4px), linear-gradient(90deg, transparent 2.5px, #D4CFC7 2.5px, #77716A 5.5px, transparent 5.5px) 0 4px / 100% 100% no-repeat; }
   .ears::before { transform: rotate(-31deg); }
   .ears::after { transform: rotate(27deg); }
-  /* the black bezel and, inside it, the picture tube: its sides bulge out (a mask), it is lit from
+  /* the dark bezel and, inside it, the picture tube: its sides bulge out (a mask), it is lit from
      the middle, darker towards the edges, with a glare and faint scan lines on the glass */
-  .bezel { grid-area: bezel; padding: var(--b); border-radius: 24px; background: linear-gradient(#2A2724, #0E0D0C);
-    box-shadow: inset 0 2px 3px rgb(255 255 255 / .08), inset 0 -3px 6px rgb(0 0 0 / .7), 0 1px 0 rgb(255 255 255 / .45), 0 -1px 0 rgb(120 80 0 / .35); }
+  .bezel { grid-area: bezel; padding: var(--b); border-radius: 22px; background: linear-gradient(#2D241E, #100C0A);
+    box-shadow: inset 0 2px 3px rgb(255 255 255 / .08), inset 0 -3px 6px rgb(0 0 0 / .7), 0 1px 0 rgb(255 255 255 / .5), 0 -1px 0 rgb(110 80 50 / .3); }
   .glass { position: relative; display: block; width: var(--g); overflow: hidden; -webkit-tap-highlight-color: transparent;
     background: radial-gradient(ellipse at 50% 45%, #F6EFE2, #DCCFBA 70%, #B6A68D);
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M11 2.2Q50 -2.2 89 2.2C96 2.8 97.2 4 97.8 11Q102.2 50 97.8 89C97.2 96 96 97.2 89 97.8Q50 102.2 11 97.8C4 97.2 2.8 96 2.2 89Q-2.2 50 2.2 11C2.8 4 4 2.8 11 2.2Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M11 2.2Q50 -2.2 89 2.2C96 2.8 97.2 4 97.8 11Q102.2 50 97.8 89C97.2 96 96 97.2 89 97.8Q50 102.2 11 97.8C4 97.2 2.8 96 2.2 89Q-2.2 50 2.2 11C2.8 4 4 2.8 11 2.2Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
@@ -141,7 +143,7 @@
       radial-gradient(ellipse 38% 22% at 80% 88%, rgb(255 255 255 / .1), transparent 70%),
       radial-gradient(ellipse 72% 72% at 50% 50%, transparent 62%, rgb(20 14 8 / .5) 100%),
       repeating-linear-gradient(180deg, rgb(0 0 0 / .05) 0 1px, transparent 1px 3px); }
-  .shot { display: grid; width: 100%; aspect-ratio: 16 / 10; }
+  .shot { display: grid; width: 100%; aspect-ratio: var(--k); }
   /* the channel number in the corner, as televisions show it */
   .osd { position: absolute; top: 8%; right: 7%; z-index: 2; padding: 5px 8px 4px; border-radius: 4px; background: rgb(21 16 12 / .74); color: #F3EAD9;
     font-size: 15px; font-weight: 500; line-height: 1; letter-spacing: .08em; font-variant-numeric: tabular-nums; pointer-events: none; }
@@ -162,19 +164,19 @@
   .crt { display: none; position: absolute; inset: 0; z-index: 2; background: #0F0D0B; pointer-events: none; }
   .crt span { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse 60% 50% at 50% 50%, #FFF9EC, rgb(255 249 236 / .5) 55%, transparent 80%); }
   .tv-boot .crt { display: block; animation: gone .3s 4.5s forwards; }
-  /* under the tube: the caption (up to three lines, dark on the yellow) and the button */
-  .blurb { grid-area: blurb; align-self: center; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; max-width: 62ch; font-size: 15px; line-height: 1.4; color: #2A2418; }
+  /* under the tube: the caption (up to three lines, brown on the cream) and the button */
+  .blurb { grid-area: blurb; align-self: center; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; max-width: 62ch; font-size: 15px; line-height: 1.4; color: #3A2A1E; }
   .open { grid-area: open; align-self: center; display: inline-flex; align-items: center; justify-content: center; min-width: 11.5em; min-height: 44px; padding: 0 20px; border-radius: 999px;
-    background: var(--black); color: #F6C71C; font-weight: 500; text-decoration: none; box-shadow: 0 2px 0 rgb(120 80 0 / .45); }
+    background: var(--black); color: var(--accent); font-weight: 500; text-decoration: none; box-shadow: 0 2px 0 rgb(90 65 40 / .4); }
   .tv :focus-visible { outline-color: var(--black); }
   /* the side panel: channel dial with its ten marks, a small knob, the speaker grille, the power light */
   .side { grid-area: side; display: flex; flex-direction: column; align-items: center; gap: 14px; min-height: 0; padding-block: 4px; }
-  .tuner { position: relative; flex: none; width: 60px; height: 60px; border-radius: 50%;
-    background: repeating-conic-gradient(from -2deg, var(--black) 0 4deg, transparent 4deg 36deg); box-shadow: inset 0 0 0 2px rgb(22 20 18 / .25); }
-  .knob { position: relative; width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #57524C, var(--black) 70%);
-    box-shadow: 0 3px 4px rgb(90 60 0 / .45), inset 0 1px 0 rgb(255 255 255 / .18); }
-  .knob::after { content: ''; position: absolute; top: 4px; left: calc(50% - 1px); width: 2px; height: 8px; border-radius: 1px; background: #F6C71C; }
-  .knob.ch { position: absolute; inset: 0; width: 42px; height: 42px; margin: auto; transition: transform .25s ease; }
+  .tuner { position: relative; flex: none; width: 56px; height: 56px; border-radius: 50%;
+    background: repeating-conic-gradient(from -2deg, var(--black) 0 4deg, transparent 4deg 36deg); box-shadow: inset 0 0 0 2px rgb(28 21 17 / .22); }
+  .knob { position: relative; width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #5E5047, var(--black) 70%);
+    box-shadow: 0 3px 4px rgb(80 55 30 / .4), inset 0 1px 0 rgb(255 255 255 / .18); }
+  .knob::after { content: ''; position: absolute; top: 4px; left: calc(50% - 1px); width: 2px; height: 8px; border-radius: 1px; background: #F3EAD9; }
+  .knob.ch { position: absolute; inset: 0; width: 40px; height: 40px; margin: auto; transition: transform .25s ease; }
   .knob.ch::after { top: 5px; height: 11px; }
   /* the small knob is the sound switch: pointing up-right when on, down-left when off */
   .mute { position: relative; flex: none; display: grid; justify-items: center; gap: 6px; color: var(--black); -webkit-tap-highlight-color: transparent; }
@@ -210,52 +212,64 @@
   /* contacts, always in view (the strip itself is in style.css) */
   .strip { grid-area: strip; }
 
-  /* Phone and tablet: the same in a column. Header, the short version of the sentence, the wheel
-     (the only part that scrolls), the television at a fixed 46% of the height (52% on tablets, which
-     have the width for a bigger one), the contacts strip above the home indicator. dvh keeps it to
-     the visible height while browser bars come and go. */
+  /* Phone and tablet: the same in a column. Header, the short version of the sentence, the
+     television, as big as the room allows and centred in it, then the wheel below like a remote
+     control (three channels in view, the one before, the active one, the one after), and the
+     contacts strip above the home indicator. dvh keeps it to the visible height while browser bars
+     come and go. */
   @media (max-width: 899px) {
-    .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) var(--tv-h, 46dvh) auto;
-      grid-template-areas: "top" "intro" "dial" "screen" "strip"; }
+    .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+      grid-template-areas: "top" "intro" "screen" "dial" "strip"; }
     .top { min-height: 52px; }
-    .intro { max-width: none; padding-bottom: 6px; font-size: 15px; line-height: 1.35; color: var(--soft); }
+    .intro { max-width: none; padding-bottom: 2px; font-size: 15px; line-height: 1.35; color: var(--soft); }
     .intro .more { display: none; }
-    .dial { --h: 58px; --scale: 32px; }
-    .wheel li::after { width: 20px; background-size: 16px 1px, 8px calc(var(--h) / 6); }
-    .wheel .ch-l { font-size: 10px; }
-    .wheel .ch-n { margin-top: 3px; font-size: 18px; }
-    .wheel .cat { font-size: 12px; line-height: 16px; }
-    .wheel .name { font-size: clamp(16px, 4.4vw, 18px); line-height: 26px; }
-    /* the television: a thinner cabinet and a shorter antenna, the knobs move next to the button,
-       so the picture stays as large as it can */
-    .screen { justify-content: flex-start; padding-block: 12px 8px; }
+    .dial { --h: 46px; --scale: 28px; height: calc(3 * var(--h)); margin-bottom: 6px; }
+    .wheel li::after { width: 18px; background-size: 14px 1px, 7px calc(var(--h) / 6); }
+    .wheel a { grid-template-columns: 2.1em minmax(0, 1fr); column-gap: 8px; }
+    .wheel .ch-l { font-size: 9px; }
+    .wheel .ch-n { margin-top: 2px; font-size: 15px; }
+    .wheel .cat { font-size: 11px; line-height: 14px; }
+    .wheel .name { font-size: clamp(15px, 4vw, 16px); line-height: 21px; }
+    .needle::after { top: -5px; width: 8px; height: 12px; }
+    /* the television: a thinner cabinet and a shorter antenna, the knobs next to the button. It is
+       always as wide as the page: the tube is 16:10 when the height allows, otherwise a little
+       lower, and the picture fills it, losing a sliver at the top and bottom, never at the sides
+       (where the titles of some pictures reach) */
+    .screen { justify-content: center; margin-right: 0; padding-block: 6px; }
     .tv { --p: 10px; --b: 6px; --x: 0px; --c: 116px; --f: 6px; --a: 16px; --r: 18px;
+      --g: calc(100cqw - 2 * var(--p) - 2 * var(--b));
+      --gh: min(var(--g) / var(--k), 100cqh - 2 * var(--p) - 2 * var(--b) - var(--c) - var(--f) - var(--a));
       grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto calc(3 * 14px * 1.38) auto;
       grid-template-areas: "bezel bezel" "blurb blurb" "open side"; gap: 6px 10px; }
+    .shot { aspect-ratio: auto; height: var(--gh); }
+    .shot img { object-fit: cover; object-position: 50% 30%; }
     .tv::before, .tv::after { border-radius: 0 0 5px 5px; }
     .ears { left: calc(50% - 18px); width: 36px; height: 9px; }
     .ears::before, .ears::after { width: 6px; left: calc(50% - 3px); background: linear-gradient(90deg, transparent 2px, #D4CFC7 2px, #77716A 4px, transparent 4px); }
     .bezel { border-radius: 13px; }
     .osd { padding: 4px 6px 3px; font-size: 12px; }
     .blurb { align-self: start; font-size: 14px; line-height: 1.38; }
-    .open { justify-self: start; min-height: 40px; font-size: 16px; }
-    .side { flex-direction: row; gap: 10px; padding: 0 4px 0 0; }
-    .tuner { width: 36px; height: 36px; }
-    .knob.ch { width: 26px; height: 26px; }
+    /* The button fills the room the knobs leave, so it is the same width for every project and can
+       never end up under them, on any phone; a label too long for a very narrow one is cut short
+       with an ellipsis rather than spill out. */
+    .open { justify-self: stretch; min-width: 0; max-width: 15em; min-height: 40px; padding: 0 14px; font-size: 15px; }
+    .open .go { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .side { flex-direction: row; align-items: center; gap: 8px; padding: 0 2px 0 0; }
+    .tuner { width: 34px; height: 34px; }
+    .knob.ch { width: 24px; height: 24px; }
     .knob.ch::after { top: 3px; height: 7px; }
-    .knob { width: 22px; height: 22px; }
+    .knob { width: 20px; height: 20px; }
     .knob::after { top: 3px; height: 6px; }
-    .grille { flex: none; width: 30px; height: 22px; border-radius: 5px; background: repeating-linear-gradient(180deg, var(--black) 0 2px, transparent 2px 5px); }
-    .mute { grid-auto-flow: column; align-items: center; gap: 6px; }
-    /* room for the button: no grille, and only "on" / "off" shows (the word stays for screen readers) */
+    .mute { grid-auto-flow: column; align-items: center; gap: 5px; }
+    /* no grille, and only "on" / "off" shows (the word stays for screen readers) */
     .grille { display: none; }
     .snd > [lang] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    .open { min-width: 11.25em; padding: 0 18px; }   /* the longest label, so it never changes width */
     .strip { padding-bottom: env(safe-area-inset-bottom); }
   }
-  /* very short screens: the wheel needs the room more than the sentence does */
+  /* the narrowest phones (320 px): a smaller button label and no power light, so it still fits */
+  @media (max-width: 359px) { .open { padding: 0 10px; font-size: 14px; } .led { display: none; } }
+  /* very short screens: the television needs the room more than the sentence does */
   @media (max-width: 899px) and (max-height: 600px) { .intro { display: none; } }
-  @media (min-width: 600px) and (max-width: 899px) { .app { --tv-h: 52dvh; } }
   /* small computers and tablets on their side: a wider wheel */
   @media (min-width: 900px) and (max-width: 1199px) {
     .app { grid-template-columns: 38% minmax(0, 1fr); }
@@ -476,16 +490,19 @@
   // the dial at each channel and when the sound switch turns, a rounder click when a project
   // opens. Both are a few milliseconds of filtered noise, with no low notes, and a slightly
   // different pitch each time so they never sound mechanical. Browsers only allow sound after a
-  // click, a tap or a key, so before that it stays silent. The small knob under the dial switches
-  // it off and on, and the choice is kept.
+  // click, a tap or a key (scrolling doesn't count), so until then it stays silent and the small
+  // knob under the dial says so: it shows "off", and one press turns it on. After that it shows
+  // whether sound is really playing, switches it off and on, and the choice is kept.
   const sound = (() => {
     const AC = window.AudioContext || window.webkitAudioContext;
-    let ctx = null, out = null, buf = null, on = true;
+    let ctx = null, out = null, buf = null, on = true, changed = () => {};
     try { on = localStorage.getItem('sound') !== 'off'; } catch (e) {}
     const wake = () => {
       if (!AC || !on) return;
       if (!ctx) {
+        try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}   // iPhone: mix with music, follow the silent switch
         ctx = new AC();
+        ctx.onstatechange = () => changed();
         out = ctx.createBiquadFilter();   // nothing under 700 Hz: no thump, no boom
         out.type = 'highpass'; out.frequency.value = 700;
         out.connect(ctx.destination);
@@ -493,9 +510,17 @@
         const d = buf.getChannelData(0);
         for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       }
-      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      if (ctx.state !== 'running') ctx.resume().then(() => changed(), () => {});
     };
-    for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, wake, { capture: true, passive: true });
+    // every kind of first click, tap or key wakes it, except a press on the switch itself (that
+    // press decides what happens, see the switch below)
+    const fromSwitch = e => e.target instanceof Element && e.target.closest('.mute');
+    for (const ev of ['pointerdown', 'mousedown', 'pointerup', 'touchend', 'click', 'keydown'])
+      addEventListener(ev, e => { if (!fromSwitch(e)) wake(); }, { capture: true, passive: true });
+    // back on the page (another tab, the browser's back button): carry on where it was
+    const back = () => { if (ctx && on && document.visibilityState === 'visible' && ctx.state !== 'running') ctx.resume().then(() => changed(), () => {}); };
+    document.addEventListener('visibilitychange', back);
+    addEventListener('pageshow', back);
     const play = fn => {
       if (!on || !ctx) return;
       if (ctx.state === 'running') fn(ctx.currentTime + .005);
@@ -514,7 +539,10 @@
     };
     return {
       get on() { return on; },
-      set(v) { on = v; try { localStorage.setItem('sound', v ? 'on' : 'off'); } catch (e) {} if (v) wake(); },
+      // sound is really playing: switched on and allowed by the browser
+      get live() { return on && !!ctx && ctx.state === 'running'; },
+      set onchange(fn) { changed = fn; },
+      set(v) { on = v; try { localStorage.setItem('sound', v ? 'on' : 'off'); } catch (e) {} if (v) wake(); changed(); },
       tick: () => play(t => { tap(t, 3000, 1.4, .3, .016); }),
       click: () => play(t => { tap(t, 4200, 1.2, .3, .006); tap(t + .004, 1700, 2.4, .75, .034); })
     };
@@ -826,12 +854,15 @@
   // after a swipe, the click the browser may send is not a tap
   addEventListener('click', e => { if (performance.now() - dragged < 400) { e.preventDefault(); e.stopPropagation(); } }, true);
 
-  // Up and down move by one project, Enter opens the active one (from the list or the page).
+  // Up and down move by one project (from the list, the page, or a control of the television such
+  // as the sound knob just pressed), Enter opens the active one (from the list or the page; on a
+  // button or a link Enter does what it always does).
   addEventListener('keydown', e => {
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    const el = document.activeElement, inside = wheel.contains(el);
-    if (!inside && el && el !== document.body) return;
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    const el = document.activeElement, inside = wheel.contains(el), page = !el || el === document.body;
+    const arrow = e.key === 'ArrowDown' || e.key === 'ArrowUp';
+    if (!inside && !page && !(arrow && screen.contains(el))) return;
+    if (arrow) {
       e.preventDefault();
       const i = ask(e.key === 'ArrowDown' ? 1 : -1, !e.repeat);
       if (inside && i >= 0) rows[i].firstElementChild.focus({ preventScroll: true });
@@ -844,10 +875,19 @@
   // the sound switch
   const mute = screen.querySelector('.mute'), state = mute.querySelector('.state');
   const showSound = () => {
-    mute.setAttribute('aria-pressed', String(sound.on));
-    state.textContent = sound.on ? (lang() === 'it' ? 'sì' : 'on') : (lang() === 'it' ? 'no' : 'off');
+    const live = sound.live;
+    mute.setAttribute('aria-pressed', String(live));
+    state.textContent = live ? (lang() === 'it' ? 'sì' : 'on') : (lang() === 'it' ? 'no' : 'off');
   };
-  mute.addEventListener('click', () => { sound.set(!sound.on); showSound(); sound.tick(); });
+  // what the knob shows is what a press does: "off" turns it on (and, the first time, this press
+  // is what lets the browser play it), "on" turns it off
+  mute.addEventListener('click', () => {
+    const turnOn = mute.getAttribute('aria-pressed') !== 'true';
+    sound.set(turnOn);
+    showSound();
+    if (turnOn) sound.tick();
+  });
+  sound.onchange = showSound;
   addEventListener('langchange', showSound);
   showSound();
 
