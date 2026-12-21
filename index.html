@@ -165,10 +165,6 @@
   /* the dark band that rolls down the picture while it locks in, like an old set's vertical hold */
   .roll { position: absolute; left: 0; right: 0; top: 0; z-index: 2; height: 18%; opacity: 0; pointer-events: none; will-change: transform;
     background: linear-gradient(transparent, rgb(12 9 7 / .6) 35% 65%, transparent); }
-  /* the set switched off, and the line of light that opens into the picture when it comes on */
-  .crt { display: none; position: absolute; inset: 0; z-index: 2; background: #0F0D0B; pointer-events: none; }
-  .crt span { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse 60% 50% at 50% 50%, #FFF9EC, rgb(255 249 236 / .5) 55%, transparent 80%); }
-  .tv-boot .crt { display: block; animation: gone .3s 4.5s forwards; }
   /* under the tube: the caption (up to three lines, brown on the cream) and the button */
   .blurb { grid-area: blurb; align-self: center; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; max-width: 62ch; font-size: 15px; line-height: 1.4; color: #3A2A1E; }
   .open { grid-area: open; align-self: center; display: inline-flex; align-items: center; justify-content: center; min-width: 11.5em; min-height: 44px; padding: 0 20px; border-radius: 999px;
@@ -194,33 +190,88 @@
   .grille { flex: 1; width: 100%; min-height: 0; border-radius: 10px; background: repeating-linear-gradient(180deg, var(--black) 0 3px, transparent 3px 7px); opacity: .9; }
   .led { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #E5483B; box-shadow: 0 0 6px 1px rgb(229 72 59 / .7); }
 
-  /* The first time in a visit the site switches on: a tuning scale whose needle sweeps across while
-     the page loads (at least 1.1 s, at most 3 s), then the screen lifts and the television comes
-     on, a line of light opening into the picture. A click or a key skips it. With reduced motion
-     the needle stays and it only fades. Without the script it never shows; if the script fails it
-     goes away by itself after 4.5 s. */
+  /* The first time in a visit the set is off, and you hold its remote control: a 1970s one, cream
+     like the television, in real 3D made with CSS alone (no library, no picture to download). Its
+     body is ten flat layers stacked in depth, so the rounded corners are solid from every side;
+     the keys stand on it. It turns in when the page opens, floats, and follows the mouse or a
+     finger. The red key switches the television on, a number key straight on that channel (see the
+     script). Only transforms and opacity move. --u is one unit of the drawing (168 x 430), so the
+     remote always fits the window. With reduced motion it stays still. Without the script the
+     screen goes away by itself after 4.5 s. */
   .boot { display: none; }
-  .tv-boot .boot { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 22px; background: var(--bg); animation: gone .3s 4.5s forwards; }
+  .tv-boot .boot { position: fixed; inset: 0; z-index: 100; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; padding: 24px 20px 28px;
+    background: radial-gradient(ellipse 70% 60% at 50% 46%, #543C2C, var(--bg) 75%) var(--bg); touch-action: pinch-zoom; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+    --u: clamp(.5px, (100vh - 200px) / 440, 1.25px); animation: gone .3s 4.5s forwards; }
+  @supports (height: 100dvh) { .tv-boot .boot { --u: clamp(.5px, (100dvh - 200px) / 440, 1.25px); } }
   .boot .brand { font-weight: 500; }
-  .boot .dial2 { position: relative; width: min(280px, 66vw); height: 30px;
-    background: linear-gradient(90deg, rgb(201 180 154 / .7) 0 1px, transparent 1px) 0 100% / 10% 16px repeat-x,
-      linear-gradient(90deg, rgb(201 180 154 / .4) 0 1px, transparent 1px) 0 100% / 2% 8px repeat-x;
-    box-shadow: 0 1px 0 rgb(201 180 154 / .45); }
-  .boot .sweep { position: absolute; inset: 0 -1px; will-change: transform; }
-  .boot .sweep::before { content: ''; position: absolute; left: 0; bottom: -6px; width: 2px; height: 40px; border-radius: 1px; background: var(--brass); box-shadow: 0 0 8px rgb(201 164 92 / .55); }
-  .boot p { font-size: 15px; color: var(--soft); }
-  /* once loaded, the button that switches the set on: the press is what lets the browser play the
-     sound, so from then on it always works */
-  .boot .power { display: inline-flex; align-items: center; gap: 11px; min-height: 48px; padding: 0 24px 0 19px; border: 0; border-radius: 999px; background: var(--accent); color: var(--bg);
-    font: inherit; font-size: 17px; font-weight: 500; cursor: pointer; box-shadow: 0 12px 26px -14px rgb(0 0 0 / .7); -webkit-tap-highlight-color: transparent; }
-  .boot .power[hidden], .boot .note[hidden], .boot .tuning[hidden] { display: none; }
-  .boot .power:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
-  @media (hover: hover) { .boot .power:hover { background: #E9BF86; } }
-  .boot .pw { position: relative; width: 15px; height: 15px; border: 2px solid currentColor; border-top-color: transparent; border-radius: 50%; }
-  .boot .pw::before { content: ''; position: absolute; left: calc(50% - 1px); top: -5px; width: 2px; height: 9px; border-radius: 1px; background: currentColor; }
-  .boot .note { margin-top: -10px; font-size: 13px; }
+  .boot .scene { align-self: center; position: relative; width: calc(168 * var(--u)); height: calc(430 * var(--u)); perspective: calc(1000 * var(--u)); }
+  .boot .scene::before { content: ''; position: absolute; left: -35%; right: -35%; bottom: -9%; height: 22%; background: radial-gradient(closest-side, rgb(20 12 8 / .55), transparent); }
+  /* only the keys take presses: the invisible planes that carry the turning would cover some of them */
+  .float, .tilt, .remote { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
+  .remote .power, .keys b[data-ch] { pointer-events: auto; }
+  .float { animation: float 5s ease-in-out infinite alternate; }
+  .remote { transform: rotateX(26deg) rotateY(-26deg) rotateZ(7deg); animation: turn-in 1.7s cubic-bezier(.3, .35, .2, 1) backwards; }
+  @keyframes float { from { transform: translateY(1.2%) rotateY(-3deg); } to { transform: translateY(-1.2%) rotateY(4deg) rotateX(2deg); } }
+  /* arriving: it rises from below and makes almost a whole turn, its back first */
+  .boot .scene { animation: rise .95s cubic-bezier(.2, .7, .25, 1) backwards; }
+  .boot .scene::before, .boot .hint { animation: appear .5s .75s ease-out backwards; }
+  @keyframes rise { from { transform: translateY(90vh); } }
+  @keyframes turn-in { from { transform: rotateX(50deg) rotateY(-290deg) rotateZ(-14deg); } }
+  @keyframes appear { from { opacity: 0; } }
+  .remote > * { position: absolute; }
+  .remote > i { --e: 0; inset: calc(var(--e) * var(--u)); border-radius: calc((27 - var(--e)) * var(--u)); transform: translateZ(calc((var(--i) - 4.5) * 3.2 * var(--u)));
+    background: linear-gradient(115deg, #E6D8BD, #CDB992 55%, #A78C62); }
+  .remote > i.seam { background: #7A6242; }
+  /* the back, seen for a moment as it turns in: the battery cover */
+  .remote .rear { inset: calc(2 * var(--u)); border-radius: calc(25 * var(--u)); transform: translateZ(calc(-15 * var(--u))) rotateY(180deg); backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    background: linear-gradient(#5E4836, #5E4836) 50% 82% / 62% calc(1.5 * var(--u)) no-repeat, linear-gradient(#5E4836, #5E4836) 50% 52% / 62% calc(1.5 * var(--u)) no-repeat, linear-gradient(180deg, #DCCBAE, #BFA97F); }
+  /* the end that points at the television: dark red glass */
+  .remote .lens { left: calc(46 * var(--u)); top: calc(-8.6 * var(--u)); width: calc(76 * var(--u)); height: calc(16 * var(--u)); border-radius: calc(8 * var(--u)); transform: rotateX(90deg); background: linear-gradient(180deg, #7C2219, #2A0B08 60%, #54160F); }
+  /* the front: cream shell, dark plate with a brass edge, the grille of the television */
+  .remote .face { inset: calc(2 * var(--u)); border-radius: calc(25 * var(--u)); transform: translateZ(calc(15 * var(--u))); overflow: hidden;
+    background: linear-gradient(165deg, #FBF5EA, #EDE2CE 45%, #D8C6A6); box-shadow: inset 0 0 0 calc(1.2 * var(--u)) rgb(255 252 244 / .75), inset 0 calc(-3 * var(--u)) calc(6 * var(--u)) rgb(120 88 50 / .35); }
+  .remote .plate { position: absolute; inset: calc(30 * var(--u)) calc(11 * var(--u)) calc(13 * var(--u)); border-radius: calc(15 * var(--u)); background: linear-gradient(165deg, #3A2D24, #1C1511 60%, #15100C);
+    box-shadow: 0 0 0 calc(1.4 * var(--u)) var(--brass), inset 0 calc(2 * var(--u)) calc(5 * var(--u)) rgb(0 0 0 / .6); }
+  .remote .plate::after { content: ''; position: absolute; left: 12%; right: 12%; bottom: 4.5%; height: 17%; background: repeating-linear-gradient(180deg, #4B3B30 0 calc(2.4 * var(--u)), #120D0A calc(2.4 * var(--u)) calc(6 * var(--u))); border-radius: calc(4 * var(--u)); }
+  .remote .lamp { position: absolute; left: calc(50% - 4 * var(--u)); top: calc(10 * var(--u)); width: calc(8 * var(--u)); height: calc(8 * var(--u)); border-radius: 50%; background: #5B1C15; box-shadow: inset 0 calc(1 * var(--u)) calc(2 * var(--u)) rgb(0 0 0 / .5); }
+  .remote .lamp::after { content: ''; position: absolute; inset: -75%; border-radius: 50%; background: radial-gradient(closest-side, #FF8A6B, rgb(229 72 59 / .75) 40%, transparent); opacity: 0; }
+  .pressed .lamp::after, .dialled .lamp::after { opacity: 1; }
+  /* a light that slides on the shell as it turns */
+  .remote .sheen { position: absolute; inset: -20% -60%; background: linear-gradient(105deg, transparent 42%, rgb(255 250 238 / .2) 49%, rgb(255 250 238 / .06) 56%, transparent 60%); pointer-events: none; }
+  /* ten chunky keys, one per channel: their sides just above the plate, their tops higher up */
+  .remote .keys { left: calc(25 * var(--u)); right: calc(25 * var(--u)); top: calc(122 * var(--u)); height: calc(194 * var(--u)); display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: calc(8 * var(--u)) calc(10 * var(--u)); transform: translateZ(calc(21 * var(--u))); }
+  .remote .keys.under { transform: translateZ(calc(18 * var(--u))); }
+  .keys b { display: grid; place-items: center; border-radius: calc(6 * var(--u)); background: linear-gradient(170deg, #FAF3E6, #E2D3B5); color: #2A1E16; font-size: calc(15 * var(--u)); font-weight: 500; line-height: 1; cursor: pointer; transition: transform .09s ease-out; }
+  .keys.under b { background: #8F7750; }
+  .keys b.down { transform: scale(.94); }
+  /* the red key */
+  .remote .pw-side, .remote .power { left: calc(57 * var(--u)); top: calc(50 * var(--u)); width: calc(54 * var(--u)); height: calc(54 * var(--u)); border-radius: 50%; }
+  .remote .pw-side { background: #6E1D14; transform: translateZ(calc((16.5 + 2 * var(--i)) * var(--u))); }
+  .remote .pulse { left: calc(57 * var(--u)); top: calc(50 * var(--u)); width: calc(54 * var(--u)); height: calc(54 * var(--u)); border-radius: 50%; border: calc(2 * var(--u)) solid #E8705C; opacity: 0; transform: translateZ(calc(16 * var(--u))); animation: pulse 2.2s 1.3s ease-out infinite; }
+  @keyframes pulse { from { opacity: .9; transform: translateZ(calc(16 * var(--u))) scale(1); } 70%, to { opacity: 0; transform: translateZ(calc(16 * var(--u))) scale(1.55); } }
+  .remote .power { padding: 0; border: 0; transform: translateZ(calc(24 * var(--u))); transition: transform .1s ease-out; background: radial-gradient(circle at 36% 28%, #F0806A, #D2432F 45%, #A92E1E); color: #FFF3E2; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .pressed .remote .power { transform: translateZ(calc(21.4 * var(--u))); }
+  .remote .power:focus-visible { outline: calc(2.5 * var(--u)) solid #F3EAD9; outline-offset: calc(3 * var(--u)); }
+  .power svg { display: block; width: 46%; height: 46%; margin: auto; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+  .boot .hint { text-align: center; font-size: 17px; line-height: 1.35; color: var(--ink); }
+  .boot .hint small { display: block; margin-top: 4px; font-size: 14px; color: var(--soft); }
+  /* a low, wide window (a phone on its side): the remote on the left, the words next to it */
+  @media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+    .tv-boot .boot { grid-template: 1fr auto auto 1fr / 1fr 1fr; column-gap: 40px; padding-block: 16px; --u: clamp(.5px, (100vh - 70px) / 440, 1.25px); }
+    .boot .scene { grid-area: 1 / 1 / 5 / 2; justify-self: end; margin-right: 24px; }
+    .boot .brand, .boot .hint { grid-column: 2; justify-self: start; text-align: left; }
+    .boot .brand { grid-row: 2; } .boot .hint { grid-row: 3; }
+  }
+  /* pressed: the remote points at you (you are the television), then the whole window is an old
+     tube coming on: black, a line of light, the light opens. Then the script draws the screen back
+     into the television, like coming back from a project, and the home is around it. */
+  .boot .flash, .boot .dark, .boot .beam { position: absolute; opacity: 0; pointer-events: none; }
+  .boot .flash { left: 0; top: 0; width: 40vmax; height: 40vmax; margin: -20vmax; border-radius: 50%; background: radial-gradient(closest-side, #FFD9C2, rgb(240 110 80 / .7) 22%, rgb(200 60 40 / .25) 50%, transparent); }
+  .boot .dark { inset: 0; background: #0F0D0B; }
+  .boot .beam { inset: 0; background: radial-gradient(ellipse 75% 85% at 50% 50%, #FFF9EC 30%, rgb(255 249 236 / .75) 65%, rgb(214 196 168 / .6)); }
+  @media (prefers-reduced-motion: reduce) { .float, .remote, .remote .pulse, .boot .scene, .boot .scene::before, .boot .hint { animation: none; } .remote .power { transition: none; } }
   /* the script is running: no timer, the set waits to be switched on */
-  .boot-wait .boot, .boot-wait .crt { animation: none; }
+  .boot-wait .boot { animation: none; }
   /* Coming back from a project (its link to the list, or the browser's back button): the page
      starts on static and the script draws the screen back into the television. Without the
      script the static just clears. */
@@ -299,10 +350,17 @@
 <body>
 <div class="boot">
   <span class="brand" aria-hidden="true"><span lang="it" hidden>Portfolio di Marvin</span><span lang="en">Marvin’s portfolio</span></span>
-  <span class="dial2" aria-hidden="true"><span class="sweep"></span></span>
-  <p class="tuning" aria-hidden="true"><span lang="it" hidden>Sintonizzazione…</span><span lang="en">Tuning in…</span></p>
-  <button type="button" class="power" hidden><span class="pw" aria-hidden="true"></span><span lang="it" hidden>Accendi la TV</span><span lang="en">Switch on the TV</span></button>
-  <p class="note" hidden><span lang="it" hidden>con l’audio</span><span lang="en">with sound</span></p>
+  <div class="scene"><div class="float"><div class="tilt"><div class="remote">
+    <i style="--i:0;--e:2"></i><i style="--i:1;--e:.6"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4" class="seam"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8;--e:.6"></i><i style="--i:9;--e:2"></i>
+    <span class="rear"></span><span class="lens"></span>
+    <span class="face"><span class="lamp"></span><span class="plate"></span><span class="sheen"></span></span>
+    <span class="keys under" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></span>
+    <span class="keys" aria-hidden="true"><b data-ch="1">1</b><b data-ch="2">2</b><b data-ch="3">3</b><b data-ch="4">4</b><b data-ch="5">5</b><b data-ch="6">6</b><b data-ch="7">7</b><b data-ch="8">8</b><b data-ch="9">9</b><b data-ch="10">10</b></span>
+    <span class="pulse"></span><span class="pw-side" style="--i:0"></span><span class="pw-side" style="--i:1"></span><span class="pw-side" style="--i:2"></span>
+    <button type="button" class="power" aria-label="Switch on the TV" data-en-aria-label="Switch on the TV" data-it-aria-label="Accendi la TV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8M7.2 6.2a7.6 7.6 0 1 0 9.6 0"/></svg></button>
+  </div></div></div></div>
+  <p class="hint"><span lang="it" hidden>Premi il tasto rosso per accendere la TV<small>o un numero per scegliere il canale. Con l’audio</small></span><span lang="en">Press the red button to switch on the TV<small>or a number to pick a channel. With sound</small></span></p>
+  <span class="flash"></span><span class="dark"></span><span class="beam"></span>
 </div>
 
 <div class="wrap app">
@@ -409,9 +467,9 @@
     <span class="ears" aria-hidden="true"></span>
     <div class="bezel"><a class="frame glass" href="progetto.html#scontrino-stipendio" tabindex="-1"><span class="shot">
       <img class="layer on" src="img/scontrino-stipendio.webp" srcset="img/scontrino-stipendio-640.webp 640w, img/scontrino-stipendio-960.webp 960w, img/scontrino-stipendio.webp 1280w"
-        sizes="(min-width: 1200px) min(calc((min(100vw, 1760px) - 80px) * .65 - 158px), calc((100vh - 395px) * 1.6)), (min-width: 900px) min(calc((100vw - 80px) * .59 - 158px), calc((100vh - 395px) * 1.6)), (min-width: 600px) min(calc(100vw - 72px), calc((52vh - 190px) * 1.6)), min(calc(100vw - 72px), calc((46vh - 190px) * 1.6))" width="1280" height="800" fetchpriority="high" decoding="async" alt="Three screens of Scontrino dello Stipendio: choosing a job, where the money goes each month, and the payslip printed as a receipt.">
-      <img class="layer" decoding="async" sizes="(min-width: 1200px) min(calc((min(100vw, 1760px) - 80px) * .65 - 158px), calc((100vh - 395px) * 1.6)), (min-width: 900px) min(calc((100vw - 80px) * .59 - 158px), calc((100vh - 395px) * 1.6)), (min-width: 600px) min(calc(100vw - 72px), calc((52vh - 190px) * 1.6)), min(calc(100vw - 72px), calc((46vh - 190px) * 1.6))" width="1280" height="800" alt="">
-    </span><span class="noise" aria-hidden="true"><span class="snow"></span></span><span class="roll" aria-hidden="true"></span><span class="osd" aria-hidden="true">CH 01</span><span class="crt" aria-hidden="true"><span></span></span></a></div>
+        sizes="(min-width: 1830px) min(calc(100vw - 786px), calc((100vh - 350px) * 1.9)), (min-width: 1200px) min(calc((100vw - 80px) * .66 - 110px), calc((100vh - 350px) * 1.9)), (min-width: 900px) min(calc((100vw - 80px) * .6 - 110px), calc((100vh - 350px) * 1.9)), calc(100vw - 72px)" width="1280" height="800" fetchpriority="high" decoding="async" alt="Three screens of Scontrino dello Stipendio: choosing a job, where the money goes each month, and the payslip printed as a receipt.">
+      <img class="layer" decoding="async" sizes="(min-width: 1830px) min(calc(100vw - 786px), calc((100vh - 350px) * 1.9)), (min-width: 1200px) min(calc((100vw - 80px) * .66 - 110px), calc((100vh - 350px) * 1.9)), (min-width: 900px) min(calc((100vw - 80px) * .6 - 110px), calc((100vh - 350px) * 1.9)), calc(100vw - 72px)" width="1280" height="800" alt="">
+    </span><span class="noise" aria-hidden="true"><span class="snow"></span></span><span class="roll" aria-hidden="true"></span><span class="osd" aria-hidden="true">CH 01</span></a></div>
     <p class="blurb" aria-hidden="true"><span lang="it" hidden>La busta paga raccontata a storie: dove va ogni euro e cosa pagano le tasse.</span><span lang="en">The payslip told as stories: where every euro goes and what taxes pay for.</span></p>
     <a class="open" href="progetto.html#scontrino-stipendio"><span class="go"><span lang="it" hidden>Apri il progetto</span><span lang="en">Open the project</span></span><span class="sr-only who">: Scontrino dello Stipendio</span></a>
     <span class="side"><span class="tuner" aria-hidden="true"><span class="knob ch"></span></span><button type="button" class="mute" aria-pressed="true"><span class="knob" aria-hidden="true"></span><span class="snd"><span lang="it" hidden>Audio</span><span lang="en">Sound</span> <span class="state" aria-hidden="true">on</span></span></button><span class="grille" aria-hidden="true"></span><span class="led" aria-hidden="true"></span></span>
@@ -743,7 +801,8 @@
   // as the window, goes back into the television (0.62 s) and the picture comes back on it. From
   // the browser's cache (the back button) it starts from where the page was left; otherwise the
   // page opens on static (tv-back, set in the head) and starts from there.
-  const comeBack = () => {
+  // `hold`: stay on the static that long first (the switch-on, below), then without the click.
+  const comeBack = (hold = 0) => {
     root.classList.add('backing');
     if (still.matches || !frame0.animate) { root.classList.remove('tv-back', 'backing'); return; }
     const r = frame0.getBoundingClientRect();
@@ -752,11 +811,11 @@
     root.classList.add('entering');
     const T = 620;
     const back = [
-      frame0.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${k})` }, { transform: 'none' }], { duration: T, easing: 'cubic-bezier(.2, .7, .25, 1)' }),
-      noise.animate([{ opacity: 1 }, { opacity: 1, offset: .5 }, { opacity: .3, offset: .8 }, { opacity: 0 }], { duration: T }),
-      snow.animate([{ transform: 'translate(0, 0)' }, { transform: 'translate(-18%, 12%)' }, { transform: 'translate(14%, -10%)' }, { transform: 'translate(-6%, -15%)' }, { transform: 'translate(9%, 6%)' }], { duration: T, easing: 'steps(9)' })
+      frame0.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${k})` }, { transform: 'none' }], { duration: T, delay: hold, fill: 'backwards', easing: 'cubic-bezier(.2, .7, .25, 1)' }),
+      noise.animate([{ opacity: 1 }, { opacity: 1, offset: .5 }, { opacity: .3, offset: .8 }, { opacity: 0 }], { duration: T, delay: hold, fill: 'backwards' }),
+      snow.animate([{ transform: 'translate(0, 0)' }, { transform: 'translate(-18%, 12%)' }, { transform: 'translate(14%, -10%)' }, { transform: 'translate(-6%, -15%)' }, { transform: 'translate(9%, 6%)' }], { duration: T + hold, easing: 'steps(9)' })
     ];
-    sound.click();
+    if (!hold) sound.click();
     back[0].finished.then(() => root.classList.remove('entering', 'tv-back', 'backing'), () => {});
   };
   addEventListener('pageshow', e => {
@@ -956,14 +1015,16 @@
   new ResizeObserver(() => { measure(); wheel.scrollTop = posOf(cur); paint(); }).observe(wheel);
 
   // Start: the project named in the address, otherwise the first, already at the centre.
+  const startAt = i => {
+    cur = MID * N + i;
+    wheel.scrollTop = posOf(cur);
+    paint();
+    choose(i);
+    clearTimeout(timer);
+    put(i);
+  };
   measure();
-  const first = Math.max(0, fromHash());
-  cur = MID * N + first;
-  wheel.scrollTop = posOf(cur);
-  paint();
-  choose(first);
-  clearTimeout(timer);
-  put(first);
+  startAt(Math.max(0, fromHash()));
 
   if (!root.classList.contains('tv-boot')) sound.wake();
   if (root.classList.contains('tv-back')) {
@@ -971,77 +1032,122 @@
     comeBack();
   }
 
-  // The first time in a visit the set has to be switched on (see .boot in the styles): the needle
-  // sweeps while the fonts and the first picture load, then the button "Switch on the TV" comes;
-  // a press on it (or anywhere, or any key) lets the sound play and the television comes on, a
-  // line of light opening into the picture. Pressed sooner, it comes on straight away. Scrolling
-  // can't switch it on (browsers don't count it), so it nudges the button instead.
+  // The first time in a visit the set is off and you hold its remote (see .boot in the styles).
+  // The remote follows the mouse, or a finger that drags it. Its red key, a press anywhere or any
+  // key of the keyboard switches the television on; a number key does it straight on that channel.
+  // That press is also what lets the browser play the sound. Scrolling can't switch it on
+  // (browsers don't count it), so it makes the remote hop instead. Then: the remote points at you,
+  // its light flashes, the whole window comes on like an old tube, and the screen draws back into
+  // the television with the home around it (1.6 s in all). With reduced motion it just fades.
   if (root.classList.contains('tv-boot')) {
     root.classList.add('boot-wait');
     try { sessionStorage.setItem('tv-on', '1'); } catch (e) {}
-    const app = document.querySelector('.app');
-    const boot = document.querySelector('.boot'), sweep = boot.querySelector('.sweep');
-    const power = boot.querySelector('.power'), note = boot.querySelector('.note'), tuning = boot.querySelector('.tuning');
-    const crt = screen.querySelector('.crt'), beam = crt.firstElementChild;
-    const moving = !still.matches && !!sweep.animate;
+    const app = document.querySelector('.app'), boot = document.querySelector('.boot');
+    const part = c => boot.querySelector('.' + c);
+    const scene = part('scene'), tilt = part('tilt'), remote = part('remote'), sheen = part('sheen');
+    const moving = !still.matches && !!boot.animate;
     const wait = ms => new Promise(r => setTimeout(r, ms));
+    const done = z => z.finished.catch(() => {});
     app.inert = true;
-    let go, done = false, ready = false, nudged = 0;
-    const pressed = new Promise(r => { go = r; });
+
+    // the tilt: a few degrees towards the pointer, eased; the loop stops when it gets there
+    let tx = 0, ty = 0, x = 0, y = 0, loop = 0;
+    const turn = () => {
+      x += (tx - x) * .12; y += (ty - y) * .12;
+      const there = Math.abs(tx - x) + Math.abs(ty - y) < .002;
+      if (there) { x = tx; y = ty; }
+      tilt.style.transform = `rotateX(${(-y * 16).toFixed(2)}deg) rotateY(${(x * 26).toFixed(2)}deg)`;
+      sheen.style.transform = `translateX(${(x * 26).toFixed(2)}%)`;
+      loop = there ? 0 : requestAnimationFrame(turn);
+    };
+    const lean = (a, b) => { tx = a; ty = b; if (!loop) loop = requestAnimationFrame(turn); };
+    const follow = e => {
+      const c = v => Math.max(-1, Math.min(1, v));
+      lean(c((e.clientX / innerWidth - .5) * 2), c((e.clientY / innerHeight - .5) * 2));
+    };
+    const rest = e => { if (e.pointerType !== 'mouse') lean(0, 0); };
+
+    let hopped = 0;
+    const hop = () => {
+      const now = performance.now();
+      if (!moving || now - hopped < 700) return;
+      hopped = now;
+      scene.animate([{ transform: 'none' }, { transform: 'translateY(-3%)', offset: .4 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' });
+    };
+
+    let pressed = false;
+    const loaded = () => Promise.all([document.fonts ? document.fonts.ready : 0, layers[front].decode ? layers[front].decode().catch(() => {}) : 0]);
     const press = e => {
-      if (done) return;
-      if (e.type === 'keydown' && (e.key === 'Tab' || e.key === 'Shift' || e.key === 'Escape' || e.altKey || e.ctrlKey || e.metaKey)) return;
-      done = true;
+      if (pressed) return;
+      let ch = 0;
+      if (e.type === 'keydown') {
+        if (['Tab', 'Shift', 'Escape', 'Control', 'Alt', 'Meta'].includes(e.key) || e.altKey || e.ctrlKey || e.metaKey) return;
+        if (/^\d$/.test(e.key)) ch = +e.key || 10;
+        e.preventDefault();
+      } else {
+        const key = e.target.closest('[data-ch]');
+        if (key) ch = +key.dataset.ch;
+      }
+      pressed = true;
       sound.set(true);   // inside the press, so the browser lets it play
       sound.click();
-      go();
+      const key = ch && boot.querySelector(`[data-ch="${ch}"]`);
+      if (key) key.classList.add('down');
+      boot.classList.add(key ? 'dialled' : 'pressed');
+      if (key && ch <= N) {
+        startAt(ch - 1);
+        history.replaceState(null, '', '#' + rows[ch - 1].dataset.for);
+      }
+      switchOn();
     };
-    const nudge = () => {
-      const now = performance.now();
-      if (!ready || done || now - nudged < 700 || !power.animate || still.matches) return;
-      nudged = now;
-      power.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.07)', offset: .4 }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' });
+    const end = () => {
+      root.classList.remove('tv-boot', 'boot-wait');
+      boot.remove();
+    };
+    const switchOn = async () => {
+      removeEventListener('keydown', press);
+      removeEventListener('wheel', hop);
+      boot.removeEventListener('pointermove', follow);
+      const ready = Promise.race([loaded(), wait(2500)]);
+      if (!moving) {
+        await ready;
+        app.inert = false;
+        await done(boot.animate ? boot.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }) : { finished: wait(0) });
+        end();
+        return;
+      }
+      lean(0, 0);
+      await wait(110);   // the key goes down
+      const from = getComputedStyle(remote).transform;
+      remote.style.animation = 'none';
+      part('pulse').style.animation = 'none';
+      for (const c of ['brand', 'hint']) part(c).animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' });
+      await done(remote.animate([{ transform: from }, { transform: 'translateZ(60px) rotateX(-58deg) rotateY(0deg) rotateZ(0deg)' }], { duration: 360, easing: 'cubic-bezier(.5, 0, .3, 1)', fill: 'forwards' }));
+      const r = part('lens').getBoundingClientRect(), flash = part('flash');
+      const at = `translate(${r.left + r.width / 2}px, ${r.top + r.height / 2}px)`;
+      flash.animate([{ transform: at + ' scale(.08)', opacity: 0 }, { transform: at + ' scale(.5)', opacity: 1, offset: .35 }, { transform: at + ' scale(1.5)', opacity: 0 }], { duration: 340, easing: 'ease-out' });
+      await done(part('dark').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 170, delay: 110, fill: 'forwards' }));
+      scene.style.visibility = 'hidden';
+      await ready;
+      sound.tick();
+      // the tube: a dot, a line, the light opens
+      await done(part('beam').animate([
+        { transform: 'scale(.02, .004)', opacity: 0 },
+        { transform: 'scale(1, .004)', opacity: 1, offset: .45, easing: 'cubic-bezier(.6, 0, .3, 1)' },
+        { transform: 'scale(1, 1)', opacity: .95 }
+      ], { duration: 380, easing: 'ease-out', fill: 'forwards' }));
+      app.inert = false;
+      comeBack(200);
+      await done(boot.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out', fill: 'forwards' }));
+      end();
     };
     boot.addEventListener('click', press);
     addEventListener('keydown', press);
-    addEventListener('wheel', nudge, { passive: true });
-    addEventListener('touchmove', nudge, { passive: true });
-    const pic = layers[front];
-    const loaded = Promise.all([document.fonts ? document.fonts.ready : 0, pic.decode ? pic.decode().catch(() => {}) : 0]);
-    const run = moving ? sweep.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(85%)' }], { duration: 1600, easing: 'cubic-bezier(.25, .7, .3, 1)', fill: 'forwards' }) : null;
-    const tune = async () => {
-      if (!run) return;
-      const x = getComputedStyle(sweep).transform;
-      run.cancel();
-      await sweep.animate([{ transform: x }, { transform: 'translateX(100%)' }], { duration: 180, easing: 'ease-out', fill: 'forwards' }).finished;
-    };
-    Promise.race([Promise.all([loaded, wait(moving ? 1100 : 300)]), wait(3000), pressed]).then(async () => {
-      await tune();
-      if (!done) {
-        // ready: the button takes the place of "Tuning in…"
-        tuning.hidden = true;
-        power.hidden = note.hidden = false;
-        if (moving) for (const el of [power, note]) el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'ease-out' });
-        ready = true;
-        power.focus({ preventScroll: true });
-        await pressed;
-      }
-      removeEventListener('keydown', press);
-      removeEventListener('wheel', nudge);
-      removeEventListener('touchmove', nudge);
-      app.inert = false;
-      const T = moving ? 720 : 250;
-      boot.animate([{ opacity: 1 }, { opacity: 0 }], { duration: moving ? 240 : 250, fill: 'forwards' });
-      const D = moving ? 150 : 0;   // the line of light comes once the screen has mostly lifted
-      if (moving) {
-        crt.animate([{ opacity: 1 }, { opacity: 1, offset: .3 }, { opacity: 0, offset: .66 }, { opacity: 0 }], { duration: T, delay: D, fill: 'both' });
-        beam.animate([{ transform: 'scale(.04, .004)', opacity: 0 }, { transform: 'scale(1, .004)', opacity: 1, offset: .22 }, { transform: 'scale(1, 1)', opacity: .9, offset: .5 }, { transform: 'scale(1, 1)', opacity: 0 }], { duration: T, delay: D, easing: 'ease-out', fill: 'both' });
-      } else crt.animate([{ opacity: 1 }, { opacity: 0 }], { duration: T, fill: 'forwards' });
-      await wait(T + D + 30);
-      root.classList.remove('tv-boot', 'boot-wait');
-      boot.remove();
-      for (const el of [crt, beam]) el.getAnimations().forEach(z => z.cancel());
-    });
+    if (moving) {
+      addEventListener('wheel', hop, { passive: true });
+      boot.addEventListener('pointermove', follow, { passive: true });
+      for (const ev of ['pointerup', 'pointercancel']) boot.addEventListener(ev, rest, { passive: true });
+    }
   }
 })();
 </script>
