@@ -28,7 +28,7 @@
 <script>try { if (!sessionStorage.getItem('tv-on')) document.documentElement.classList.add('tv-boot'); } catch (e) {}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Schibsted+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500&family=Source+Serif+4:wght@300..400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 <style>
   /* The home is one screen that doesn't scroll: the header, the list of projects (the only part
@@ -75,7 +75,7 @@
   .wheel .ch-n { margin-top: 4px; font-size: 21px; letter-spacing: .02em; }
   .wheel li.on .ch { color: var(--accent); }
   .wheel .cat { grid-column: 2; font-size: 13px; line-height: 18px; color: var(--soft); }
-  .wheel .name { grid-column: 2; overflow: hidden; font-family: var(--serif); font-optical-sizing: auto; font-size: min(22px, 2.42vw - 9.4px); line-height: 28px; letter-spacing: 0; white-space: nowrap; text-overflow: ellipsis; }
+  .wheel .name { grid-column: 2; overflow: hidden; font-family: var(--serif); font-optical-sizing: auto; font-size: clamp(16px, 1.4vw + 3px, 19px); font-weight: 350; line-height: 28px; letter-spacing: 0; white-space: nowrap; text-overflow: ellipsis; }
   .wheel .desc, .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   /* study notes are not design projects: a thin line before the first one */
   .wheel .note-first a::before { content: ''; position: absolute; top: 1px; left: 0; right: var(--scale); border-top: 1px solid var(--soft); }
@@ -225,7 +225,7 @@
     .wheel .ch-l { font-size: 10px; }
     .wheel .ch-n { margin-top: 3px; font-size: 18px; }
     .wheel .cat { font-size: 12px; line-height: 16px; }
-    .wheel .name { font-size: clamp(17.5px, 4.9vw, 20px); line-height: 26px; }
+    .wheel .name { font-size: clamp(16px, 4.4vw, 18px); line-height: 26px; }
     /* the television: a thinner cabinet and a shorter antenna, the knobs move next to the button,
        so the picture stays as large as it can */
     .screen { justify-content: flex-start; padding-block: 12px 8px; }
@@ -256,10 +256,9 @@
   /* very short screens: the wheel needs the room more than the sentence does */
   @media (max-width: 899px) and (max-height: 600px) { .intro { display: none; } }
   @media (min-width: 600px) and (max-width: 899px) { .app { --tv-h: 52dvh; } }
-  /* small computers and tablets on their side: a wider wheel, names that grow with the window */
+  /* small computers and tablets on their side: a wider wheel */
   @media (min-width: 900px) and (max-width: 1199px) {
     .app { grid-template-columns: 38% minmax(0, 1fr); }
-    .wheel .name { font-size: calc(2vw - 2px); }
   }
 </style>
 </head>
@@ -473,10 +472,12 @@
   const noise = screen.querySelector('.noise'), snow = screen.querySelector('.snow'), shotBox = screen.querySelector('.shot');
   const roll = screen.querySelector('.roll'), root = document.documentElement;
 
-  // Sound, made on the spot with the Web Audio API (no files): the dial clicks at each channel, a
-  // soft hiss of static while the picture comes in, a whoosh when a project opens. Browsers only
-  // allow sound after a click, a tap or a key, so before that it stays silent. The small knob under
-  // the dial switches it off and on, and the choice is kept.
+  // Sound, made on the spot with the Web Audio API (no files), quiet and short: a soft tick of
+  // the dial at each channel and when the sound switch turns, a rounder click when a project
+  // opens. Both are a few milliseconds of filtered noise, with no low notes, and a slightly
+  // different pitch each time so they never sound mechanical. Browsers only allow sound after a
+  // click, a tap or a key, so before that it stays silent. The small knob under the dial switches
+  // it off and on, and the choice is kept.
   const sound = (() => {
     const AC = window.AudioContext || window.webkitAudioContext;
     let ctx = null, out = null, buf = null, on = true;
@@ -485,10 +486,10 @@
       if (!AC || !on) return;
       if (!ctx) {
         ctx = new AC();
-        out = ctx.createGain();
-        out.gain.value = .55;
+        out = ctx.createBiquadFilter();   // nothing under 700 Hz: no thump, no boom
+        out.type = 'highpass'; out.frequency.value = 700;
         out.connect(ctx.destination);
-        buf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+        buf = ctx.createBuffer(1, ctx.sampleRate / 2, ctx.sampleRate);
         const d = buf.getChannelData(0);
         for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       }
@@ -497,36 +498,25 @@
     for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, wake, { capture: true, passive: true });
     const play = fn => {
       if (!on || !ctx) return;
-      if (ctx.state === 'running') fn(ctx.currentTime);
-      else ctx.resume().then(() => { if (ctx.state === 'running') fn(ctx.currentTime); }, () => {});
+      if (ctx.state === 'running') fn(ctx.currentTime + .005);
+      else ctx.resume().then(() => { if (ctx.state === 'running') fn(ctx.currentTime + .005); }, () => {});
     };
-    const env = (g, t, peak, attack, end) => {
-      g.gain.setValueAtTime(.0001, t);
-      g.gain.exponentialRampToValueAtTime(peak, t + attack);
-      g.gain.exponentialRampToValueAtTime(.0001, end);
-    };
-    const hiss = (t, dur, freq, q, peak, attack) => {
+    // one tap: noise through a band filter, in at once and gone after `decay` seconds
+    const tap = (t, freq, q, peak, decay) => {
       const src = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
-      src.buffer = buf; src.loop = true;
-      fl.type = 'bandpass'; fl.frequency.value = freq; fl.Q.value = q;
-      env(g, t, peak, attack, t + dur);
+      src.buffer = buf;
+      fl.type = 'bandpass'; fl.frequency.value = freq * (.96 + Math.random() * .08); fl.Q.value = q;
+      g.gain.setValueAtTime(.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak, t + .0008);
+      g.gain.exponentialRampToValueAtTime(.0001, t + decay);
       src.connect(fl).connect(g).connect(out);
-      src.start(t, Math.random() * .5); src.stop(t + dur + .05);
-      return fl;
-    };
-    const thump = (t, f0, f1, dur, peak) => {
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-      env(g, t, peak, .003, t + dur);
-      o.connect(g).connect(out);
-      o.start(t); o.stop(t + dur + .05);
+      src.start(t, Math.random() * .4); src.stop(t + decay + .01);
     };
     return {
       get on() { return on; },
       set(v) { on = v; try { localStorage.setItem('sound', v ? 'on' : 'off'); } catch (e) {} if (v) wake(); },
-      click: () => play(t => { hiss(t, .035, 2600, 1.6, .55, .002); thump(t, 200, 80, .06, .32); }),
-      hiss: ms => play(t => { hiss(t + .02, ms / 1000, 3200, .45, .06, .03); }),
-      whoosh: () => play(t => { hiss(t, .55, 2400, 1.1, .16, .08).frequency.exponentialRampToValueAtTime(260, t + .55); thump(t + .45, 120, 55, .12, .28); })
+      tick: () => play(t => { tap(t, 3000, 1.4, .3, .016); }),
+      click: () => play(t => { tap(t, 4200, 1.2, .3, .006); tap(t + .004, 1700, 2.4, .75, .034); })
     };
   })();
 
@@ -539,7 +529,6 @@
     snow.animate([{ transform: 'translate(0, 0)' }, { transform: 'translate(-21%, 9%)' }, { transform: 'translate(11%, -16%)' }, { transform: 'translate(-9%, -5%)' }, { transform: 'translate(16%, 12%)' }, { transform: 'translate(-14%, 15%)' }, { transform: 'translate(6%, -8%)' }], { duration: TUNE * .7, easing: 'steps(10)' });
     shotBox.animate([{ transform: 'none' }, { transform: 'translateY(-4%)', offset: .3 }, { transform: 'translateY(5%)', offset: .42 }, { transform: 'translateY(-2.5%)', offset: .55 }, { transform: 'translateY(1%)', offset: .68 }, { transform: 'none', offset: .8 }, { transform: 'none' }], { duration: TUNE, easing: 'ease-out' });
     roll.animate([{ transform: 'translateY(-110%)', opacity: 0 }, { transform: 'translateY(-110%)', opacity: 1, offset: .3 }, { transform: 'translateY(560%)', opacity: 1, offset: .88 }, { transform: 'translateY(560%)', opacity: 0 }], { duration: TUNE });
-    sound.hiss(TUNE * .45);
   };
   let front = 0, drawn = 0, shown = '', said = '';
   const text = (d, say) => {
@@ -667,7 +656,7 @@
     if (!hasEnd) endTimer = setTimeout(settle, 160);
   }, { passive: true });
   if (hasEnd) wheel.addEventListener('scrollend', settle);
-  // Opening a project, as if you went into the television: a whoosh, the screen comes forward
+  // Opening a project, as if you went into the television: a soft click, the screen comes forward
   // until it fills the window and turns to static, then the project page (which starts on that
   // static, see progetto.html). Ctrl, Cmd, Shift or the middle button still open a new tab as usual.
   // With reduced motion it just opens.
@@ -676,7 +665,7 @@
   const enter = href => {
     if (leaving) return;
     leaving = true;
-    sound.whoosh();
+    sound.click();
     try { sessionStorage.setItem('tv-in', '1'); } catch (e) {}
     const go = () => { location.href = href; };
     if (still.matches || !frame0.animate) { go(); return; }
@@ -720,20 +709,33 @@
       return;
     }
     e.preventDefault();
-    sound.click();
+    sound.tick();
     glide(k);
   });
 
   // One channel at a time. The mouse wheel, the trackpad, a swipe anywhere on the page (the list
   // and the television too) and the arrow keys each move the dial to the next or the previous
-  // project and no further: the list turns in 0.46 s, the television tunes in, and only then
-  // (0.64 s) can it move again. A trackpad's flick counts once, however long it carries on; a
-  // swipe or a key pressed while it's still moving is kept and done next. The page never scrolls.
+  // project and no further: the list glides there in 0.56 s (a soft start, a long soft landing),
+  // the television tunes in, and only then (0.64 s) can it move again. A trackpad's flick counts
+  // once, however long it carries on; a new scroll, swipe or key while it's still moving is kept
+  // and done straight after, never lost. The page never scrolls.
   const free = on => wheel.classList.toggle('free', on);
   let spin = 0, dragged = -1e9;
   const stopSpin = () => { if (spin) cancelAnimationFrame(spin); spin = 0; };
   const land = () => { spin = 0; free(false); settle(); };
-  // turn to position k: ease-out over T ms, or a jump with reduced motion
+  // the curve of the glide, as CSS cubic-bezier(.3, 0, .15, 1)
+  const bez = (x1, y1, x2, y2) => x => {
+    let t = x;
+    for (let i = 0; i < 8; i++) {
+      const f = 3 * x1 * t * (1 - t) ** 2 + 3 * x2 * t * t * (1 - t) + t ** 3 - x;
+      const df = 3 * x1 * (1 - t) ** 2 + 6 * (x2 - x1) * t * (1 - t) + 3 * (1 - x2) * t * t;
+      if (Math.abs(f) < 1e-5 || !df) break;
+      t = Math.min(1, Math.max(0, t - f / df));
+    }
+    return 3 * y1 * t * (1 - t) ** 2 + 3 * y2 * t * t * (1 - t) + t ** 3;
+  };
+  const glideCurve = bez(.3, 0, .15, 1);
+  // turn to position k over T ms, or a jump with reduced motion
   const spinTo = (k, T) => {
     stopSpin();
     const lists = MID - Math.floor(k / N);   // keep the target in the real list: a whole number of lists, invisible
@@ -744,16 +746,16 @@
     const t0 = performance.now();
     const tick = now => {
       const t = Math.min(1, (now - t0) / T);
-      wheel.scrollTop = from + D * (1 - (1 - t) ** 3);
+      wheel.scrollTop = from + D * glideCurve(t);
       if (t < 1) spin = requestAnimationFrame(tick); else land();
     };
     spin = requestAnimationFrame(tick);
   };
-  const STEP = 460, GAP = 640;
+  const STEP = 560, GAP = 640;
   let lockUntil = 0, queued = 0, qTimer = 0;
   const move = dir => {
     const k = (spin || aim !== null ? aim : at()) + dir;
-    sound.click();
+    sound.tick();
     choose(index(k), true);   // the television starts tuning in straight away
     spinTo(k, STEP);
     return index(k);
@@ -773,23 +775,27 @@
     return move(dir);
   };
 
-  // the mouse wheel and the trackpad: one gesture, one channel
-  let acc = 0, lastT = -1e9, lastMag = 0, armed = true;
+  // The mouse wheel and the trackpad: one gesture, one channel. After a flick the trackpad keeps
+  // sending a fading tail for a second or more; that tail never counts, but a new scroll does,
+  // even in the middle of it: after a pause, the other way, a push clearly stronger than the one
+  // before, or (once the tail has faded to under half) a push that rises again.
+  let acc = 0, lastT = -1e9, lastMag = 0, armed = true, peak = 0, low = 0, firedAt = -1e9, firedDir = 0;
   addEventListener('wheel', e => {
     if (e.ctrlKey) return;   // the trackpad's pinch to zoom
     e.preventDefault();
     const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? P : 1);
     if (Math.abs(e.deltaX) > Math.abs(dy) || !dy) return;
-    const mag = Math.abs(dy), gap = e.timeStamp - lastT;
-    // a new gesture: after a pause, or a push stronger than the one before (a flick, a notch)
-    // rather than the fading tail of the last flick
-    if (gap > 200 || (mag >= 50 && mag >= lastMag * 1.15) || mag > lastMag * 2 + 6) { armed = true; acc = 0; }
+    const mag = Math.abs(dy), gap = e.timeStamp - lastT, dir = Math.sign(dy);
+    if (!armed) { if (mag > peak) peak = low = mag; else if (mag < low) low = mag; }
+    const rises = !armed && e.timeStamp - firedAt > 180 && low < peak * .5 && mag > low * 1.6 + 6;
+    const turns = !armed && dir !== firedDir && mag >= 4;
+    if (gap > 200 || rises || turns || (mag >= 50 && mag >= lastMag * 1.15) || mag > lastMag * 2 + 6) { armed = true; acc = 0; }
     lastT = e.timeStamp; lastMag = mag;
     if (!armed) return;
     acc += dy;
-    if (Math.abs(acc) < 24 || performance.now() < lockUntil) return;
-    armed = false; acc = 0;
-    ask(Math.sign(dy));
+    if (Math.abs(acc) < 24) return;
+    armed = false; acc = 0; peak = low = mag; firedAt = e.timeStamp; firedDir = dir;
+    ask(dir, true);
   }, { passive: false });
 
   // a swipe anywhere: up for the next project, down for the one before (taps still open)
@@ -841,7 +847,7 @@
     mute.setAttribute('aria-pressed', String(sound.on));
     state.textContent = sound.on ? (lang() === 'it' ? 'sì' : 'on') : (lang() === 'it' ? 'no' : 'off');
   };
-  mute.addEventListener('click', () => { sound.set(!sound.on); showSound(); sound.click(); });
+  mute.addEventListener('click', () => { sound.set(!sound.on); showSound(); sound.tick(); });
   addEventListener('langchange', showSound);
   showSound();
 

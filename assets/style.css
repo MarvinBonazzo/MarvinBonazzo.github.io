@@ -1,4 +1,4 @@
-/* Two typefaces: Schibsted Grotesk for everything, Bodoni Moda for project names. One theme: a deep
+/* Two typefaces: Schibsted Grotesk for everything, Source Serif 4 Light for titles. One theme: a deep
    tobacco brown from Italian tailoring, with cream text, camel for secondary text, cognac for
    buttons, links and the active item, brass for details. Contrast (WCAG AA is 4.5:1):
    --ink 11.2:1 on --bg, 9.6:1 on --panel; --soft 6.7:1 on --bg, 5.7:1 on --panel;
@@ -11,9 +11,10 @@
   --accent: #E0B072;
   --brass: #C9A45C;
   --line: #5E4636;
-  /* Project names only: Bodoni Moda, the Parma typeface, with optical sizes (its thin strokes get
-     thicker at small sizes). Everything else stays in Schibsted Grotesk. */
-  --serif: "Bodoni Moda", "Bodoni 72", Didot, Georgia, serif;
+  /* Titles only (project names, section titles): Source Serif 4, light and quiet. Loaded without
+     its optical sizes (51 KB instead of 122 KB; at these sizes the difference hardly shows).
+     Everything else stays in Schibsted Grotesk. */
+  --serif: "Source Serif 4", Georgia, serif;
   color-scheme: dark;
 }
 
