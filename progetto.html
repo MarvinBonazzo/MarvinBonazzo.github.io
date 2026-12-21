@@ -23,12 +23,12 @@
 <script src="assets/site.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Schibsted+Grotesk:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 <style>
   .head { display: grid; grid-template-columns: 39% 56%; justify-content: space-between; align-items: start; padding-top: 38px; }
   .back { display: inline-flex; align-items: center; min-height: 44px; margin-top: -12px; color: var(--accent); text-decoration: none; }
-  h1 { margin-top: 20px; font-size: 44px; line-height: 1.08; letter-spacing: -.022em; }
+  h1 { margin-top: 20px; font-family: var(--serif); font-optical-sizing: auto; font-size: 44px; line-height: 1.08; letter-spacing: -.01em; }
   .tagline { margin-top: 14px; font-size: 20px; line-height: 1.4; max-width: 30ch; }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 28px; }
   .actions a { display: inline-flex; align-items: center; min-height: 46px; color: var(--accent); }
@@ -67,7 +67,7 @@
 
   .next { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; margin-top: 88px; padding-top: 28px; border-top: 1px solid var(--line); }
   .next span { display: block; color: var(--soft); font-size: 15px; }
-  .next .to { font-size: 28px; line-height: 1.25; letter-spacing: -.012em; text-decoration: none; }
+  .next .to { font-family: var(--serif); font-optical-sizing: auto; font-size: 28px; line-height: 1.25; letter-spacing: 0; text-decoration: none; }
   .next .all { color: var(--accent); white-space: nowrap; }
   footer .strip { margin-top: 88px; padding-bottom: env(safe-area-inset-bottom); }
   @media (hover: hover) { .back:hover, .next .to:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; } }

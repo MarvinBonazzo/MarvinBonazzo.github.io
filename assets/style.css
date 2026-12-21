@@ -11,6 +11,9 @@
   --accent: #6B4A33;
   --brass: #94723C;
   --line: #D6CABB;
+  /* Project names only: Bodoni Moda, the Parma typeface, with optical sizes (its thin strokes get
+     thicker at small sizes). Everything else stays in Schibsted Grotesk. */
+  --serif: "Bodoni Moda", "Bodoni 72", Didot, Georgia, serif;
   color-scheme: light;
 }
 

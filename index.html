@@ -26,7 +26,7 @@
 <script src="assets/site.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Schibsted+Grotesk:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 <style>
   /* The home is one screen that doesn't scroll: the header, the list of projects (the only part
@@ -73,7 +73,7 @@
   .wheel .ch-n { margin-top: 4px; font-size: 21px; letter-spacing: .02em; }
   .wheel li.on .ch { color: var(--accent); }
   .wheel .cat { grid-column: 2; font-size: 13px; line-height: 18px; color: var(--soft); }
-  .wheel .name { grid-column: 2; overflow: hidden; font-size: min(22px, 2.5vw - 9.6px); line-height: 28px; letter-spacing: -.012em; white-space: nowrap; text-overflow: ellipsis; }
+  .wheel .name { grid-column: 2; overflow: hidden; font-family: var(--serif); font-optical-sizing: auto; font-size: min(22px, 2.42vw - 9.4px); line-height: 28px; letter-spacing: 0; white-space: nowrap; text-overflow: ellipsis; }
   .wheel .desc, .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   /* study notes are not design projects: a thin line before the first one */
   .wheel .note-first a::before { content: ''; position: absolute; top: 1px; left: 0; right: var(--scale); border-top: 1px solid var(--soft); }
@@ -174,7 +174,7 @@
     .wheel .ch-l { font-size: 10px; }
     .wheel .ch-n { margin-top: 3px; font-size: 18px; }
     .wheel .cat { font-size: 12px; line-height: 16px; }
-    .wheel .name { font-size: clamp(18px, 5.1vw, 20px); line-height: 26px; }
+    .wheel .name { font-size: clamp(17.5px, 4.9vw, 20px); line-height: 26px; }
     /* the television keeps its cabinet, thinner, so the picture stays as large as it can */
     .screen { justify-content: flex-start; padding-block: 12px 8px; }
     .tv { --p: 10px; --c: 119px; --f: 10px; --r: 16px; }
