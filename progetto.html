@@ -44,6 +44,8 @@
   .index li a.on { color: var(--accent); }
   .index .contact { display: inline-flex; align-items: center; min-height: 36px; margin-top: 10px; color: var(--soft); text-decoration: none; }
   .panel .foot { flex: none; padding: 16px 28px 22px; }
+  .panel .to-about { display: flex; align-items: center; width: fit-content; min-height: 44px; color: var(--accent); text-decoration: none; }
+  @media (hover: hover) { .panel .to-about:hover { text-decoration: underline; } }
   .panel .lang-btn { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; }
   @media (hover: hover) { .index a:hover, .index .contact:hover { color: var(--ink); } .index li a.on:hover { color: var(--accent); } .panel .lang-btn:hover, .crumbs a:hover { text-decoration: underline; } }
 
@@ -129,6 +131,7 @@
     .index li a { min-height: 44px; font-size: 18px; }
     .index .up, .index .contact { min-height: 44px; font-size: 18px; }
     .panel .foot { padding: 20px 0 0; }
+    .panel .to-about { font-size: 18px; }
     .page { margin-left: 0; }
     .bar { position: static; height: 48px; padding: 0 20px; }
     main, .page > footer { padding: 0 max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left)); }
@@ -153,7 +156,7 @@
   <button type="button" class="menu" aria-expanded="false" aria-controls="panel"><span lang="it" hidden>Indice</span><span lang="en">Index</span></button>
   <div class="panel" id="panel">
     <nav class="index"></nav>
-    <div class="foot"><button type="button" class="lang-btn">Italiano</button></div>
+    <div class="foot"><a class="to-about" href="./#about"><span lang="it" hidden>Chi sono</span><span lang="en">About me</span></a><button type="button" class="lang-btn">Italiano</button></div>
   </div>
 </div>
 
@@ -165,6 +168,7 @@
     <span class="me">Marvin</span><span class="dot" aria-hidden="true">·</span>
     <a class="js-mail mail" href="#contact" data-u="nivramyaraloirra" data-d="moc.liamg"><span lang="it" hidden>Attiva JavaScript per vedere l’email</span><span lang="en">Turn on JavaScript to see the email</span></a><span class="dot" aria-hidden="true">·</span>
     <a class="gh" href="https://github.com/MarvinBonazzo" target="_blank" rel="noopener">GitHub</a>
+    <a class="turn" href="./#about"><span lang="it" hidden>Chi sono</span><span lang="en">About me</span></a>
   </div></footer>
 </div>
 

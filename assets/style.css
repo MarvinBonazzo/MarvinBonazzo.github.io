@@ -56,6 +56,10 @@ html:not(.js) .top button { display: none; }
 @media (max-width: 899px) { .strip { column-gap: 8px; font-size: 14px; } }
 /* narrow phones (360px): still one line; on the very narrowest it wraps under the name */
 @media (max-width: 379px) { .strip { column-gap: 6px; font-size: 13px; } }
+@media (max-width: 339px) { .strip { column-gap: 5px; font-size: 12px; } }
+/* "About me", at the end of the line; on phones it takes the place of the name */
+.strip .turn { margin-left: auto; white-space: nowrap; }
+@media (max-width: 479px) { .strip .me, .strip .me + .dot { display: none; } }
 
 @media (hover: hover) {
   .top a:hover, .top button:hover { text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px; }

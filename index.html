@@ -25,7 +25,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%233D2B1F'/%3E%3Cpath d='M8 23V9h3l5 8 5-8h3v14h-3v-9l-5 8-5-8v9z' fill='%23E0B072'/%3E%3C/svg%3E">
 <script src="assets/site.js"></script>
 <!-- The first time in a visit the site "switches on" (see .boot): decided here, before the first paint. -->
-<script>try { const ss = sessionStorage, h = document.documentElement; if (!ss.getItem('tv-on')) h.classList.add('tv-boot'); else if (Date.now() - (+ss.getItem('tv-back') || 0) < 20000) h.classList.add('tv-back'); } catch (e) {}</script>
+<script>try { const ss = sessionStorage, h = document.documentElement, me = location.hash === '#about'; if (!ss.getItem('tv-on') && !me) h.classList.add('tv-boot'); else { ss.setItem('tv-on', '1'); if (Date.now() - (+ss.getItem('tv-back') || 0) < 20000) h.classList.add('tv-back'); else if (me) h.classList.add('at-about'); } } catch (e) {}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500&family=Source+Serif+4:wght@300..400&display=swap" rel="stylesheet">
@@ -35,9 +35,15 @@
      that scrolls), the screen with the project at the centre of the list, and the contacts strip. */
   html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   .app { display: grid; height: 100vh; height: 100svh; height: 100dvh; max-width: none;
+    grid-template: "top" auto "room" minmax(0, 1fr) "strip" auto / minmax(0, 1fr); }
+  /* Between the header and the strip there is a room, and you stand in the middle of it: in front
+     of you the television (.front), behind you the sofa with Marvin on it (.about), and the wall
+     you pass in between (.wall). "About me" turns you round, see the script. */
+  .room { grid-area: room; position: relative; min-height: 0; }
+  .front { position: absolute; inset: 0; display: grid;
     grid-template-columns: min(32%, 560px) minmax(0, 1fr); column-gap: min(2%, 36px);
-    grid-template-rows: auto auto minmax(0, 1fr) auto;
-    grid-template-areas: "top top" "intro screen" "dial screen" "strip strip"; }
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: "intro screen" "dial screen"; }
   .top { grid-area: top; min-height: 72px; }
   .intro { grid-area: intro; max-width: 30ch; padding-bottom: 12px; font-size: 19px; font-weight: 400; line-height: 1.4; letter-spacing: -.005em; }
 
@@ -193,9 +199,12 @@
   /* The first time in a visit the set is off, and you hold its remote control: a 1970s one, cream
      like the television, in real 3D made with CSS alone (no library, no picture to download). Its
      body is ten flat layers stacked in depth, so the rounded corners are solid from every side;
-     the keys stand on it. It turns in when the page opens, floats, and follows the mouse or a
-     finger. The red key switches the television on, a number key straight on that channel (see the
-     script). Only transforms and opacity move. --u is one unit of the drawing (168 x 430), so the
+     the keys stand on it. Every layer lives in a flat frame of its own (.ply) with its own
+     perspective, and the frames are painted in a fixed order, from the back towards you: left to
+     sort them by depth itself, Safari sometimes painted the body over the keys. The script turns
+     all the layers together, once per frame: it turns in when the page opens, floats, and follows
+     the mouse or a finger. The red key switches the television on, a number key straight on that
+     channel. Only transforms and opacity move. --u is one unit of the drawing (168 x 430), so the
      remote always fits the window. With reduced motion it stays still. Without the script the
      screen goes away by itself after 4.5 s. */
   .boot { display: none; }
@@ -204,53 +213,52 @@
     --u: clamp(.5px, (100vh - 200px) / 440, 1.25px); animation: gone .3s 4.5s forwards; }
   @supports (height: 100dvh) { .tv-boot .boot { --u: clamp(.5px, (100dvh - 200px) / 440, 1.25px); } }
   .boot .brand { font-weight: 500; }
-  .boot .scene { align-self: center; position: relative; width: calc(168 * var(--u)); height: calc(430 * var(--u)); perspective: calc(1000 * var(--u)); }
+  .boot .scene { align-self: center; position: relative; width: calc(168 * var(--u)); height: calc(430 * var(--u)); }
   .boot .scene::before { content: ''; position: absolute; left: -35%; right: -35%; bottom: -9%; height: 22%; background: radial-gradient(closest-side, rgb(20 12 8 / .55), transparent); }
-  /* only the keys take presses: the invisible planes that carry the turning would cover some of them */
-  .float, .tilt, .remote { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
+  /* the frames; seen from behind, the order is the opposite one. Only the keys take presses. */
+  .ply { position: absolute; inset: 0; z-index: var(--n); perspective: calc(1000 * var(--u)); pointer-events: none; visibility: hidden; }
+  .behind .ply { z-index: calc(-1 * var(--n)); }
+  .drawn .ply { visibility: visible; }
+  .behind .front-side, .drawn .rear-side { visibility: hidden; }
+  .behind .rear-side { visibility: visible; }
   .remote .power, .keys b[data-ch] { pointer-events: auto; }
-  .float { animation: float 5s ease-in-out infinite alternate; }
-  .remote { transform: rotateX(26deg) rotateY(-26deg) rotateZ(7deg); animation: turn-in 1.7s cubic-bezier(.3, .35, .2, 1) backwards; }
-  @keyframes float { from { transform: translateY(1.2%) rotateY(-3deg); } to { transform: translateY(-1.2%) rotateY(4deg) rotateX(2deg); } }
-  /* arriving: it rises from below and makes almost a whole turn, its back first */
-  .boot .scene { animation: rise .95s cubic-bezier(.2, .7, .25, 1) backwards; }
+  .ply > * { position: absolute; will-change: transform; }
   .boot .scene::before, .boot .hint { animation: appear .5s .75s ease-out backwards; }
-  @keyframes rise { from { transform: translateY(90vh); } }
-  @keyframes turn-in { from { transform: rotateX(50deg) rotateY(-290deg) rotateZ(-14deg); } }
   @keyframes appear { from { opacity: 0; } }
-  .remote > * { position: absolute; }
-  .remote > i { --e: 0; inset: calc(var(--e) * var(--u)); border-radius: calc((27 - var(--e)) * var(--u)); transform: translateZ(calc((var(--i) - 4.5) * 3.2 * var(--u)));
+  .ply > i { --e: 0; inset: calc(var(--e) * var(--u)); border-radius: calc((27 - var(--e)) * var(--u));
     background: linear-gradient(115deg, #E6D8BD, #CDB992 55%, #A78C62); }
-  .remote > i.seam { background: #7A6242; }
+  .ply > i.seam { background: #7A6242; }
+  /* its two long sides, so it's solid even seen exactly edge-on */
+  .remote .flank { left: calc(69.5 * var(--u)); top: calc(27 * var(--u)); width: calc(29 * var(--u)); height: calc(376 * var(--u)); transform-origin: 50% 50%; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    background: linear-gradient(90deg, transparent 43%, #7A6242 43% 47%, transparent 47%), linear-gradient(180deg, #D3C29F, #A98E64); }
+  .remote .flank.l { background: linear-gradient(90deg, transparent 53%, #8D7450 53% 57%, transparent 57%), linear-gradient(180deg, #E4D6BA, #CFBC96); }
   /* the back, seen for a moment as it turns in: the battery cover */
-  .remote .rear { inset: calc(2 * var(--u)); border-radius: calc(25 * var(--u)); transform: translateZ(calc(-15 * var(--u))) rotateY(180deg); backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  .remote .rear { inset: calc(2 * var(--u)); border-radius: calc(25 * var(--u));
     background: linear-gradient(#5E4836, #5E4836) 50% 82% / 62% calc(1.5 * var(--u)) no-repeat, linear-gradient(#5E4836, #5E4836) 50% 52% / 62% calc(1.5 * var(--u)) no-repeat, linear-gradient(180deg, #DCCBAE, #BFA97F); }
   /* the end that points at the television: dark red glass */
-  .remote .lens { left: calc(46 * var(--u)); top: calc(-8.6 * var(--u)); width: calc(76 * var(--u)); height: calc(16 * var(--u)); border-radius: calc(8 * var(--u)); transform: rotateX(90deg); background: linear-gradient(180deg, #7C2219, #2A0B08 60%, #54160F); }
+  .remote .lens { left: calc(46 * var(--u)); top: calc(-8.6 * var(--u)); width: calc(76 * var(--u)); height: calc(16 * var(--u)); border-radius: calc(8 * var(--u)); transform-origin: 50% calc(223.6 * var(--u)); backface-visibility: hidden; -webkit-backface-visibility: hidden; background: linear-gradient(180deg, #7C2219, #2A0B08 60%, #54160F); }
   /* the front: cream shell, dark plate with a brass edge, the grille of the television */
-  .remote .face { inset: calc(2 * var(--u)); border-radius: calc(25 * var(--u)); transform: translateZ(calc(15 * var(--u))); overflow: hidden;
+  .remote .face { inset: calc(2 * var(--u)); border-radius: calc(25 * var(--u)); overflow: hidden;
     background: linear-gradient(165deg, #FBF5EA, #EDE2CE 45%, #D8C6A6); box-shadow: inset 0 0 0 calc(1.2 * var(--u)) rgb(255 252 244 / .75), inset 0 calc(-3 * var(--u)) calc(6 * var(--u)) rgb(120 88 50 / .35); }
   .remote .plate { position: absolute; inset: calc(30 * var(--u)) calc(11 * var(--u)) calc(13 * var(--u)); border-radius: calc(15 * var(--u)); background: linear-gradient(165deg, #3A2D24, #1C1511 60%, #15100C);
     box-shadow: 0 0 0 calc(1.4 * var(--u)) var(--brass), inset 0 calc(2 * var(--u)) calc(5 * var(--u)) rgb(0 0 0 / .6); }
   .remote .plate::after { content: ''; position: absolute; left: 12%; right: 12%; bottom: 4.5%; height: 17%; background: repeating-linear-gradient(180deg, #4B3B30 0 calc(2.4 * var(--u)), #120D0A calc(2.4 * var(--u)) calc(6 * var(--u))); border-radius: calc(4 * var(--u)); }
   .remote .lamp { position: absolute; left: calc(50% - 4 * var(--u)); top: calc(10 * var(--u)); width: calc(8 * var(--u)); height: calc(8 * var(--u)); border-radius: 50%; background: #5B1C15; box-shadow: inset 0 calc(1 * var(--u)) calc(2 * var(--u)) rgb(0 0 0 / .5); }
   .remote .lamp::after { content: ''; position: absolute; inset: -75%; border-radius: 50%; background: radial-gradient(closest-side, #FF8A6B, rgb(229 72 59 / .75) 40%, transparent); opacity: 0; }
-  .pressed .lamp::after, .dialled .lamp::after { opacity: 1; }
+  .pressed .lamp::after { opacity: 1; }
   /* a light that slides on the shell as it turns */
   .remote .sheen { position: absolute; inset: -20% -60%; background: linear-gradient(105deg, transparent 42%, rgb(255 250 238 / .2) 49%, rgb(255 250 238 / .06) 56%, transparent 60%); pointer-events: none; }
   /* ten chunky keys, one per channel: their sides just above the plate, their tops higher up */
-  .remote .keys { left: calc(25 * var(--u)); right: calc(25 * var(--u)); top: calc(122 * var(--u)); height: calc(194 * var(--u)); display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: calc(8 * var(--u)) calc(10 * var(--u)); transform: translateZ(calc(21 * var(--u))); }
-  .remote .keys.under { transform: translateZ(calc(18 * var(--u))); }
+  .remote .keys { left: calc(25 * var(--u)); right: calc(25 * var(--u)); top: calc(122 * var(--u)); height: calc(194 * var(--u)); display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: calc(8 * var(--u)) calc(10 * var(--u)); transform-origin: calc(59 * var(--u)) calc(93 * var(--u)); }
   .keys b { display: grid; place-items: center; border-radius: calc(6 * var(--u)); background: linear-gradient(170deg, #FAF3E6, #E2D3B5); color: #2A1E16; font-size: calc(15 * var(--u)); font-weight: 500; line-height: 1; cursor: pointer; transition: transform .09s ease-out; }
   .keys.under b { background: #8F7750; }
   .keys b.down { transform: scale(.94); }
   /* the red key */
-  .remote .pw-side, .remote .power { left: calc(57 * var(--u)); top: calc(50 * var(--u)); width: calc(54 * var(--u)); height: calc(54 * var(--u)); border-radius: 50%; }
-  .remote .pw-side { background: #6E1D14; transform: translateZ(calc((16.5 + 2 * var(--i)) * var(--u))); }
-  .remote .pulse { left: calc(57 * var(--u)); top: calc(50 * var(--u)); width: calc(54 * var(--u)); height: calc(54 * var(--u)); border-radius: 50%; border: calc(2 * var(--u)) solid #E8705C; opacity: 0; transform: translateZ(calc(16 * var(--u))); animation: pulse 2.2s 1.3s ease-out infinite; }
-  @keyframes pulse { from { opacity: .9; transform: translateZ(calc(16 * var(--u))) scale(1); } 70%, to { opacity: 0; transform: translateZ(calc(16 * var(--u))) scale(1.55); } }
-  .remote .power { padding: 0; border: 0; transform: translateZ(calc(24 * var(--u))); transition: transform .1s ease-out; background: radial-gradient(circle at 36% 28%, #F0806A, #D2432F 45%, #A92E1E); color: #FFF3E2; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .pressed .remote .power { transform: translateZ(calc(21.4 * var(--u))); }
+  .remote .pw-side, .remote .pulse, .remote .power { transform-origin: calc(27 * var(--u)) calc(165 * var(--u)); left: calc(57 * var(--u)); top: calc(50 * var(--u)); width: calc(54 * var(--u)); height: calc(54 * var(--u)); border-radius: 50%; }
+  .remote .pw-side { background: #6E1D14; }
+  .remote .pulse::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: calc(2 * var(--u)) solid #E8705C; opacity: 0; animation: pulse 2.2s 1.3s ease-out infinite; }
+  @keyframes pulse { from { opacity: .9; transform: scale(1); } 70%, to { opacity: 0; transform: scale(1.55); } }
+  .remote .power { padding: 0; border: 0; background: radial-gradient(circle at 36% 28%, #F0806A, #D2432F 45%, #A92E1E); color: #FFF3E2; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .remote .power:focus-visible { outline: calc(2.5 * var(--u)) solid #F3EAD9; outline-offset: calc(3 * var(--u)); }
   .power svg { display: block; width: 46%; height: 46%; margin: auto; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
   .boot .hint { text-align: center; font-size: 17px; line-height: 1.35; color: var(--ink); }
@@ -269,9 +277,11 @@
   .boot .flash { left: 0; top: 0; width: 40vmax; height: 40vmax; margin: -20vmax; border-radius: 50%; background: radial-gradient(closest-side, #FFD9C2, rgb(240 110 80 / .7) 22%, rgb(200 60 40 / .25) 50%, transparent); }
   .boot .dark { inset: 0; background: #0F0D0B; }
   .boot .beam { inset: 0; background: radial-gradient(ellipse 75% 85% at 50% 50%, #FFF9EC 30%, rgb(255 249 236 / .75) 65%, rgb(214 196 168 / .6)); }
-  @media (prefers-reduced-motion: reduce) { .float, .remote, .remote .pulse, .boot .scene, .boot .scene::before, .boot .hint { animation: none; } .remote .power { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .remote .pulse::after, .boot .scene::before, .boot .hint { animation: none; } }
   /* the script is running: no timer, the set waits to be switched on */
   .boot-wait .boot { animation: none; }
+  /* nothing to paint under it until the tube has come on */
+  .boot-wait:not(.lit) .app { visibility: hidden; }
   /* Coming back from a project (its link to the list, or the browser's back button): the page
      starts on static and the script draws the screen back into the television. Without the
      script the static just clears. */
@@ -280,6 +290,47 @@
     animation: gone .3s 1.2s forwards; }
   .tv-back.backing body::after { display: none; }
   @keyframes gone { to { opacity: 0; visibility: hidden; } }
+  /* Behind you: Marvin on his sofa. The words take most of the width, he sits on the right, the
+     television's proportions the other way round; on phones he is above, smaller, and the words
+     below, bigger. */
+  .about, .wall { position: absolute; inset: 0; visibility: hidden; }
+  .about { display: grid; grid-template-columns: minmax(0, 1fr) min(34%, 560px); align-items: center; column-gap: 4%; }
+  .about h2 { font-family: var(--serif); font-size: clamp(38px, min(6.9vw, 11.4vh), 132px); font-weight: 300; line-height: 1.06; letter-spacing: -.022em; outline: 0; }
+  .about h2 b, .about .say { display: block; font-weight: 300; text-wrap: balance; }
+  .about h2 b { margin-bottom: .12em; color: var(--accent); }
+  .back-tv { display: inline-flex; align-items: center; min-height: 46px; margin-top: clamp(22px, 4vh, 44px); padding: 0 24px; border-radius: 999px; background: var(--accent); color: var(--bg); font-weight: 500; }
+  .seat { position: relative; align-self: end; aspect-ratio: 400 / 392; max-height: 100%; }
+  .man { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+  .at-about .front { visibility: hidden; }
+  .at-about .about, .turning .about, .turning .front, .turning .wall { visibility: visible; }
+  .turning .front, .turning .about, .turning .wall { will-change: transform, opacity; pointer-events: none; }
+  .turning .top, .turning .strip { position: relative; z-index: 5; }
+  .wall { display: grid; place-items: end center; }
+  .wall svg { height: 88%; max-width: 100%; }
+  .at-about .strip .turn { color: var(--ink); }
+  /* he waves as soon as you look at him, then every seven seconds: the arm goes up from his knee,
+     the hand swings three times, the head tilts */
+  .arm, .fore, .head { transform-box: view-box; }
+  .arm { transform-origin: 200px 198px; transform: rotate(38deg); }
+  .fore { transform-origin: 264px 198px; transform: rotate(92deg); }
+  .head { transform-origin: 200px 170px; }
+  .at-about .arm { animation: arm 7s .15s ease-in-out infinite; }
+  .at-about .fore { animation: fore 7s .15s ease-in-out infinite; }
+  .at-about .head { animation: nod 7s .15s ease-in-out infinite; }
+  @keyframes arm { 0%, 29%, 100% { transform: rotate(38deg); } 6%, 23% { transform: rotate(-20deg); } }
+  @keyframes fore { 0%, 29%, 100% { transform: rotate(92deg); } 6% { transform: rotate(-44deg); } 9%, 15%, 21% { transform: rotate(-16deg); } 12%, 18% { transform: rotate(-64deg); } 23% { transform: rotate(-44deg); } }
+  @keyframes nod { 0%, 29%, 100% { transform: rotate(0deg); } 8%, 21% { transform: rotate(-6deg); } }
+  @media (prefers-reduced-motion: reduce) { .at-about .arm { animation: none; transform: rotate(-20deg); } .at-about .fore { animation: none; transform: rotate(-44deg); } .at-about .head { animation: none; } }
+  /* phones held upright: he sits above, the words below */
+  @media (max-width: 899px) and (max-aspect-ratio: 1/1) {
+    .about { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 40fr) minmax(0, 60fr); row-gap: 14px; }
+    .about .words { grid-row: 2; align-self: start; }
+    .about h2 { font-size: clamp(34px, min(11.4vw, 6.4vh), 84px); }
+    .back-tv { margin-top: 18px; }
+    .seat { grid-row: 1; align-self: stretch; aspect-ratio: auto; }
+  }
+  /* phones on their side */
+  @media (max-height: 480px) and (min-aspect-ratio: 1/1) { .about h2 { font-size: clamp(28px, 10.5vh, 44px); } .back-tv { min-height: 44px; margin-top: 14px; } }
   /* opening a project (and coming back to the list): the screen comes forward until it fills the
      window, above everything, the rest of the television included */
   .entering .screen { z-index: 50; }
@@ -295,8 +346,8 @@
      contacts strip above the home indicator. dvh keeps it to the visible height while browser bars
      come and go. */
   @media (max-width: 899px) {
-    .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto;
-      grid-template-areas: "top" "intro" "screen" "dial" "strip"; }
+    .front { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto;
+      grid-template-areas: "intro" "screen" "dial"; }
     .top { min-height: 52px; }
     .intro { max-width: none; padding-bottom: 2px; font-size: 15px; line-height: 1.35; color: var(--soft); }
     .intro .more { display: none; }
@@ -343,22 +394,22 @@
   @media (max-width: 899px) and (max-height: 600px) { .intro { display: none; } }
   /* small computers and tablets on their side: a wider wheel */
   @media (min-width: 900px) and (max-width: 1199px) {
-    .app { grid-template-columns: 38% minmax(0, 1fr); }
+    .front { grid-template-columns: 38% minmax(0, 1fr); }
   }
 </style>
 </head>
 <body>
 <div class="boot">
   <span class="brand" aria-hidden="true"><span lang="it" hidden>Portfolio di Marvin</span><span lang="en">Marvin’s portfolio</span></span>
-  <div class="scene"><div class="float"><div class="tilt"><div class="remote">
-    <i style="--i:0;--e:2"></i><i style="--i:1;--e:.6"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4" class="seam"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8;--e:.6"></i><i style="--i:9;--e:2"></i>
-    <span class="rear"></span><span class="lens"></span>
-    <span class="face"><span class="lamp"></span><span class="plate"></span><span class="sheen"></span></span>
-    <span class="keys under" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></span>
-    <span class="keys" aria-hidden="true"><b data-ch="1">1</b><b data-ch="2">2</b><b data-ch="3">3</b><b data-ch="4">4</b><b data-ch="5">5</b><b data-ch="6">6</b><b data-ch="7">7</b><b data-ch="8">8</b><b data-ch="9">9</b><b data-ch="10">10</b></span>
-    <span class="pulse"></span><span class="pw-side" style="--i:0"></span><span class="pw-side" style="--i:1"></span><span class="pw-side" style="--i:2"></span>
-    <button type="button" class="power" aria-label="Switch on the TV" data-en-aria-label="Switch on the TV" data-it-aria-label="Accendi la TV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8M7.2 6.2a7.6 7.6 0 1 0 9.6 0"/></svg></button>
-  </div></div></div></div>
+  <div class="scene"><div class="remote">
+    <span class="ply rear-side" style="--n:1"><span class="rear" data-z="-15" data-end="rotateY(180deg)"></span></span><span class="ply" style="--n:2"><i data-z="-14.4" style="--e:2"></i></span><span class="ply" style="--n:3"><i data-z="-11.2" style="--e:.6"></i></span><span class="ply" style="--n:4"><i data-z="-8.0"></i></span><span class="ply" style="--n:5"><i data-z="-4.8"></i></span><span class="ply" style="--n:6"><i data-z="-1.6" class="seam"></i></span><span class="ply" style="--n:7"><i data-z="1.6"></i></span><span class="ply" style="--n:8"><i data-z="4.8"></i></span><span class="ply" style="--n:9"><i data-z="8.0"></i></span><span class="ply" style="--n:10"><i data-z="11.2" style="--e:.6"></i></span><span class="ply" style="--n:11"><i data-z="14.4" style="--e:2"></i></span>
+    <span class="ply" style="--n:11"><span class="flank" data-z="0" data-end="translateX(83.6U) rotateY(90deg)"></span></span><span class="ply" style="--n:11"><span class="flank l" data-z="0" data-end="translateX(-83.6U) rotateY(-90deg)"></span></span>
+    <span class="ply front-side" style="--n:12"><span class="lens" data-z="0" data-end="translateY(-215.6U) rotateX(90deg) translateY(215.6U)"></span></span><span class="ply front-side" style="--n:13"><span class="face" data-z="15"><span class="lamp"></span><span class="plate"></span><span class="sheen"></span></span></span>
+    <span class="ply front-side" style="--n:14"><span class="keys under" data-z="18" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></span></span>
+    <span class="ply front-side" style="--n:15"><span class="keys" data-z="21" aria-hidden="true"><b data-ch="1">1</b><b data-ch="2">2</b><b data-ch="3">3</b><b data-ch="4">4</b><b data-ch="5">5</b><b data-ch="6">6</b><b data-ch="7">7</b><b data-ch="8">8</b><b data-ch="9">9</b><b data-ch="10">10</b></span></span>
+    <span class="ply front-side" style="--n:16"><span class="pulse" data-z="16"></span></span><span class="ply front-side" style="--n:17"><span class="pw-side" data-z="16.5"></span></span><span class="ply front-side" style="--n:18"><span class="pw-side" data-z="18.5"></span></span><span class="ply front-side" style="--n:19"><span class="pw-side" data-z="20.5"></span></span>
+    <span class="ply front-side" style="--n:20"><button type="button" class="power" data-z="24" aria-label="Switch on the TV" data-en-aria-label="Switch on the TV" data-it-aria-label="Accendi la TV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8M7.2 6.2a7.6 7.6 0 1 0 9.6 0"/></svg></button></span>
+  </div></div>
   <p class="hint"><span lang="it" hidden>Premi il tasto rosso per accendere la TV<small>o un numero per scegliere il canale. Con l’audio</small></span><span lang="en">Press the red button to switch on the TV<small>or a number to pick a channel. With sound</small></span></p>
   <span class="flash"></span><span class="dark"></span><span class="beam"></span>
 </div>
@@ -369,6 +420,8 @@
   <button type="button" class="lang-btn">Italiano</button>
 </header>
 
+<div class="room">
+<div class="front">
 <h1 class="intro"><span lang="it" hidden>Progetto e realizzo app che rendono facili da leggere le cose complicate<span class="more">: buste paga, spesa pubblica, orari dei treni, dati di salute</span>.</span><span lang="en">I design and build apps that make complicated things easy to read<span class="more">: payslips, public spending, train times, health data</span>.</span></h1>
 
 <nav class="dial" aria-label="Projects" data-en-aria-label="Projects" data-it-aria-label="Progetti">
@@ -477,10 +530,46 @@
   <p class="sr-only" aria-live="polite"></p>
 </div>
 
+</div>
+
+<!-- the wall you pass while turning: a lamp, Florence in a frame, a plant -->
+<div class="wall" aria-hidden="true"><svg viewBox="0 0 900 560" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="110" cy="150" r="150" fill="url(#glow)"/><path d="M110 170V540M70 544h80" stroke="#1C1511" stroke-width="9"/><path d="M76 88h68l28 84H48z" fill="#E0B072"/>
+  <rect x="270" y="80" width="360" height="236" rx="6" fill="#4A3528" stroke="#C9A45C" stroke-width="10"/>
+  <g stroke="#F3EAD9" stroke-width="5"><path d="M300 284h300"/><path d="M420 284v-58h112v58M426 226c4-46 26-72 50-80 24 8 46 34 50 80M476 146v-24M468 122h16M476 122v-10M452 222c2-34 10-56 24-74M500 222c-2-34-10-56-24-74"/><path d="M356 284V152h38v132M356 184h38M356 218h38M356 252h38M352 152h46"/><path d="M322 284v-30h34M532 284v-34h42v34"/></g>
+  <path d="M752 540l-14-84h92l-14 84z" fill="#B5622E"/><g stroke="#8E9B62" stroke-width="10"><path d="M784 456c0-60-6-110-40-160M784 456c0-70 10-130 44-176M784 456c-6-46-34-80-72-92M784 456c8-44 32-74 70-86M784 456V250"/></g>
+</svg></div>
+
+<section class="about" aria-label="About me" data-en-aria-label="About me" data-it-aria-label="Chi sono">
+  <div class="words">
+    <h2 tabindex="-1"><b><span lang="it" hidden>Ciao!</span><span lang="en">Hi!</span></b> <span class="say"><span lang="it" hidden>Mi chiamo Marvin e sono nato e cresciuto a Firenze.</span><span lang="en">I’m Marvin, born and raised in Florence.</span></span></h2>
+    <button type="button" class="back-tv"><span lang="it" hidden>Torna alla TV</span><span lang="en">Back to the TV</span></button>
+  </div>
+  <!-- Marvin as a stickman: mohawk, neon wraparound sunglasses, a big smile, the remote in his hand -->
+  <div class="seat"><svg class="man" viewBox="0 24 400 392" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Marvin as a stickman on a sofa, with a mohawk and neon sunglasses, smiling and waving" data-en-aria-label="Marvin as a stickman on a sofa, with a mohawk and neon sunglasses, smiling and waving" data-it-aria-label="Marvin come omino stilizzato su un divano, con la cresta e gli occhiali fluo, che sorride e saluta con la mano" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <defs><radialGradient id="glow"><stop stop-color="#E0B072" stop-opacity=".34"/><stop offset="1" stop-color="#E0B072" stop-opacity="0"/></radialGradient>
+      <linearGradient id="lens" x1="0" x2="1" y1="0" y2=".5"><stop stop-color="#FF8A2B"/><stop offset=".5" stop-color="#FF3D8B"/><stop offset="1" stop-color="#6A4BFF"/></linearGradient></defs>
+    <circle cx="200" cy="190" r="215" fill="url(#glow)"/><ellipse cx="200" cy="404" rx="186" ry="11" fill="#20140D" opacity=".55"/>
+    <path d="M66 372l-6 30M334 372l6 30" stroke="#1C1511" stroke-width="11"/>
+    <rect x="50" y="190" width="300" height="160" rx="36" fill="#B5622E"/><g stroke="#97491F" stroke-width="3.5"><path d="M80 206V286"/><path d="M104 206V286"/><path d="M128 206V286"/><path d="M152 206V286"/><path d="M176 206V286"/><path d="M200 206V286"/><path d="M224 206V286"/><path d="M248 206V286"/><path d="M272 206V286"/><path d="M296 206V286"/><path d="M320 206V286"/></g>
+    <rect x="58" y="330" width="284" height="48" rx="12" fill="#9C4F24"/><rect x="72" y="288" width="126" height="54" rx="16" fill="#CC7A40"/><rect x="202" y="288" width="126" height="54" rx="16" fill="#CC7A40"/>
+    <rect x="22" y="244" width="60" height="136" rx="28" fill="#C36F37"/><rect x="318" y="244" width="60" height="136" rx="28" fill="#C36F37"/>
+    <g stroke="#F3EAD9" stroke-width="8.5"><path d="M200 168V298M200 298L158 322 152 396M200 298L242 322 250 396"/><path d="M152 397h-22M250 397h22" stroke-width="11"/><path d="M200 198L152 242 104 232"/></g>
+    <g transform="rotate(-24 98 214)"><rect x="88" y="184" width="20" height="50" rx="6" fill="#F8F1E4"/><rect x="91.500" y="190" width="13" height="38" rx="3.500" fill="#1C1511"/><circle cx="98" cy="197" r="3.600" fill="#E5483B"/><path d="M95.500 206v0M100.500 206v0M95.500 213v0M100.500 213v0" stroke="#F3EAD9" stroke-width="3"/></g>
+    <circle cx="104" cy="232" r="8.500" fill="#C99A72" stroke="#F3EAD9" stroke-width="4"/>
+    <g class="arm"><path d="M200 198H264" stroke="#F3EAD9" stroke-width="8.500"/><g class="fore"><path d="M264 198H316" stroke="#F3EAD9" stroke-width="8.500"/><path d="M322 198l9-14M326 198l16-6M326 200l16 5M320 202l5 14" stroke="#F3EAD9" stroke-width="5.500"/><circle cx="321" cy="199" r="9" fill="#C99A72" stroke="#F3EAD9" stroke-width="4"/></g></g>
+    <g class="head"><path d="M176 98L164 62 183 76 186 44 201 70 217 44 219 76 237 62 224 98Z" fill="#1C1511" stroke="#F3EAD9" stroke-width="4"/><circle cx="200" cy="130" r="42" fill="#C99A72" stroke="#F3EAD9" stroke-width="5"/>
+      <path d="M154 116Q200 102 246 116L243 132Q236 147 218 144 206 142 200 133 194 142 182 144 164 147 157 132Z" fill="url(#lens)" stroke="#C8F31D" stroke-width="6.500"/><path d="M170 121l-5 12M180 119l-7 16" stroke="#fff" stroke-width="3.500" opacity=".75"/>
+      <path d="M180 151Q200 157 220 151 217 167 200 167 183 167 180 151Z" fill="#FFF9EE" stroke="#2A1712" stroke-width="3.500"/></g>
+  </svg></div>
+</section>
+</div>
+
 <footer class="strip" id="contact">
   <span class="me">Marvin</span><span class="dot" aria-hidden="true">·</span>
   <a class="js-mail mail" href="#contact" data-u="nivramyaraloirra" data-d="moc.liamg"><span lang="it" hidden>Attiva JavaScript per vedere l’email</span><span lang="en">Turn on JavaScript to see the email</span></a><span class="dot" aria-hidden="true">·</span>
   <a class="gh" href="https://github.com/MarvinBonazzo" target="_blank" rel="noopener">GitHub</a>
+  <a class="turn" href="#about"><span lang="it" hidden>Chi sono</span><span lang="en">About me</span></a>
 </footer>
 </div>
 
@@ -750,7 +839,7 @@
     cur = MID * N + index(k);
     choose(index(k), true);
     if (wheel.contains(document.activeElement)) rows[active].firstElementChild.focus({ preventScroll: true });
-    if (moved) { moved = false; history.replaceState(null, '', '#' + rows[active].dataset.for); }
+    if (moved) { moved = false; if (!facing) history.replaceState(null, '', '#' + rows[active].dataset.for); }
   };
   const glide = k => {
     k = Math.max(0, Math.min(items.length - 1, k));
@@ -804,7 +893,7 @@
   // `hold`: stay on the static that long first (the switch-on, below), then without the click.
   const comeBack = (hold = 0) => {
     root.classList.add('backing');
-    if (still.matches || !frame0.animate) { root.classList.remove('tv-back', 'backing'); return; }
+    if (still.matches || !frame0.animate) { root.classList.remove('tv-back', 'backing'); return Promise.resolve(); }
     const r = frame0.getBoundingClientRect();
     const k = Math.max(innerWidth / r.width, innerHeight / r.height) * 1.25;
     const dx = innerWidth / 2 - (r.left + r.width / 2), dy = innerHeight / 2 - (r.top + r.height / 2);
@@ -816,7 +905,7 @@
       snow.animate([{ transform: 'translate(0, 0)' }, { transform: 'translate(-18%, 12%)' }, { transform: 'translate(14%, -10%)' }, { transform: 'translate(-6%, -15%)' }, { transform: 'translate(9%, 6%)' }], { duration: T + hold, easing: 'steps(9)' })
     ];
     if (!hold) sound.click();
-    back[0].finished.then(() => root.classList.remove('entering', 'tv-back', 'backing'), () => {});
+    return back[0].finished.then(() => root.classList.remove('entering', 'tv-back', 'backing'), () => {});
   };
   addEventListener('pageshow', e => {
     if (!e.persisted) return;
@@ -920,7 +1009,7 @@
   // before, or (once the tail has faded to under half) a push that rises again.
   let acc = 0, lastT = -1e9, lastMag = 0, armed = true, peak = 0, low = 0, firedAt = -1e9, firedDir = 0;
   addEventListener('wheel', e => {
-    if (e.ctrlKey) return;   // the trackpad's pinch to zoom
+    if (e.ctrlKey || facing) return;   // the trackpad's pinch to zoom; or turned towards the sofa
     e.preventDefault();
     if (root.classList.contains('tv-boot')) return;   // the set is still off
     const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? P : 1);
@@ -942,7 +1031,7 @@
   let swipe = null;
   const zoomed = () => window.visualViewport && visualViewport.scale > 1.01;   // then the finger pans the zoomed page
   addEventListener('touchstart', e => {
-    if (e.touches.length !== 1 || zoomed()) { swipe = null; return; }
+    if (e.touches.length !== 1 || facing || zoomed()) { swipe = null; return; }
     const t = e.touches[0];
     swipe = { x0: t.clientX, y0: t.clientY, dy: 0, on: false };
   }, { passive: true });
@@ -971,9 +1060,10 @@
   // button or a link Enter does what it always does).
   addEventListener('keydown', e => {
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || root.classList.contains('tv-boot')) return;
+    if (facing) { if (e.key === 'Escape') backToTv(); return; }
     const el = document.activeElement, inside = wheel.contains(el), page = !el || el === document.body;
     const arrow = e.key === 'ArrowDown' || e.key === 'ArrowUp';
-    if (!inside && !page && !(arrow && screen.contains(el))) return;
+    if (!inside && !page && !(arrow && (screen.contains(el) || el === turnLink))) return;
     if (arrow) {
       e.preventDefault();
       const i = ask(e.key === 'ArrowDown' ? 1 : -1, !e.repeat);
@@ -1002,8 +1092,63 @@
   addEventListener('langchange', showSound);
   showSound();
 
+  // "About me": you turn round, 180 degrees. In front there is the television, behind you the sofa,
+  // and a wall in between; each swings past as a flat plane at a distance P from the eye (at least
+  // the window's width, so nothing ever passes behind it), all three on the same clock (1.25 s). Pressed again halfway, it turns back from
+  // there. The address says which way you look (#about), so the browser's back button turns you to
+  // the television too, and a project page can link straight here. Reduced motion: no turn.
+  const frontWall = document.querySelector('.front'), aboutWall = document.querySelector('.about'), sideWall = document.querySelector('.wall');
+  const turnLink = document.querySelector('.turn');
+  let facing = root.classList.contains('at-about'), swing = [], came = false;
+  const looking = () => {
+    root.classList.toggle('at-about', facing);
+    root.classList.remove('turning');
+    swing.forEach(z => z.cancel());
+    swing = [];
+    frontWall.inert = facing;
+    aboutWall.inert = !facing;
+    if (facing) turnLink.setAttribute('aria-current', 'true'); else turnLink.removeAttribute('aria-current');
+  };
+  const face = (to, focus) => {
+    if (to === facing) return;
+    facing = to;
+    const arrived = () => {
+      looking();
+      if (focus) (facing ? aboutWall.querySelector('h2') : turnLink).focus({ preventScroll: true });
+    };
+    if (still.matches || !frontWall.animate) { arrived(); return; }
+    if (swing.length) { swing.forEach(z => z.reverse()); swing[0].onfinish = arrived; return; }
+    root.classList.add('turning');
+    const P = Math.max(innerWidth, innerHeight * .9), out = 57;   // out of sight past this angle
+    const at = a => `perspective(${P}px) translateZ(${P}px) rotateY(${a}deg) translateZ(${-P}px)`;
+    const key = (deg, a, opacity, late = 0) => ({ offset: Math.min(1, deg / 180 + late), transform: at(a), opacity });
+    const how = { duration: 1250, easing: 'cubic-bezier(.62, 0, .28, 1)', fill: 'both', direction: to ? 'normal' : 'reverse' };
+    swing = [
+      frontWall.animate([key(0, 0, 1), key(out, out, 1), key(out, out, 0, .001), key(180, out, 0)], how),
+      sideWall.animate([key(0, -out, 0), key(90 - out, -out, 0), key(90 - out, -out, 1, .001), key(90 + out, out, 1), key(90 + out, out, 0, .001), key(180, out, 0)], how),
+      aboutWall.animate([key(0, -out, 0), key(180 - out, -out, 0), key(180 - out, -out, 1, .001), key(180, 0, 1)], how)
+    ];
+    swing[0].onfinish = arrived;
+  };
+  const backToTv = () => {
+    sound.click();
+    if (came) { came = false; history.back(); return; }   // the address changes, see hashchange
+    history.replaceState(null, '', '#' + rows[active].dataset.for);
+    face(false, true);
+  };
+  turnLink.addEventListener('click', e => {
+    if (!plain(e)) return;
+    if (facing) { e.preventDefault(); backToTv(); } else sound.click();
+  });
+  aboutWall.querySelector('.back-tv').addEventListener('click', backToTv);
+  looking();
+
   const fromHash = () => rows.findIndex(li => '#' + li.dataset.for === decodeURIComponent(location.hash));
   addEventListener('hashchange', () => {
+    const me = location.hash === '#about';
+    if (me && !facing) came = true;
+    face(me, true);
+    if (me) return;
     const i = fromHash();
     if (i < 0 || i === active) return;
     cur = MID * N + i;
@@ -1029,7 +1174,7 @@
   if (!root.classList.contains('tv-boot')) sound.wake();
   if (root.classList.contains('tv-back')) {
     try { sessionStorage.removeItem('tv-back'); } catch (e) {}
-    comeBack();
+    comeBack().then(() => face(location.hash === '#about', true));   // "About me" on a project page
   }
 
   // The first time in a visit the set is off and you hold its remote (see .boot in the styles).
@@ -1044,23 +1189,41 @@
     try { sessionStorage.setItem('tv-on', '1'); } catch (e) {}
     const app = document.querySelector('.app'), boot = document.querySelector('.boot');
     const part = c => boot.querySelector('.' + c);
-    const scene = part('scene'), tilt = part('tilt'), remote = part('remote'), sheen = part('sheen');
+    const scene = part('scene'), remote = part('remote'), sheen = part('sheen');
     const moving = !still.matches && !!boot.animate;
     const wait = ms => new Promise(r => setTimeout(r, ms));
     const done = z => z.finished.catch(() => {});
     app.inert = true;
 
-    // the tilt: a few degrees towards the pointer, eased; the loop stops when it gets there
-    let tx = 0, ty = 0, x = 0, y = 0, loop = 0;
-    const turn = () => {
+    // The remote's position, worked out once per frame and given to all its layers: rising while it
+    // turns round (its back first), floating, leaning a few degrees towards the pointer, and, once
+    // pressed (`aimed`), pointing at you. Lengths in the drawing's units.
+    const layer = [...remote.querySelectorAll('[data-z]')].map(el => ({ el, z: +el.dataset.z, end: ' ' + (el.dataset.end || '') }));
+    const key0 = layer.find(l => l.el === part('power'));
+    const easeRise = bez(.2, .7, .25, 1), easeTurn = bez(.3, .35, .2, 1), easeAim = bez(.5, 0, .3, 1);
+    const mix = (a, b, t) => a + (b - a) * t, upTo1 = t => Math.max(0, Math.min(1, t));
+    let tx = 0, ty = 0, x = 0, y = 0, loop = 0, born = 0, aimed = 0, u = scene.offsetWidth / 168;
+    const place = now => {
+      const s = moving ? now - born : 1e9, up = easeRise(upTo1(s / 950)), t = easeTurn(upTo1(s / 1700));
+      const aim = aimed ? easeAim(upTo1((now - aimed) / 360)) : 0, stay = 1 - aim;
+      const f = moving ? (1 - Math.cos(s / 5000 * Math.PI)) / 2 : .5;   // the float, 5 s each way
       x += (tx - x) * .12; y += (ty - y) * .12;
-      const there = Math.abs(tx - x) + Math.abs(ty - y) < .002;
-      if (there) { x = tx; y = ty; }
-      tilt.style.transform = `rotateX(${(-y * 16).toFixed(2)}deg) rotateY(${(x * 26).toFixed(2)}deg)`;
+      const m = `translateY(${((1 - up) * innerHeight * .9 + mix(5, -5, f) * u * stay).toFixed(2)}px) rotateY(${(mix(-3, 4, f) * stay).toFixed(3)}deg) rotateX(${((mix(0, 2, f) - y * 16) * stay).toFixed(3)}deg) rotateY(${(x * 26 * stay).toFixed(3)}deg) `
+        + `translateZ(${(60 * aim * u).toFixed(2)}px) rotateX(${mix(mix(50, 26, t), -58, aim).toFixed(3)}deg) rotateY(${mix(mix(-290, -26, t), 0, aim).toFixed(3)}deg) rotateZ(${mix(mix(-14, 7, t), 0, aim).toFixed(3)}deg)`;
+      for (const l of layer) l.el.style.transform = m + ` translateZ(${(l.z * u).toFixed(2)}px)` + l.end.replace(/(-?[\d.]+)U/g, (_, n) => n * u + 'px');
+      // which side faces you: the front plane, seen from where you are
+      const d = new DOMMatrix(m), e = 1000 * u;
+      remote.classList.toggle('behind', d.m31 * -d.m41 + d.m32 * -d.m42 + d.m33 * (e - d.m43) < 15 * u);
       sheen.style.transform = `translateX(${(x * 26).toFixed(2)}%)`;
-      loop = there ? 0 : requestAnimationFrame(turn);
     };
-    const lean = (a, b) => { tx = a; ty = b; if (!loop) loop = requestAnimationFrame(turn); };
+    const frame1 = now => { place(now); loop = requestAnimationFrame(frame1); };
+    const resized = () => { u = scene.offsetWidth / 168; if (!moving) place(0); };
+    born = performance.now();
+    place(born);
+    remote.classList.add('drawn');
+    if (moving) loop = requestAnimationFrame(frame1);
+    addEventListener('resize', resized);
+    const lean = (a, b) => { tx = a; ty = b; };
     const follow = e => {
       const c = v => Math.max(-1, Math.min(1, v));
       lean(c((e.clientX / innerWidth - .5) * 2), c((e.clientY / innerHeight - .5) * 2));
@@ -1093,7 +1256,8 @@
       sound.click();
       const key = ch && boot.querySelector(`[data-ch="${ch}"]`);
       if (key) key.classList.add('down');
-      boot.classList.add(key ? 'dialled' : 'pressed');
+      boot.classList.add('pressed');
+      if (!key) key0.z = 21.4;   // the red key goes down
       if (key && ch <= N) {
         startAt(ch - 1);
         history.replaceState(null, '', '#' + rows[ch - 1].dataset.for);
@@ -1101,7 +1265,9 @@
       switchOn();
     };
     const end = () => {
-      root.classList.remove('tv-boot', 'boot-wait');
+      cancelAnimationFrame(loop);
+      removeEventListener('resize', resized);
+      root.classList.remove('tv-boot', 'boot-wait', 'lit');
       boot.remove();
     };
     const switchOn = async () => {
@@ -1111,6 +1277,7 @@
       const ready = Promise.race([loaded(), wait(2500)]);
       if (!moving) {
         await ready;
+        root.classList.add('lit');
         app.inert = false;
         await done(boot.animate ? boot.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }) : { finished: wait(0) });
         end();
@@ -1118,16 +1285,17 @@
       }
       lean(0, 0);
       await wait(110);   // the key goes down
-      const from = getComputedStyle(remote).transform;
-      remote.style.animation = 'none';
-      part('pulse').style.animation = 'none';
+      part('pulse').style.visibility = 'hidden';
       for (const c of ['brand', 'hint']) part(c).animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' });
-      await done(remote.animate([{ transform: from }, { transform: 'translateZ(60px) rotateX(-58deg) rotateY(0deg) rotateZ(0deg)' }], { duration: 360, easing: 'cubic-bezier(.5, 0, .3, 1)', fill: 'forwards' }));
+      aimed = performance.now();
+      await wait(375);
       const r = part('lens').getBoundingClientRect(), flash = part('flash');
       const at = `translate(${r.left + r.width / 2}px, ${r.top + r.height / 2}px)`;
       flash.animate([{ transform: at + ' scale(.08)', opacity: 0 }, { transform: at + ' scale(.5)', opacity: 1, offset: .35 }, { transform: at + ' scale(1.5)', opacity: 0 }], { duration: 340, easing: 'ease-out' });
       await done(part('dark').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 170, delay: 110, fill: 'forwards' }));
-      scene.style.visibility = 'hidden';
+      cancelAnimationFrame(loop);
+      scene.remove();
+      root.classList.add('lit');   // the home is painted again, under the black
       await ready;
       sound.tick();
       // the tube: a dot, a line, the light opens
