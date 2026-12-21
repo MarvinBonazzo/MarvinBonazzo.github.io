@@ -57,6 +57,8 @@
     all('.js-mail').forEach(a => {
       const m = rev(a.dataset.u) + '@' + rev(a.dataset.d);
       a.href = 'mailto:' + m;
+      a.target = '_blank';   // like GitHub, the email opens apart (a new tab with webmail), the site stays where it is
+      a.rel = 'noopener';
       if (!a.hasAttribute('data-keep')) a.textContent = m;
     });
   });

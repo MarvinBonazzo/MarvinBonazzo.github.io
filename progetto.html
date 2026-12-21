@@ -108,6 +108,12 @@
     animation: tv-in .5s ease-out forwards; }
   @keyframes tv-in { 0% { opacity: 1; } 35% { opacity: .8; } 100% { opacity: 0; visibility: hidden; } }
   @media (prefers-reduced-motion: reduce) { .tv-in body::after { animation-duration: .2s; } }
+  /* going back to the list: the page turns to static (0.3 s), and the list starts from it, the
+     screen going back into the television (see index.html) */
+  .tv-out body::after { content: ''; position: fixed; inset: 0; z-index: 100; pointer-events: none;
+    background: repeating-linear-gradient(180deg, rgb(0 0 0 / .4) 0 1px, transparent 1px 3px), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"), #2A221C;
+    animation: tv-out .3s ease-in forwards; }
+  @keyframes tv-out { 0% { opacity: 0; } 100% { opacity: 1; } }
 
   @media (min-width: 900px) and (max-width: 1199px) { :root { --sw: 220px; } .side-col .brand, .index, .panel .foot { padding-inline: 22px; } h1 { font-size: 38px; } }
   @media (max-width: 899px) {
@@ -158,7 +164,7 @@
   <footer><div class="strip" id="contact">
     <span class="me">Marvin</span><span class="dot" aria-hidden="true">·</span>
     <a class="js-mail mail" href="#contact" data-u="nivramyaraloirra" data-d="moc.liamg"><span lang="it" hidden>Attiva JavaScript per vedere l’email</span><span lang="en">Turn on JavaScript to see the email</span></a><span class="dot" aria-hidden="true">·</span>
-    <a class="gh" href="https://github.com/MarvinBonazzo">GitHub</a>
+    <a class="gh" href="https://github.com/MarvinBonazzo" target="_blank" rel="noopener">GitHub</a>
   </div></footer>
 </div>
 
@@ -177,6 +183,25 @@
   const studies = list.filter(q => !q.url);
   const next = studies[(studies.indexOf(p) + 1) % studies.length];
   const still = matchMedia('(prefers-reduced-motion: reduce)');
+  // Back to the list of projects (Projects in the index or the path, the site's name): the page
+  // turns to static, then the list opens on it and puts the screen back into the television.
+  // Leaving any other way (the browser's back button too) leaves a note, so the list does the
+  // same on arrival.
+  const root = document.documentElement;
+  const mark = () => { try { sessionStorage.setItem('tv-back', String(Date.now())); } catch (e) {} };
+  addEventListener('pagehide', mark);
+  addEventListener('pageshow', e => { if (e.persisted) root.classList.remove('tv-out'); });
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank') return;
+    const u = new URL(a.href, location.href);
+    if (u.origin !== location.origin || !/\/(index\.html)?$/.test(u.pathname)) return;
+    e.preventDefault();
+    mark();
+    if (still.matches) { location.href = a.href; return; }
+    root.classList.add('tv-out');
+    setTimeout(() => { location.href = a.href; }, 300);
+  });
   // the project's own title and preview tags (seen by browsers; social sites see the generic ones)
   const meta = (key, value) => {
     const el = document.querySelector(`meta[name="${key}"], meta[property="${key}"]`);
@@ -302,7 +327,7 @@
 
   // Going to a section: it scrolls there (under the bar), the address remembers it, and the focus
   // moves to its title for keyboard and screen reader users. On phones the index closes first.
-  const side = document.querySelector('.side-col'), menu = side.querySelector('.menu'), root = document.documentElement;
+  const side = document.querySelector('.side-col'), menu = side.querySelector('.menu');
   const offset = () => (matchMedia('(max-width: 899px)').matches ? document.querySelector('.side-col').offsetHeight : document.querySelector('.bar').offsetHeight) + 20;
   const goTo = (id, smooth) => {
     const el = document.getElementById(id);

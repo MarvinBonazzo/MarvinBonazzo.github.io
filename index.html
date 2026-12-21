@@ -25,7 +25,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%233D2B1F'/%3E%3Cpath d='M8 23V9h3l5 8 5-8h3v14h-3v-9l-5 8-5-8v9z' fill='%23E0B072'/%3E%3C/svg%3E">
 <script src="assets/site.js"></script>
 <!-- The first time in a visit the site "switches on" (see .boot): decided here, before the first paint. -->
-<script>try { if (!sessionStorage.getItem('tv-on')) document.documentElement.classList.add('tv-boot'); } catch (e) {}</script>
+<script>try { const ss = sessionStorage, h = document.documentElement; if (!ss.getItem('tv-on')) h.classList.add('tv-boot'); else if (Date.now() - (+ss.getItem('tv-back') || 0) < 20000) h.classList.add('tv-back'); } catch (e) {}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500&family=Source+Serif+4:wght@300..400&display=swap" rel="stylesheet">
@@ -106,14 +106,19 @@
      antenna, a dark bezel round a curved picture tube, and on the right the channel dial, a smaller
      knob, the speaker grille and the red power light. Under the tube: the caption and the button.
      It takes all the room it can, and on a computer it runs on to 16 px from the right edge of the
-     window (the list of projects keeps its room on the left): the tube (16:10 like the pictures,
-     --k) is as wide as the column allows once the cabinet (--p), the bezel (--b) and the side
-     panel (--x) are counted, or as tall as the height allows once the cabinet, the bezel, the
-     lower row (--c), the feet (--f) and the antenna (--a) are counted. Nothing changes size from
-     one project to the next. */
-  .screen { grid-area: screen; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 0; margin-right: -24px; padding-block: 8px 16px; container-type: size; }
-  .tv { --p: 16px; --b: 10px; --side: 68px; --gap: 14px; --x: calc(var(--gap) + var(--side)); --c: 90px; --f: 16px; --a: 52px; --r: 32px; --k: 1.6;
-    --g: min(100cqw - 2 * var(--p) - 2 * var(--b) - var(--x), (100cqh - 2 * var(--p) - 2 * var(--b) - var(--c) - var(--f) - var(--a)) * var(--k));
+     window (the list of projects keeps its room on the left). The tube is as wide as the column
+     allows once the cabinet (--p), the bezel (--b) and the side panel (--x) are counted, and 16:10
+     like the pictures (--k) when the height allows (once the cabinet, the bezel, the lower row
+     --c, the feet --f and the antenna --a are counted, --hA). When the window is too low for that
+     (most laptops, with the browser's bars) the tube stays as wide and gets a little lower, up to
+     1.9:1 (--kmax), and the picture fills it, losing a sliver at the top and bottom, never at the
+     sides (where the titles of some pictures reach). Only past 1.9:1 does the television get
+     narrower. Nothing changes size from one project to the next. */
+  .screen { grid-area: screen; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 0; margin-right: -24px; padding-block: 6px 10px; container-type: size; }
+  .tv { --p: 16px; --b: 10px; --side: 68px; --gap: 14px; --x: calc(var(--gap) + var(--side)); --c: 90px; --f: 12px; --a: 52px; --r: 32px; --k: 1.6; --kmax: 1.9;
+    --hA: calc(100cqh - 2 * var(--p) - 2 * var(--b) - var(--c) - var(--f) - var(--a));
+    --g: min(100cqw - 2 * var(--p) - 2 * var(--b) - var(--x), var(--hA) * var(--kmax));
+    --gh: min(var(--g) / var(--k), var(--hA));
     --black: #1C1511;
     position: relative; display: grid; width: calc(var(--g) + 2 * var(--b) + var(--x) + 2 * var(--p));
     grid-template-columns: minmax(0, 1fr) auto var(--side); grid-template-rows: auto calc(var(--c) - 14px);
@@ -143,11 +148,11 @@
       radial-gradient(ellipse 38% 22% at 80% 88%, rgb(255 255 255 / .1), transparent 70%),
       radial-gradient(ellipse 72% 72% at 50% 50%, transparent 62%, rgb(20 14 8 / .5) 100%),
       repeating-linear-gradient(180deg, rgb(0 0 0 / .05) 0 1px, transparent 1px 3px); }
-  .shot { display: grid; width: 100%; aspect-ratio: var(--k); }
+  .shot { display: grid; width: 100%; height: var(--gh); }
   /* the channel number in the corner, as televisions show it */
   .osd { position: absolute; top: 8%; right: 7%; z-index: 2; padding: 5px 8px 4px; border-radius: 4px; background: rgb(21 16 12 / .74); color: #F3EAD9;
     font-size: 15px; font-weight: 500; line-height: 1; letter-spacing: .08em; font-variant-numeric: tabular-nums; pointer-events: none; }
-  .shot img { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: contain; opacity: 0; outline: 0; }
+  .shot img { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; opacity: 0; outline: 0; }
   .shot img.on { opacity: 1; }
   /* Changing project is changing channel: a burst of static with horizontal lines (220 ms, see the
      script), under which the picture changes. Opacity and position only. With reduced motion the
@@ -204,10 +209,31 @@
   .boot .sweep { position: absolute; inset: 0 -1px; will-change: transform; }
   .boot .sweep::before { content: ''; position: absolute; left: 0; bottom: -6px; width: 2px; height: 40px; border-radius: 1px; background: var(--brass); box-shadow: 0 0 8px rgb(201 164 92 / .55); }
   .boot p { font-size: 15px; color: var(--soft); }
+  /* once loaded, the button that switches the set on: the press is what lets the browser play the
+     sound, so from then on it always works */
+  .boot .power { display: inline-flex; align-items: center; gap: 11px; min-height: 48px; padding: 0 24px 0 19px; border: 0; border-radius: 999px; background: var(--accent); color: var(--bg);
+    font: inherit; font-size: 17px; font-weight: 500; cursor: pointer; box-shadow: 0 12px 26px -14px rgb(0 0 0 / .7); -webkit-tap-highlight-color: transparent; }
+  .boot .power[hidden], .boot .note[hidden], .boot .tuning[hidden] { display: none; }
+  .boot .power:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+  @media (hover: hover) { .boot .power:hover { background: #E9BF86; } }
+  .boot .pw { position: relative; width: 15px; height: 15px; border: 2px solid currentColor; border-top-color: transparent; border-radius: 50%; }
+  .boot .pw::before { content: ''; position: absolute; left: calc(50% - 1px); top: -5px; width: 2px; height: 9px; border-radius: 1px; background: currentColor; }
+  .boot .note { margin-top: -10px; font-size: 13px; }
+  /* the script is running: no timer, the set waits to be switched on */
+  .boot-wait .boot, .boot-wait .crt { animation: none; }
+  /* Coming back from a project (its link to the list, or the browser's back button): the page
+     starts on static and the script draws the screen back into the television. Without the
+     script the static just clears. */
+  .tv-back body::after { content: ''; position: fixed; inset: 0; z-index: 90; pointer-events: none;
+    background: repeating-linear-gradient(180deg, rgb(0 0 0 / .4) 0 1px, transparent 1px 3px), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"), #2A221C;
+    animation: gone .3s 1.2s forwards; }
+  .tv-back.backing body::after { display: none; }
   @keyframes gone { to { opacity: 0; visibility: hidden; } }
-  /* opening a project: the screen comes forward until it fills the window */
+  /* opening a project (and coming back to the list): the screen comes forward until it fills the
+     window, above everything, the rest of the television included */
   .entering .screen { z-index: 50; }
-  .entering .frame { will-change: transform; }
+  .entering .frame { z-index: 10; will-change: transform; }
+  .entering .osd { visibility: hidden; }
 
   /* contacts, always in view (the strip itself is in style.css) */
   .strip { grid-area: strip; }
@@ -232,17 +258,11 @@
     .wheel .name { font-size: clamp(15px, 4vw, 16px); line-height: 21px; }
     .needle::after { top: -5px; width: 8px; height: 12px; }
     /* the television: a thinner cabinet and a shorter antenna, the knobs next to the button. It is
-       always as wide as the page: the tube is 16:10 when the height allows, otherwise a little
-       lower, and the picture fills it, losing a sliver at the top and bottom, never at the sides
-       (where the titles of some pictures reach) */
+       always as wide as the page (no limit to how much lower the tube may get, --kmax) */
     .screen { justify-content: center; margin-right: 0; padding-block: 6px; }
-    .tv { --p: 10px; --b: 6px; --x: 0px; --c: 116px; --f: 6px; --a: 16px; --r: 18px;
-      --g: calc(100cqw - 2 * var(--p) - 2 * var(--b));
-      --gh: min(var(--g) / var(--k), 100cqh - 2 * var(--p) - 2 * var(--b) - var(--c) - var(--f) - var(--a));
+    .tv { --p: 10px; --b: 6px; --x: 0px; --c: 116px; --f: 6px; --a: 16px; --r: 18px; --kmax: 99;
       grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto calc(3 * 14px * 1.38) auto;
       grid-template-areas: "bezel bezel" "blurb blurb" "open side"; gap: 6px 10px; }
-    .shot { aspect-ratio: auto; height: var(--gh); }
-    .shot img { object-fit: cover; object-position: 50% 30%; }
     .tv::before, .tv::after { border-radius: 0 0 5px 5px; }
     .ears { left: calc(50% - 18px); width: 36px; height: 9px; }
     .ears::before, .ears::after { width: 6px; left: calc(50% - 3px); background: linear-gradient(90deg, transparent 2px, #D4CFC7 2px, #77716A 4px, transparent 4px); }
@@ -277,10 +297,12 @@
 </style>
 </head>
 <body>
-<div class="boot" aria-hidden="true">
-  <span class="brand"><span lang="it" hidden>Portfolio di Marvin</span><span lang="en">Marvin’s portfolio</span></span>
-  <span class="dial2"><span class="sweep"></span></span>
-  <p><span lang="it" hidden>Sintonizzazione…</span><span lang="en">Tuning in…</span></p>
+<div class="boot">
+  <span class="brand" aria-hidden="true"><span lang="it" hidden>Portfolio di Marvin</span><span lang="en">Marvin’s portfolio</span></span>
+  <span class="dial2" aria-hidden="true"><span class="sweep"></span></span>
+  <p class="tuning" aria-hidden="true"><span lang="it" hidden>Sintonizzazione…</span><span lang="en">Tuning in…</span></p>
+  <button type="button" class="power" hidden><span class="pw" aria-hidden="true"></span><span lang="it" hidden>Accendi la TV</span><span lang="en">Switch on the TV</span></button>
+  <p class="note" hidden><span lang="it" hidden>con l’audio</span><span lang="en">with sound</span></p>
 </div>
 
 <div class="wrap app">
@@ -400,7 +422,7 @@
 <footer class="strip" id="contact">
   <span class="me">Marvin</span><span class="dot" aria-hidden="true">·</span>
   <a class="js-mail mail" href="#contact" data-u="nivramyaraloirra" data-d="moc.liamg"><span lang="it" hidden>Attiva JavaScript per vedere l’email</span><span lang="en">Turn on JavaScript to see the email</span></a><span class="dot" aria-hidden="true">·</span>
-  <a class="gh" href="https://github.com/MarvinBonazzo">GitHub</a>
+  <a class="gh" href="https://github.com/MarvinBonazzo" target="_blank" rel="noopener">GitHub</a>
 </footer>
 </div>
 
@@ -489,14 +511,16 @@
   // Sound, made on the spot with the Web Audio API (no files), quiet and short: a soft tick of
   // the dial at each channel and when the sound switch turns, a rounder click when a project
   // opens. Both are a few milliseconds of filtered noise, with no low notes, and a slightly
-  // different pitch each time so they never sound mechanical. Browsers only allow sound after a
-  // click, a tap or a key (scrolling doesn't count), so until then it stays silent and the small
-  // knob under the dial says so: it shows "off", and one press turns it on. After that it shows
-  // whether sound is really playing, switches it off and on, and the choice is kept.
+  // different pitch each time so they never sound mechanical. Sound is always on: browsers only
+  // allow it after a click, a tap or a key (scrolling doesn't count), so the first visit starts
+  // with the button that switches the set on, and that press lets it play. On the next pages of
+  // the visit it starts by itself where the browser allows it (Chrome does after a click on the
+  // site), otherwise at the first click, tap or key. The small knob under the dial mutes it for
+  // the rest of the visit; the next visit starts with sound again.
   const sound = (() => {
     const AC = window.AudioContext || window.webkitAudioContext;
     let ctx = null, out = null, buf = null, on = true, changed = () => {};
-    try { on = localStorage.getItem('sound') !== 'off'; } catch (e) {}
+    try { on = sessionStorage.getItem('sound') !== 'off'; localStorage.removeItem('sound'); } catch (e) {}
     const wake = () => {
       if (!AC || !on) return;
       if (!ctx) {
@@ -524,7 +548,12 @@
     const play = fn => {
       if (!on || !ctx) return;
       if (ctx.state === 'running') fn(ctx.currentTime + .005);
-      else ctx.resume().then(() => { if (ctx.state === 'running') fn(ctx.currentTime + .005); }, () => {});
+      else {
+        // not allowed yet: play it if the browser lets it start now, never later (a late click
+        // would sound out of the blue at the next press)
+        const asked = performance.now();
+        ctx.resume().then(() => { if (ctx.state === 'running' && performance.now() - asked < 300) fn(ctx.currentTime + .005); }, () => {});
+      }
     };
     // one tap: noise through a band filter, in at once and gone after `decay` seconds
     const tap = (t, freq, q, peak, decay) => {
@@ -542,7 +571,8 @@
       // sound is really playing: switched on and allowed by the browser
       get live() { return on && !!ctx && ctx.state === 'running'; },
       set onchange(fn) { changed = fn; },
-      set(v) { on = v; try { localStorage.setItem('sound', v ? 'on' : 'off'); } catch (e) {} if (v) wake(); changed(); },
+      set(v) { on = v; try { sessionStorage.setItem('sound', v ? 'on' : 'off'); } catch (e) {} if (v) wake(); changed(); },
+      wake,
       tick: () => play(t => { tap(t, 3000, 1.4, .3, .016); }),
       click: () => play(t => { tap(t, 4200, 1.2, .3, .006); tap(t + .004, 1700, 2.4, .75, .034); })
     };
@@ -709,13 +739,35 @@
     ];
     zoom[0].finished.then(go, go);
   };
-  // back to the home from the browser's cache: the television is back in its place
+  // Coming back from a project: the opposite of going in. The screen, full of static and as big
+  // as the window, goes back into the television (0.62 s) and the picture comes back on it. From
+  // the browser's cache (the back button) it starts from where the page was left; otherwise the
+  // page opens on static (tv-back, set in the head) and starts from there.
+  const comeBack = () => {
+    root.classList.add('backing');
+    if (still.matches || !frame0.animate) { root.classList.remove('tv-back', 'backing'); return; }
+    const r = frame0.getBoundingClientRect();
+    const k = Math.max(innerWidth / r.width, innerHeight / r.height) * 1.25;
+    const dx = innerWidth / 2 - (r.left + r.width / 2), dy = innerHeight / 2 - (r.top + r.height / 2);
+    root.classList.add('entering');
+    const T = 620;
+    const back = [
+      frame0.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${k})` }, { transform: 'none' }], { duration: T, easing: 'cubic-bezier(.2, .7, .25, 1)' }),
+      noise.animate([{ opacity: 1 }, { opacity: 1, offset: .5 }, { opacity: .3, offset: .8 }, { opacity: 0 }], { duration: T }),
+      snow.animate([{ transform: 'translate(0, 0)' }, { transform: 'translate(-18%, 12%)' }, { transform: 'translate(14%, -10%)' }, { transform: 'translate(-6%, -15%)' }, { transform: 'translate(9%, 6%)' }], { duration: T, easing: 'steps(9)' })
+    ];
+    sound.click();
+    back[0].finished.then(() => root.classList.remove('entering', 'tv-back', 'backing'), () => {});
+  };
   addEventListener('pageshow', e => {
     if (!e.persisted) return;
+    try { sessionStorage.removeItem('tv-back'); } catch (err) {}
+    const wasIn = zoom.length > 0;
     leaving = false;
     root.classList.remove('entering');
     zoom.forEach(z => z.cancel());
     zoom = [];
+    if (wasIn) comeBack();
   });
   const plain = e => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
   screen.addEventListener('click', e => {
@@ -811,6 +863,7 @@
   addEventListener('wheel', e => {
     if (e.ctrlKey) return;   // the trackpad's pinch to zoom
     e.preventDefault();
+    if (root.classList.contains('tv-boot')) return;   // the set is still off
     const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? P : 1);
     if (Math.abs(e.deltaX) > Math.abs(dy) || !dy) return;
     const mag = Math.abs(dy), gap = e.timeStamp - lastT, dir = Math.sign(dy);
@@ -845,7 +898,7 @@
   const release = () => {
     const s = swipe;
     swipe = null;
-    if (!s || !s.on) return;
+    if (!s || !s.on || root.classList.contains('tv-boot')) return;
     dragged = performance.now();
     if (Math.abs(s.dy) >= 24) ask(-Math.sign(s.dy), true);
   };
@@ -858,7 +911,7 @@
   // as the sound knob just pressed), Enter opens the active one (from the list or the page; on a
   // button or a link Enter does what it always does).
   addEventListener('keydown', e => {
-    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || root.classList.contains('tv-boot')) return;
     const el = document.activeElement, inside = wheel.contains(el), page = !el || el === document.body;
     const arrow = e.key === 'ArrowDown' || e.key === 'ArrowUp';
     if (!inside && !page && !(arrow && screen.contains(el))) return;
@@ -875,17 +928,16 @@
   // the sound switch
   const mute = screen.querySelector('.mute'), state = mute.querySelector('.state');
   const showSound = () => {
-    const live = sound.live;
-    mute.setAttribute('aria-pressed', String(live));
-    state.textContent = live ? (lang() === 'it' ? 'sì' : 'on') : (lang() === 'it' ? 'no' : 'off');
+    mute.setAttribute('aria-pressed', String(sound.on));
+    state.textContent = sound.on ? (lang() === 'it' ? 'sì' : 'on') : (lang() === 'it' ? 'no' : 'off');
   };
-  // what the knob shows is what a press does: "off" turns it on (and, the first time, this press
-  // is what lets the browser play it), "on" turns it off
+  // on: mute it, off: turn it on. On, but the browser hasn't let it play yet (no click on this
+  // page so far): this press starts it, and it stays on.
   mute.addEventListener('click', () => {
-    const turnOn = mute.getAttribute('aria-pressed') !== 'true';
-    sound.set(turnOn);
+    if (sound.on && !sound.live) { sound.wake(); sound.tick(); return; }
+    sound.set(!sound.on);
     showSound();
-    if (turnOn) sound.tick();
+    if (sound.on) sound.tick();
   });
   sound.onchange = showSound;
   addEventListener('langchange', showSound);
@@ -913,26 +965,71 @@
   clearTimeout(timer);
   put(first);
 
-  // The first time in a visit the site switches on (see .boot in the styles): the needle sweeps
-  // while the fonts and the first picture load, then the screen lifts and the television comes on.
+  if (!root.classList.contains('tv-boot')) sound.wake();
+  if (root.classList.contains('tv-back')) {
+    try { sessionStorage.removeItem('tv-back'); } catch (e) {}
+    comeBack();
+  }
+
+  // The first time in a visit the set has to be switched on (see .boot in the styles): the needle
+  // sweeps while the fonts and the first picture load, then the button "Switch on the TV" comes;
+  // a press on it (or anywhere, or any key) lets the sound play and the television comes on, a
+  // line of light opening into the picture. Pressed sooner, it comes on straight away. Scrolling
+  // can't switch it on (browsers don't count it), so it nudges the button instead.
   if (root.classList.contains('tv-boot')) {
+    root.classList.add('boot-wait');
     try { sessionStorage.setItem('tv-on', '1'); } catch (e) {}
+    const app = document.querySelector('.app');
     const boot = document.querySelector('.boot'), sweep = boot.querySelector('.sweep');
+    const power = boot.querySelector('.power'), note = boot.querySelector('.note'), tuning = boot.querySelector('.tuning');
     const crt = screen.querySelector('.crt'), beam = crt.firstElementChild;
     const moving = !still.matches && !!sweep.animate;
     const wait = ms => new Promise(r => setTimeout(r, ms));
-    let skip;
-    const skipped = new Promise(r => { skip = r; });
-    for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(ev, () => skip(), { once: true, passive: true });
+    app.inert = true;
+    let go, done = false, ready = false, nudged = 0;
+    const pressed = new Promise(r => { go = r; });
+    const press = e => {
+      if (done) return;
+      if (e.type === 'keydown' && (e.key === 'Tab' || e.key === 'Shift' || e.key === 'Escape' || e.altKey || e.ctrlKey || e.metaKey)) return;
+      done = true;
+      sound.set(true);   // inside the press, so the browser lets it play
+      sound.click();
+      go();
+    };
+    const nudge = () => {
+      const now = performance.now();
+      if (!ready || done || now - nudged < 700 || !power.animate || still.matches) return;
+      nudged = now;
+      power.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.07)', offset: .4 }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' });
+    };
+    boot.addEventListener('click', press);
+    addEventListener('keydown', press);
+    addEventListener('wheel', nudge, { passive: true });
+    addEventListener('touchmove', nudge, { passive: true });
     const pic = layers[front];
     const loaded = Promise.all([document.fonts ? document.fonts.ready : 0, pic.decode ? pic.decode().catch(() => {}) : 0]);
     const run = moving ? sweep.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(85%)' }], { duration: 1600, easing: 'cubic-bezier(.25, .7, .3, 1)', fill: 'forwards' }) : null;
-    Promise.race([Promise.all([loaded, wait(moving ? 1100 : 300)]), wait(3000), skipped]).then(async () => {
-      if (run) {
-        const x = getComputedStyle(sweep).transform;
-        run.cancel();
-        await sweep.animate([{ transform: x }, { transform: 'translateX(100%)' }], { duration: 180, easing: 'ease-out', fill: 'forwards' }).finished;
+    const tune = async () => {
+      if (!run) return;
+      const x = getComputedStyle(sweep).transform;
+      run.cancel();
+      await sweep.animate([{ transform: x }, { transform: 'translateX(100%)' }], { duration: 180, easing: 'ease-out', fill: 'forwards' }).finished;
+    };
+    Promise.race([Promise.all([loaded, wait(moving ? 1100 : 300)]), wait(3000), pressed]).then(async () => {
+      await tune();
+      if (!done) {
+        // ready: the button takes the place of "Tuning in…"
+        tuning.hidden = true;
+        power.hidden = note.hidden = false;
+        if (moving) for (const el of [power, note]) el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'ease-out' });
+        ready = true;
+        power.focus({ preventScroll: true });
+        await pressed;
       }
+      removeEventListener('keydown', press);
+      removeEventListener('wheel', nudge);
+      removeEventListener('touchmove', nudge);
+      app.inert = false;
       const T = moving ? 720 : 250;
       boot.animate([{ opacity: 1 }, { opacity: 0 }], { duration: moving ? 240 : 250, fill: 'forwards' });
       const D = moving ? 150 : 0;   // the line of light comes once the screen has mostly lifted
@@ -941,7 +1038,7 @@
         beam.animate([{ transform: 'scale(.04, .004)', opacity: 0 }, { transform: 'scale(1, .004)', opacity: 1, offset: .22 }, { transform: 'scale(1, 1)', opacity: .9, offset: .5 }, { transform: 'scale(1, 1)', opacity: 0 }], { duration: T, delay: D, easing: 'ease-out', fill: 'both' });
       } else crt.animate([{ opacity: 1 }, { opacity: 0 }], { duration: T, fill: 'forwards' });
       await wait(T + D + 30);
-      root.classList.remove('tv-boot');
+      root.classList.remove('tv-boot', 'boot-wait');
       boot.remove();
       for (const el of [crt, beam]) el.getAnimations().forEach(z => z.cancel());
     });
