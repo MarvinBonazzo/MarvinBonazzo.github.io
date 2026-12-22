@@ -1311,6 +1311,11 @@
     if (facing) { e.preventDefault(); backToTv(); } else sound.click();
   });
   aboutWall.querySelector('.back-tv').addEventListener('click', backToTv);
+  // In a hurry? The turn takes 7 to 9 seconds: a click or a tap in the room, or the space bar, plays
+  // what is left of it six times faster (never a jump, so you don't lose your bearings).
+  const hurry = () => swing.forEach(z => { if (Math.abs(z.playbackRate) < 2) z.updatePlaybackRate(z.playbackRate * 6); });
+  room.addEventListener('click', hurry);
+  addEventListener('keydown', e => { if (e.key === ' ' && swing.length) { e.preventDefault(); hurry(); } });
   // Only with a mouse: Safari on an iPhone drops the tap if something hidden becomes visible between
   // the finger touching and the click (it takes it for a menu that opens as the mouse passes over).
   for (const el of [turnLink, aboutWall.querySelector('.back-tv')]) for (const ev of ['pointerenter', 'pointerdown'])
