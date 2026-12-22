@@ -95,6 +95,7 @@
   .pair img { width: 100%; background: var(--panel); }
 
   .screens { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; margin-top: 48px; }
+  .screens:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
   .screens img { width: 100%; aspect-ratio: 390 / 844; object-fit: cover; object-position: top; border-radius: 14px; background: var(--panel); }
 
   .next { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; margin-top: 104px; padding-top: 28px; border-top: 1px solid var(--line); }
@@ -151,14 +152,14 @@
 </head>
 <body>
 
-<div class="side-col">
+<header class="side-col">
   <a class="brand" href="./"><span lang="it" hidden>Portfolio di Marvin</span><span lang="en">Marvin’s portfolio</span></a>
   <button type="button" class="menu" aria-expanded="false" aria-controls="panel"><span lang="it" hidden>Indice</span><span lang="en">Index</span></button>
   <div class="panel" id="panel">
     <nav class="index"></nav>
     <div class="foot"><a class="to-about" href="./#about"><span lang="it" hidden>Chi sono</span><span lang="en">About me</span></a><button type="button" class="lang-btn">Italiano</button></div>
   </div>
-</div>
+</header>
 
 <div class="page">
   <div class="bar"><nav class="crumbs"></nav></div>
@@ -281,7 +282,7 @@
       ${part('problem', pick('Il problema', 'The problem'), `<p>${esc(d.problem)}</p>`)}
       ${part('audience', pick('Per chi è', 'Who it’s for'), `<ul class="plain">${d.audience.map(a => `<li>${esc(a)}</li>`).join('')}</ul>`)}
       ${part('how', pick('Come funziona', 'How it works'), items(d.how, 'ol'),
-        `<div class="screens">${[1, 2, 3, 4].map(n => `<img src="img/${p.slug}-${n}.webp" width="640" height="1385" alt="${shot}" loading="lazy" decoding="async">`).join('')}</div>`)}
+        `<div class="screens" role="group" tabindex="0" aria-label="${pick(`Schermate di ${p.name}`, `Screens of ${p.name}`)}">${[1, 2, 3, 4].map(n => `<img src="img/${p.slug}-${n}.webp" width="640" height="1385" alt="${shot}" loading="lazy" decoding="async">`).join('')}</div>`)}
       ${process()}
       ${part('choices', pick('Le scelte', 'Choices'), items(d.principles, 'ul'))}
       ${d.research ? part('research', pick('La ricerca', 'Research'), `<p>${esc(d.research.intro)}</p>${items(d.research.steps, 'ol')}`) : ''}
