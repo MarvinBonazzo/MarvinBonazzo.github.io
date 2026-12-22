@@ -52,14 +52,14 @@
   document.addEventListener('DOMContentLoaded', () => {
     sync();
     label();
-    // the address is put together here, so the page source doesn't hold it as plain text
+    // the address is put together here, so the page source doesn't hold it as plain text. It is never
+    // written on the page either (it holds a surname): the link says "Email me"
     const rev = s => s.split('').reverse().join('');
     all('.js-mail').forEach(a => {
       const m = rev(a.dataset.u) + '@' + rev(a.dataset.d);
       a.href = 'mailto:' + m;
       a.target = '_blank';   // like GitHub, the email opens apart (a new tab with webmail), the site stays where it is
       a.rel = 'noopener';
-      if (!a.hasAttribute('data-keep')) a.textContent = m;
     });
   });
 })();

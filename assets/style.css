@@ -65,3 +65,6 @@ html:not(.js) .top button { display: none; }
   .wrap { padding-inline: max(20px, env(safe-area-inset-left)) max(20px, env(safe-area-inset-right)); }
   .top { min-height: 72px; }
 }
+
+/* without JavaScript the email link has no address: only GitHub shows */
+html:not(.js) .js-mail, html:not(.js) .js-mail + .dot { display: none; }

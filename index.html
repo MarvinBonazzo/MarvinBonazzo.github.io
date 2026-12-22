@@ -16,12 +16,12 @@
 <meta property="og:description" content="Web apps that make complicated things easy to read: payslips, public spending, train times, health data." data-en-content="Web apps that make complicated things easy to read: payslips, public spending, train times, health data." data-it-content="App web che rendono facili da leggere le cose complicate: buste paga, spesa pubblica, orari dei treni, dati di salute.">
 <meta property="og:locale" content="en_US" data-en-content="en_US" data-it-content="it_IT">
 <meta property="og:locale:alternate" content="it_IT" data-en-content="it_IT" data-it-content="en_US">
-<meta property="og:image" content="https://marvinbonazzo.github.io/img/og-scontrino-stipendio.jpg">
+<meta property="og:image" content="https://marvinbonazzo.github.io/img/og-portfolio.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Three phone screens of Scontrino dello Stipendio, the payslip told as stories." data-en-content="Three phone screens of Scontrino dello Stipendio, the payslip told as stories." data-it-content="Tre schermate di Scontrino dello Stipendio, la busta paga raccontata a storie.">
+<meta property="og:image:alt" content="The portfolio: a cream television showing the current project, with the list of channels beside it." data-en-content="The portfolio: a cream television showing the current project, with the list of channels beside it." data-it-content="Il portfolio: un televisore color panna che mostra il progetto scelto, con la lista dei canali accanto.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image:alt" content="Three phone screens of Scontrino dello Stipendio, the payslip told as stories." data-en-content="Three phone screens of Scontrino dello Stipendio, the payslip told as stories." data-it-content="Tre schermate di Scontrino dello Stipendio, la busta paga raccontata a storie.">
+<meta name="twitter:image:alt" content="The portfolio: a cream television showing the current project, with the list of channels beside it." data-en-content="The portfolio: a cream television showing the current project, with the list of channels beside it." data-it-content="Il portfolio: un televisore color panna che mostra il progetto scelto, con la lista dei canali accanto.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%233D2B1F'/%3E%3Cpath d='M8 23V9h3l5 8 5-8h3v14h-3v-9l-5 8-5-8v9z' fill='%23E0B072'/%3E%3C/svg%3E">
 <script src="assets/site.js"></script>
 <!-- The first time in a visit the site "switches on" (see .boot): decided here, before the first paint. -->
@@ -500,7 +500,7 @@
 </style>
 </head>
 <body>
-<div class="boot">
+<div class="boot" role="region" aria-label="Remote control" data-en-aria-label="Remote control" data-it-aria-label="Telecomando">
   <span class="brand" aria-hidden="true"><span lang="it" hidden>Portfolio di Marvin</span><span lang="en">Marvin’s portfolio</span></span>
   <div class="scene"><div class="remote">
     <span class="ply rear-side" style="--n:1"><span class="rear" data-z="-15" data-end="rotateY(180deg)"></span></span><span class="ply" style="--n:2"><i data-z="-14.4" style="--e:2"></i></span><span class="ply" style="--n:3"><i data-z="-11.2" style="--e:.6"></i></span><span class="ply" style="--n:4"><i data-z="-8.0"></i></span><span class="ply" style="--n:5"><i data-z="-4.8"></i></span><span class="ply" style="--n:6"><i data-z="-1.6" class="seam"></i></span><span class="ply" style="--n:7"><i data-z="1.6"></i></span><span class="ply" style="--n:8"><i data-z="4.8"></i></span><span class="ply" style="--n:9"><i data-z="8.0"></i></span><span class="ply" style="--n:10"><i data-z="11.2" style="--e:.6"></i></span><span class="ply" style="--n:11"><i data-z="14.4" style="--e:2"></i></span>
@@ -521,7 +521,7 @@
   <button type="button" class="lang-btn">Italiano</button>
 </header>
 
-<div class="room">
+<main class="room">
 <div class="front">
 <h1 class="intro"><span lang="it" hidden>Progetto e realizzo app che rendono facili da leggere le cose complicate<span class="more">: buste paga, spesa pubblica, orari dei treni, dati di salute</span>.</span><span lang="en">I design and build apps that make complicated things easy to read<span class="more">: payslips, public spending, train times, health data</span>.</span></h1>
 
@@ -642,7 +642,7 @@
 
 <section class="about" aria-label="About me" data-en-aria-label="About me" data-it-aria-label="Chi sono">
   <div class="words">
-    <h2 tabindex="-1"><b><span lang="it" hidden>Ciao!</span><span lang="en">Hi!</span></b> <span class="say"><span lang="it" hidden>Mi chiamo Marvin e sono nato e cresciuto a Firenze.</span><span lang="en">I’m Marvin, born and raised in Florence.</span></span></h2>
+    <h2 tabindex="-1"><b><span lang="it" hidden>Ciao!</span><span lang="en">Hi!</span></b> <span class="say"><span lang="it" hidden>Mi chiamo Marvin e rendo semplici le cose complicate.</span><span lang="en">I’m Marvin, and I make complicated things simple.</span></span></h2>
     <button type="button" class="back-tv"><span lang="it" hidden>Torna alla TV</span><span lang="en">Back to the TV</span></button>
   </div>
   <!-- Marvin as a stickman: mohawk, neon wraparound sunglasses, a big smile, the remote in his hand.
@@ -676,11 +676,11 @@
     <button type="button" class="poke"><span lang="it" hidden>Fammi il solletico!</span><span lang="en">Tickle me!</span></button>
     <p class="says" role="status"></p></div>
 </section>
-</div>
+</main>
 
 <footer class="strip" id="contact">
   <a class="turn" href="#about"><span lang="it" hidden>Chi sono</span><span lang="en">About me</span></a><span class="dot" aria-hidden="true">·</span>
-  <a class="js-mail mail" href="#contact" data-u="nivramyaraloirra" data-d="moc.liamg"><span lang="it" hidden>Attiva JavaScript per vedere l’email</span><span lang="en">Turn on JavaScript to see the email</span></a><span class="dot" aria-hidden="true">·</span>
+  <a class="js-mail mail" href="#contact" data-u="nivramyaraloirra" data-d="moc.liamg"><span lang="it" hidden>Scrivimi</span><span lang="en">Email me</span></a><span class="dot" aria-hidden="true">·</span>
   <a class="gh" href="https://github.com/MarvinBonazzo" target="_blank" rel="noopener">GitHub</a>
 </footer>
 </div>
@@ -1311,6 +1311,11 @@
     if (facing) { e.preventDefault(); backToTv(); } else sound.click();
   });
   aboutWall.querySelector('.back-tv').addEventListener('click', backToTv);
+  // In a hurry? The turn takes 7 to 9 seconds: a click or a tap in the room, or the space bar, plays
+  // what is left of it six times faster (never a jump, so you don't lose your bearings).
+  const hurry = () => swing.forEach(z => { if (Math.abs(z.playbackRate) < 2) z.updatePlaybackRate(z.playbackRate * 6); });
+  room.addEventListener('click', hurry);
+  addEventListener('keydown', e => { if (e.key === ' ' && swing.length) { e.preventDefault(); hurry(); } });
   // Only with a mouse: Safari on an iPhone drops the tap if something hidden becomes visible between
   // the finger touching and the click (it takes it for a menu that opens as the mouse passes over).
   for (const el of [turnLink, aboutWall.querySelector('.back-tv')]) for (const ev of ['pointerenter', 'pointerdown'])
