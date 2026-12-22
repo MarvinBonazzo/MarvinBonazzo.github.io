@@ -271,7 +271,7 @@
         <figure class="media"><img src="img/${p.slug}.webp" srcset="img/${p.slug}-640.webp 640w, img/${p.slug}-960.webp 960w, img/${p.slug}.webp 1280w" sizes="${wide}" width="1280" height="800" fetchpriority="high" decoding="async" alt="${esc(pick(`Tre schermate di ${p.name}`, `Three screens from ${p.name}`))}"></figure>
         <div class="cols meta">
           <div class="actions">
-            ${p.links.live ? `<a class="main" href="${p.links.live}" target="_blank" rel="noopener">${pick('Apri il progetto', 'Open the project')}</a>` : ''}
+            ${p.links.live ? `<a class="main" href="${p.links.live}" target="_blank" rel="noopener">${pick('Apri l’app', 'Open the app')}</a>` : ''}
             ${p.links.code ? `<a href="${p.links.code}" target="_blank" rel="noopener">${pick('Codice su GitHub', 'Code on GitHub')}</a>` : ''}
             ${!p.links.live && !p.links.code ? `<p>${pick('Progetto privato, senza link pubblico', 'Private project, no public link')}</p>` : ''}
           </div>
