@@ -39,7 +39,7 @@
   /* Between the header and the strip there is a room, and you stand in the middle of it: in front
      of you the television (.front), behind you the sofa with Marvin on it (.about), and the wall
      you pass in between (.wall). "About me" turns you round, see the script. */
-  .room { grid-area: room; position: relative; min-height: 0; }
+  .room { grid-area: room; position: relative; min-height: 0; -webkit-tap-highlight-color: transparent; }
   .front { position: absolute; inset: 0; display: grid;
     grid-template-columns: min(32%, 560px) minmax(0, 1fr); column-gap: min(2%, 36px);
     grid-template-rows: auto minmax(0, 1fr);
@@ -323,7 +323,7 @@
   .bare .wide { display: none; }
   /* The things on the way answer when touched (data-thing; see "Touch the room" in the script). Two
      of them stay as you leave them: the lamp and the window, which goes from sunset to night. */
-  .wall { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  .wall { -webkit-user-select: none; user-select: none; }
   .turning .room { touch-action: manipulation; }
   .turning [data-thing] { pointer-events: auto; cursor: pointer; }
   .sign text { font-family: var(--serif); font-size: 27px; font-weight: 350; letter-spacing: -.01em; }
@@ -1320,7 +1320,7 @@
     const here = sides.map(([l, r]) => { const h = at + gap + l; at = h + r; return h; });
     const end = at + gap / 2 + view;
     const time = end / (innerWidth > innerHeight ? 18 : 24.5) * 1000;   // for the whole way, in ms
-    return { P, view, u, bare, sides, here, end, ramp: .14 * time, pace: end / (.86 * time) };
+    return { wide: innerWidth, P, view, u, bare, sides, here, end, ramp: .14 * time, pace: end / (.86 * time) };
   };
   // A leg of the way: where you look, `at(t)` degrees from the television, t ms after its start, and
   // how long it takes, T. walk: always at the same speed, except for a soft start (from the speed v
@@ -1385,7 +1385,13 @@
     clearTimeout(cold);
     cold = setTimeout(() => root.classList.remove('warm'), 4000);
   };
+  // On a phone the browser's bar can come and go in the middle of the turn, and the window changes
+  // height with it: everything would jump. So the page keeps the height it had when the turn
+  // started, until you get there.
+  const app = room.parentNode, finger = matchMedia('(pointer: coarse)');
+  const steady = on => { app.style.height = ''; if (on && finger.matches) app.style.height = app.offsetHeight + 'px'; };
   const looking = () => {
+    steady(false);
     root.classList.toggle('at-about', facing);
     root.classList.remove('turning', 'warm');
     clearTimeout(cold);
@@ -1408,6 +1414,7 @@
     if (still.matches || !frontWall.animate) { arrived(); return; }
     if (swing.length) { onward(); return; }
     if (root.classList.contains('turning')) return;   // still getting ready, see below
+    steady(true);
     warm();
     clearTimeout(cold);   // nothing else may happen while you turn
     const c = centre();
@@ -1427,8 +1434,10 @@
     }));
   };
   // the window changed size, or the phone was turned round, on the way: same place, new measures
+  // (not for a phone's browser bar, which changes the height alone: see steady)
   addEventListener('resize', () => {
-    if (!swing.length) return;
+    if (!swing.length || (finger.matches && innerWidth === geo.wide)) return;
+    steady(true);
     const { at, v } = sight(), part = at / geo.end;
     geo = round();
     room.style.setProperty('--u', geo.u);
